@@ -1,0 +1,24 @@
+{
+  "type": "qio-fluid-drive:fluid_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "tag": "c:pellets/polonium"
+    },
+    "I": {
+      "tag": "c:pellets/plutonium"
+    },
+    "P": {
+      "item": "qio-fluid-drive:hyper_dense_qio_fluid_drive"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio-fluid-drive:time_dilating_qio_fluid_drive"
+  }
+}

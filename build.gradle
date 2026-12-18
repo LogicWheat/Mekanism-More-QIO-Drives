@@ -1,0 +1,100 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = 'qio-fluid-drive'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+
+    runs {
+        client {
+            client()
+            if (project.hasProperty('quickPlayWorld')) {
+                programArgument '--quickPlaySingleplayer'
+                programArgument project.property('quickPlayWorld').toString()
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            clientData()
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', "${mod_id},${mod_namespace}"
+            gameDirectory = project.file('run-gametest')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // Mekanism 10.7.19.85 is the pinned upstream this addon is written against.
+    compileOnly "maven.modrinth:mekanism:${mekanism_version}"
+    runtimeOnly "maven.modrinth:mekanism:${mekanism_version}"
+
+    // JEI is optional at runtime; only the recipe-viewer integration touches it.
+    compileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    runtimeOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            version      : project.version,
+            mod_id       : mod_id,
+            mod_namespace: mod_namespace,
+            mod_name     : mod_name,
+            neo_version  : neo_version,
+            mekanism_mod_version: mekanism_mod_version
+    ]
+    inputs.properties replaceProperties
+    inputs.file('icon.png')
+    from('icon.png')
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    exclude 'dev/qiofluiddrive/gametest/**'
+    exclude 'data/qio-fluid-drive/structure/**'
+    manifest {
+        attributes([
+                'Specification-Title'    : 'qio-fluid-drive',
+                'Specification-Vendor'   : 'QIO Fluid Drive contributors',
+                'Specification-Version'  : '1',
+                'Implementation-Title'   : mod_name,
+                'Implementation-Version' : project.version,
+                'Implementation-Vendor'  : 'QIO Fluid Drive contributors'
+        ])
+    }
+}

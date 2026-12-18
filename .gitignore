@@ -1,0 +1,14 @@
+.gradle/
+build/
+*.log
+run/
+run-gametest/
+libs/
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.DS_Store
+Thumbs.db
+.agent-teams/

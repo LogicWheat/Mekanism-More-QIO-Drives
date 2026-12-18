@@ -1,0 +1,177 @@
+"""Generate copper-cased QIO fluid drive textures from Mekanism's MIT-licensed originals.
+
+The casing pixels of Mekanism's QIO drive sprites are neutral grey. We keep their
+exact alpha mask and positions, keep the coloured tier LEDs and golden contacts,
+and recolour only the neutral casing pixels along a copper ramp sampled from
+vanilla Minecraft's copper block and copper ingot textures.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from collections import Counter
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Sibling checkout by default; override with MEKANISM_ASSETS for another layout.
+MEK = os.environ.get(
+    "MEKANISM_ASSETS",
+    os.path.join(os.path.dirname(ROOT), "sources", "Mekanism", "src", "main", "resources", "assets", "mekanism"),
+)
+OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio-fluid-drive")
+PREVIEW = os.path.join(ROOT, "docs", "preview")
+os.makedirs(PREVIEW, exist_ok=True)
+
+# Vanilla copper palette (copper block + copper ingot highlights), ordered shadow -> highlight.
+RAMP = [
+    (0.00, (109, 52, 33)),   # #6d3421 copper ingot deep shadow
+    (0.12, (138, 65, 41)),   # #8a4129 copper ingot shadow
+    (0.28, (156, 78, 49)),   # #9c4e31 copper ingot shadow
+    (0.42, (178, 98, 71)),   # #b26247 copper block
+    (0.56, (200, 116, 86)),  # #c87456 copper block
+    (0.70, (214, 123, 91)),  # #d67b5b copper block
+    (0.82, (231, 124, 86)),  # #e77c56 copper ingot
+    (0.92, (252, 153, 130)), # #fc9982 copper ingot highlight
+    (1.00, (251, 195, 182)), # #fbc3b6 copper ingot specular highlight
+]
+
+TIERS = {
+    "qio_drive_base.png": "qio_fluid_drive.png",
+    "qio_drive_hyper_dense.png": "hyper_dense_qio_fluid_drive.png",
+    "qio_drive_time_dilating.png": "time_dilating_qio_fluid_drive.png",
+    "qio_drive_supermassive.png": "supermassive_qio_fluid_drive.png",
+}
+
+
+def copper_color(t: float) -> tuple[int, int, int]:
+    t = max(0.0, min(1.0, t))
+    for (t0, c0), (t1, c1) in zip(RAMP, RAMP[1:]):
+        if t <= t1:
+            u = (t - t0) / (t1 - t0) if t1 > t0 else 0.0
+            return tuple(round(a + (b - a) * u) for a, b in zip(c0, c1))
+    return RAMP[-1][1]
+
+
+def recolor_casing(src: Image.Image, lo: float, hi: float, sat_threshold: float = 10.0) -> Image.Image:
+    out = Image.new("RGBA", src.size)
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = src.getpixel((x, y))
+            if a == 0:
+                out.putpixel((x, y), (r, g, b, a))
+                continue
+            maxc, minc = max(r, g, b), min(r, g, b)
+            lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            # Neutral pixels are casing. Saturated pixels are LEDs/tier accents/contacts and stay untouched.
+            if a >= 250 and (maxc - minc) <= sat_threshold:
+                out.putpixel((x, y), copper_color((lum - lo) / (hi - lo)) + (a,))
+            else:
+                out.putpixel((x, y), (r, g, b, a))
+    return out
+
+
+def generate_item_icons():
+    out_dir = os.path.join(OUT_ASSETS, "textures", "item")
+    os.makedirs(out_dir, exist_ok=True)
+    sheet = Image.new("RGBA", (128 * 4, 128 * 2 + 16), (30, 24, 21, 255))
+    for i, (src_name, dst_name) in enumerate(TIERS.items()):
+        src = Image.open(os.path.join(MEK, "textures", "item", src_name)).convert("RGBA")
+        assert src.size == (16, 16)
+        out = recolor_casing(src, 51.0, 192.0)
+        out.save(os.path.join(out_dir, dst_name))
+        # Native (top) and copper (bottom), nearest-neighbour 8x for inspection.
+        sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (i * 128, 8))
+        sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (i * 128, 144))
+        # Save one large reference preview too.
+        out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "copper_" + dst_name))
+    sheet.save(os.path.join(PREVIEW, "copper_drive_icons_comparison.png"))
+
+    # Mod icon: the supermassive copper drive on a dark copper-coloured square.
+    icon = Image.new("RGBA", (128, 128), (37, 27, 23, 255))
+    icon.alpha_composite(Image.open(os.path.join(out_dir, "supermassive_qio_fluid_drive.png")).resize((128, 128), Image.Resampling.NEAREST))
+    icon.save(os.path.join(ROOT, "icon.png"))
+
+
+def generate_array_side():
+    out_dir = os.path.join(OUT_ASSETS, "textures", "block", "qio_drive_array")
+    os.makedirs(out_dir, exist_ok=True)
+    src = Image.open(os.path.join(MEK, "textures", "block", "qio_drive_array", "side.png")).convert("RGBA")
+    assert src.size == (16, 16)
+    out = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0)
+    out.save(os.path.join(out_dir, "copper_side.png"))
+    sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (30, 24, 21, 255))
+    sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
+    sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
+    sheet.save(os.path.join(PREVIEW, "copper_array_side_comparison.png"))
+
+
+def model_with_textures(texture: str) -> dict:
+    return {
+        "textures": {
+            "6": "mekanism:block/qio_drive_array/drive_led",
+            "7": texture,
+        },
+        "elements": [
+            {
+                "name": "drive",
+                "from": [13, 3, 2],
+                "to": [14, 5, 9],
+                "faces": {
+                    "north": {"uv": [1, 11, 2, 13], "texture": "#7"},
+                    "east": {"uv": [9, 11, 2, 13], "texture": "#7"},
+                    "west": {"uv": [2, 11, 9, 13], "texture": "#7"},
+                    "up": {"uv": [2, 10, 9, 11], "rotation": 90, "texture": "#7"},
+                },
+            }
+        ],
+    }
+
+
+def add_led(model: dict, uv: list[float]):
+    model["elements"].append({
+        "name": "drive_led",
+        "from": [12.992, 3, 1.992],
+        "to": [14.008, 4, 3],
+        "faces": {
+            "north": {"uv": uv, "texture": "#6"},
+            "east": {"uv": uv, "texture": "#6"},
+            "south": {"uv": uv, "texture": "#6"},
+            "west": {"uv": uv, "texture": "#6"},
+            "up": {"uv": uv, "texture": "#6"},
+        },
+        "neoforge_data": {"block_light": 15, "sky_light": 15},
+    })
+    return model
+
+
+def generate_models():
+    block_dir = os.path.join(OUT_ASSETS, "models", "block", "qio_drive")
+    item_dir = os.path.join(OUT_ASSETS, "models", "item")
+    os.makedirs(block_dir, exist_ok=True)
+    os.makedirs(item_dir, exist_ok=True)
+    copper = "qio-fluid-drive:block/qio_drive_array/copper_side"
+    # Model names align with Mekanism DriveStatus ordinals (offline, empty/ready, partial, full).
+    models = {
+        "copper_offline.json": model_with_textures(copper),
+        "copper_empty.json": add_led(model_with_textures(copper), [1, 1, 2, 2]),
+        "copper_partial.json": add_led(model_with_textures(copper), [4, 1, 5, 2]),
+        "copper_full.json": add_led(model_with_textures(copper), [7, 1, 8, 2]),
+    }
+    for name, model in models.items():
+        with open(os.path.join(block_dir, name), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(model, f, indent=2)
+            f.write("\n")
+    for dst in TIERS.values():
+        name = os.path.splitext(dst)[0]
+        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio-fluid-drive:item/{name}"}}
+        with open(os.path.join(item_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(model, f, indent=2)
+            f.write("\n")
+
+
+if __name__ == "__main__":
+    generate_item_icons()
+    generate_array_side()
+    generate_models()
+    print("Generated copper icons, array side texture and models under", OUT_ASSETS)

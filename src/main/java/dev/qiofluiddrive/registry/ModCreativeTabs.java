@@ -1,0 +1,29 @@
+package dev.qiofluiddrive.registry;
+
+import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.storage.FluidDriveTier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModCreativeTabs {
+    private ModCreativeTabs() {
+    }
+
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, QIOFluidDrive.NAMESPACE);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = CREATIVE_TABS.register("main", () ->
+            CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.qio-fluid-drive.main"))
+                    .icon(() -> new ItemStack(ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()))
+                    .displayItems((params, output) -> {
+                        for (FluidDriveTier tier : FluidDriveTier.values()) {
+                            output.accept(ModItems.get(tier).get());
+                        }
+                    })
+                    .build());
+}

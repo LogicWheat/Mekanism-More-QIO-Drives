@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "qio-fluid-drive:item/hyper_dense_qio_fluid_drive"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.qiofluiddrive.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "qio_fluid_drive.refmap.json",
+  "mixins": [
+    "QIOFrequencyMixin",
+    "TileEntityQIODriveArrayMixin",
+    "TileEntityUpdateableInvoker",
+    "TileEntityQIOFilterHandlerMixin",
+    "TileEntityQIOImporterMixin",
+    "TileEntityQIOExporterMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

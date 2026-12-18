@@ -1,0 +1,95 @@
+package dev.qiofluiddrive.client;
+
+import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.network.DepositFluidPayload;
+import dev.qiofluiddrive.network.RequestFluidStatePayload;
+import mekanism.client.gui.qio.GuiQIOItemViewer;
+import mekanism.common.config.MekanismConfig;
+import mekanism.common.inventory.container.QIOItemViewerContainer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+@EventBusSubscriber(modid = QIOFluidDrive.MOD_ID, value = Dist.CLIENT)
+public final class ClientFluidEvents {
+    private static long lastRequestTick = Long.MIN_VALUE;
+    private static Screen lastScreen;
+
+    private ClientFluidEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Pre event) {
+        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            return;
+        }
+        Screen screen = event.getScreen();
+        if (!(screen instanceof GuiQIOItemViewer<?> viewer)) {
+            return;
+        }
+        double mouseX = event.getMouseX();
+        double mouseY = event.getMouseY();
+        int relX = (int) mouseX - viewer.getGuiLeft();
+        int relY = (int) mouseY - viewer.getGuiTop();
+        int slotsX = MekanismConfig.client.qioItemViewerSlotsX.get();
+        int slotsY = MekanismConfig.client.qioItemViewerSlotsY.get();
+        // Native QIO slot clicks happen on release. Only intercept right-release over the item grid.
+        boolean overGrid = relX >= 7 && relX < 7 + slotsX * 18 + 18
+                && relY >= QIOItemViewerContainer.SLOTS_START_Y
+                && relY < QIOItemViewerContainer.SLOTS_START_Y + slotsY * 18;
+        if (!overGrid || Screen.hasShiftDown() || viewer.currentlyQuickCrafting()
+                || viewer.getWindowHovering(mouseX, mouseY) != null) {
+            return;
+        }
+        ItemStack carried = ClientFluidRendering.carriedFluidContainer(Minecraft.getInstance());
+        if (carried.isEmpty() || ClientFluidRendering.containedFluid(Minecraft.getInstance()).isEmpty()) {
+            // Left click and ordinary right click keep their native QIO item behaviour.
+            return;
+        }
+        PacketDistributor.sendToServer(DepositFluidPayload.INSTANCE);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onRenderPost(ScreenEvent.Render.Post event) {
+        Screen screen = event.getScreen();
+        if (!(screen instanceof GuiQIOItemViewer<?> viewer)) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        long gameTime = minecraft.level == null ? 0L : minecraft.level.getGameTime();
+        if (lastScreen != screen || lastRequestTick == Long.MIN_VALUE || gameTime - lastRequestTick >= 5L || gameTime < lastRequestTick) {
+            lastScreen = screen;
+            lastRequestTick = gameTime;
+            PacketDistributor.sendToServer(RequestFluidStatePayload.INSTANCE);
+        }
+        ClientFluidRendering.renderFluidPanel(event.getGuiGraphics(), viewer);
+        if (ClientFluidRendering.isMouseOver(viewer, event.getMouseX(), event.getMouseY())) {
+            ClientFluidRendering.renderContainerHint(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(),
+                    ClientFluidRendering.HintContext.DASHBOARD);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientFluidState.clear();
+        lastScreen = null;
+        lastRequestTick = Long.MIN_VALUE;
+    }
+
+    @SubscribeEvent
+    public static void onScreenClosed(ScreenEvent.Closing event) {
+        if (event.getScreen() instanceof GuiQIOItemViewer<?>) {
+            ClientFluidState.clear();
+            lastScreen = null;
+            lastRequestTick = Long.MIN_VALUE;
+        }
+    }
+}

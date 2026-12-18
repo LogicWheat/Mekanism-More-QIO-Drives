@@ -1,0 +1,29 @@
+package dev.qiofluiddrive;
+
+import dev.qiofluiddrive.network.ModNetwork;
+import dev.qiofluiddrive.registry.ModCreativeTabs;
+import dev.qiofluiddrive.registry.ModDataComponents;
+import dev.qiofluiddrive.registry.ModItems;
+import dev.qiofluiddrive.registry.ModRecipes;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+
+/**
+ * QIO Fluid Drive: fluid storage for Mekanism's Quantum Item Orchestration system.
+ */
+@Mod(QIOFluidDrive.MOD_ID)
+public final class QIOFluidDrive {
+    /** Loader mod id. NeoForge only permits lower-case letters, digits and underscores here. */
+    public static final String MOD_ID = "qio_fluid_drive";
+    /** Registry/resource namespace, keeping the hyphenated id requested for the mod. */
+    public static final String NAMESPACE = "qio-fluid-drive";
+
+    public QIOFluidDrive(IEventBus modEventBus, ModContainer modContainer) {
+        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModRecipes.SERIALIZERS.register(modEventBus);
+        ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
+        modEventBus.addListener(ModNetwork::register);
+    }
+}
