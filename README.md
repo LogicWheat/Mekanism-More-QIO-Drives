@@ -76,7 +76,7 @@
 - 安装 JEI 或 EMI 时，可把配方查看器里的流体（JEI `FluidStack` / EMI `FluidEmiStack`）或化学品（JEI `ChemicalStack` / EMI `ChemicalEmiStack`）拖到幽灵槽，出现绿色目标高亮，松手设为草稿；按“保存”才写入服务端。
 - 未选物质点击保存显示红色错误状态。保存后的条目以原生行背景 + 真实图标/材质 + 名称 + 单选启用按钮显示：点击行编辑/删除，点击右侧单选切换启停，超过三行原生滚轮翻页。
 - 过滤逻辑为 inclusion-only，与原生“无过滤器时导入/导出”开关独立：有任意已启用流体过滤则只处理匹配流体，化学品同理；全部禁用/无条目时沿用端口对应开关。
-- 过滤器和完整物质数量（`long mB`）保存在方块实体 sustained NBT（`QIOFluidDriveFluidFilters` / `QIODrivesChemicalFilters`）。客户端打开端口界面立即请求快照、每 20 tick 刷新一次并退出世界清理缓存，重启存档后自动重新显示。
+- 过滤器和完整物质数量（`long mB`）同时支持两条 Mekanism 原生保存路径：**世界存档**走方块实体 sustained NBT（`QIOFluidDriveFluidFilters` / `QIODrivesChemicalFilters`）；**中键选取方块/复制端口物品**走 Mekanism `TileEntityMekanism` 的隐式物品组件机制（`collectImplicitComponents` / `applyImplicitComponents`，与原生 `FILTER_AWARE` 同路径），保存在 `qio_drives:fluid_filters` 与 `qio_drives:chemical_filters` 组件中并随物品 NBT/网络同步/放置恢复，原生物品/标签/模组 ID 过滤器及其启用状态不受影响。客户端打开端口界面立即请求快照、每 20 tick 刷新一次并退出世界清理缓存，重启存档后自动重新显示。
 
 ## 合成
 

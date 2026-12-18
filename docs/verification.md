@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.0.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.0.0.jar`，220,313 字节、171 个条目 |
+| 产物 | `build/libs/qio-drives-1.0.0.jar`，222,657 字节、172 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -20,11 +20,11 @@
 | 验证 | 方式 | 结果 |
 |---|---|---|
 | 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；6 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3） |
-| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 7 required tests passed** |
+| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 8 required tests passed** |
 | 开发客户端与可选模组 | `gradlew runClient`，JEI + EMI 同时加载，临时预热类加载全部目标后删除 | `QIO Drives 1.0.0 (qio_drives)` 加载；新 mixin 配置应用无异常；资源包 `mod/qio_drives` 加载；全部 Mixin 目标与新客户端类（过滤窗口、行元素、JEI/EMI 插件类）成功加载；客户端达到 `Sound engine started` |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 全部 JSON 合法；8 个物品模型存在；`mods.toml` 展开为 `modId="qio_drives"`、`namespace="qio_drives"`、`displayName="QIO Drives"`；非语言 JSON/TOML 无旧 `qio_fluid_drive:` 命名空间；不包含 GameTest 类或结构模板 |
 
-## GameTest 用例（7/7）
+## GameTest 用例（8/8）
 
 1. `storageLifecycleAndSerialization`：基础流体驱动器容量 16,000,000 mB / 128 类；插入/模拟/执行抽取；物品栈 DataComponent NBT 往返；拆出/重插保留流体。
 2. `longAmountsAndLosslessUpgrade`：超质量流体驱动器 16,000,000,000,000 mB / 8,192 类；50 亿/30 亿 mB `long` 数值；升级配方保留 15,500,000 mB 与 2 类。
@@ -33,6 +33,7 @@
 5. `storedFluidFillsHeldContainer`：只向水桶注入所点流体 1 桶、错误流体不抽取、亚桶余量不超额。
 6. `chemicalStorageLifecycleAndUpgrade`：基础化学品驱动器 16,000,000 mB / 128 类；氧气/氢气插入、模拟不修改；物品栈 DataComponent 编解码往返；拆出保留；`ChemicalDriveUpgradeRecipe` 升级到超密集保留 5,001,000 mB 与 2 类；重插后容量变为 128,000,000 mB。
 7. `qioPortChemicalRoutingAndFilters`：通过 `IChemicalHandler` 实际执行化学品导入/导出核心循环（8 级速度预算 256,000 mB）；错误启用过滤器拦截且不扣库存；正确启用 + 禁用过滤器导出 20,000 mB 氧气；真实 QIO Exporter sustained NBT 往返恢复氧气启用/氢气禁用两个化学品过滤器。
+8. `qioPortPickBlockPersistsAllFilters`：按 Mekanism `BlockMekanism#getCloneItemStack` 的真实路径调用 `TileEntityQIOExporter.collectComponents()`，断言原生 `FILTER_AWARE` 水桶物品过滤器、`qio_drives:fluid_filters` 水过滤器和 `qio_drives:chemical_filters`（氧气启用/氢气禁用）都在拾取组件内；把组件应用到拾取的 QIO 输出端口物品、物品 NBT 编解码往返、放置新方块并调用 `applyComponentsFromItemStack`；断言水桶物品过滤器仍存在且**保持启用**，水过滤器和两个化学品过滤器的类型/启停全部恢复。
 
 ## 本轮实现与修复要点
 
@@ -44,6 +45,7 @@
 - **化学品手势**：`QIOItemViewerContainerMixin` 对空光标/非化学品容器左键化学品图标不发送 payload、无动作；仅持滴管/化学品储罐等带化学品能力容器左键时发 `TakeChemicalPayload`。`DashboardChemicalServer` 用 `IChemicalTank` + `AutomationType.MANUAL` 绕过滴管 250 mB / 储罐 1,000 mB 内部限制，只扣除实际接收量；右键释放由 `ClientFluidEvents` 识别化学品容器发 `DepositChemicalPayload`。空光标不会获得任何化学品桶。
 - **化学品提示框**：`ClientChemicalRendering` 使用原生 `GuiGraphics.renderTooltip` 不透明背景；仪表板提示显示化学品容器、含量、左键化学品图标盛出、右键倒入 QIO；化学品过滤编辑窗显示专用“左键：标记化学品过滤”提示。
 - **端口化学品过滤器与路由**：`ChemicalFilter`/Snapshot/Holder、`ApplyChemicalFilterActionPayload`、`ChemicalFiltersSyncPayload`；`PortFilterServer` 服务端校验增删改启停并同步；`TileEntityQIOFilterHandlerMixin` 持久化 `QIODrivesChemicalFilters`；`GuiQIOFilerSelectMixin` 在物品/标签/模组之间插入流体与化学品按钮；`ChemicalFilterRowElement` 与 `GuiChemicalFilterWindow` 共用原生滚动条/三行；JEI `ChemicalStack` 与 EMI `ChemicalEmiStack` 拖放设置草稿。`ChemicalPortRouting` 导入/导出及过滤器与流体同规则，共享指数速度预算。
+- **中键选取/放置过滤器消失修复**：根因是此前只把流体/化学品过滤器写入 `writeSustainedData`（世界存档路径），而 Mekanism `BlockMekanism#getCloneItemStack` 的复制方块走 `collectImplicitComponents` 隐式物品组件，原生过滤器用 `MekanismDataComponents.FILTER_AWARE`，我们的自定义键不在其中。现新增 `TileEntityMekanismComponentsMixin`，在 `collectImplicitComponents` 把两类过滤器分别写入 `qio_drives:fluid_filters` / `qio_drives:chemical_filters` 隐式组件，在 `applyImplicitComponents` 读取并恢复；同时保留原 sustained NBT 路径。GameTest 验证原生物品过滤器启用状态不被修改、三类过滤器完整随方块物品往返。
 - **重启后过滤器消失修复保持**：客户端打开端口立即请求快照、每 20 tick 刷新、退出清空；流体+化学品两个快照表一起处理。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 

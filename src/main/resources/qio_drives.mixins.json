@@ -9,6 +9,7 @@
     "TileEntityQIODriveArrayMixin",
     "TileEntityUpdateableInvoker",
     "TileEntityQIOFilterHandlerMixin",
+    "TileEntityMekanismComponentsMixin",
     "TileEntityQIOImporterMixin",
     "TileEntityQIOExporterMixin"
   ],

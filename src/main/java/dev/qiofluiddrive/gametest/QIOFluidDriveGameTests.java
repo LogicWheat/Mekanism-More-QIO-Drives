@@ -21,9 +21,13 @@ import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.tile.TileEntityChemicalTank;
+import mekanism.common.attachments.FilterAware;
+import mekanism.common.content.qio.filter.QIOItemStackFilter;
+import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.registry.ModItems;
 import dev.qiofluiddrive.registry.ModRecipes;
@@ -449,6 +453,63 @@ public final class QIOFluidDriveGameTests {
             check(helper, restored.size() == 2, "chemical filters did not persist through sustained NBT");
             check(helper, restored.get(0).enabled() && restored.get(0).matches(oxygenStack), "oxygen filter not restored");
             check(helper, !restored.get(1).enabled() && restored.get(1).matches(hydrogenStack), "disabled hydrogen filter not restored");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 200)
+    public static void qioPortPickBlockPersistsAllFilters(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(2, 1, 0);
+        BlockPos placedPos = new BlockPos(4, 1, 0);
+        helper.setBlock(sourcePos, MekanismBlocks.QIO_EXPORTER.get().defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIOExporter source = helper.getBlockEntity(sourcePos);
+            QIOItemStackFilter itemFilter = new QIOItemStackFilter();
+            itemFilter.setItemStack(new ItemStack(Items.WATER_BUCKET));
+            itemFilter.setEnabled(true);
+            source.getFilterManager().tryAddFilter(itemFilter, true);
+            FluidFilterHolder fluidHolder = (FluidFilterHolder) source;
+            fluidHolder.qioFluidDrive$setFluidFilters(List.of(new FluidFilter(new FluidStack(Fluids.WATER, 1), true)));
+            ChemicalFilterHolder chemicalHolder = (ChemicalFilterHolder) source;
+            Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
+            Holder<Chemical> hydrogen = MekanismChemicals.HYDROGEN.get().getAsHolder();
+            chemicalHolder.qioDrives$setChemicalFilters(List.of(
+                    new ChemicalFilter(new ChemicalStack(oxygen, 1), true),
+                    new ChemicalFilter(new ChemicalStack(hydrogen, 1), false)));
+
+            // Exactly what Mekanism's BlockMekanism#getCloneItemStack does when picking a QIO port.
+            DataComponentMap pickedComponents = source.collectComponents();
+            FilterAware nativeAware = pickedComponents.get(MekanismDataComponents.FILTER_AWARE.get());
+            check(helper, nativeAware != null && nativeAware.filters().size() == 1, "pick-block missing native item filter component");
+            check(helper, nativeAware.filters().getFirst().isEnabled(), "picked native item filter unexpectedly disabled");
+            check(helper, pickedComponents.get(ModDataComponents.FLUID_FILTERS.get()) != null,
+                    "pick-block missing fluid filter component");
+            check(helper, pickedComponents.get(ModDataComponents.CHEMICAL_FILTERS.get()) != null,
+                    "pick-block missing chemical filter component");
+            ItemStack picked = new ItemStack(MekanismBlocks.QIO_EXPORTER.get());
+            picked.applyComponents(pickedComponents);
+            CompoundTag encoded = (CompoundTag) picked.save(helper.getLevel().registryAccess());
+            ItemStack restoredStack = ItemStack.parseOptional(helper.getLevel().registryAccess(), encoded);
+
+            // Place the copied item and apply its components as BlockItem placement does.
+            helper.setBlock(placedPos, MekanismBlocks.QIO_EXPORTER.get().defaultBlockState());
+            TileEntityQIOExporter placed = helper.getBlockEntity(placedPos);
+            placed.applyComponentsFromItemStack(restoredStack);
+            check(helper, placed.getFilterManager().getFilters().size() == 1, "placed port lost native item filter");
+            check(helper, placed.getFilterManager().getFilters().getFirst().isEnabled(),
+                    "placed native item filter was changed to disabled");
+            check(helper, placed.getFilterManager().getFilters().getFirst() instanceof QIOItemStackFilter,
+                    "placed native filter is not an item filter");
+            List<FluidFilter> placedFluid = ((FluidFilterHolder) placed).qioFluidDrive$getFluidFilters();
+            check(helper, placedFluid.size() == 1 && placedFluid.getFirst().enabled()
+                            && placedFluid.getFirst().matches(new FluidStack(Fluids.WATER, 1)),
+                    "placed port lost fluid filter: " + placedFluid);
+            List<ChemicalFilter> placedChemical = ((ChemicalFilterHolder) placed).qioDrives$getChemicalFilters();
+            check(helper, placedChemical.size() == 2, "placed port lost chemical filters: " + placedChemical);
+            check(helper, placedChemical.get(0).enabled() && placedChemical.get(0).matches(new ChemicalStack(oxygen, 1)),
+                    "placed port oxygen filter wrong state");
+            check(helper, !placedChemical.get(1).enabled() && placedChemical.get(1).matches(new ChemicalStack(hydrogen, 1)),
+                    "placed port disabled hydrogen filter wrong state");
             helper.succeed();
         });
     }
