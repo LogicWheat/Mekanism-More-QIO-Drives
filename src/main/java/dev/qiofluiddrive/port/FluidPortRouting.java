@@ -25,10 +25,20 @@ import org.jetbrains.annotations.Nullable;
  * transfers are independent; a port can move fluids with no item inventory.
  */
 public final class FluidPortRouting {
-    /** Fluid throughput per QIO port operation (every ten ticks). */
-    public static final long FLUID_BUDGET_MB = 4_000L;
+    /** Base fluid throughput per QIO port operation (every ten ticks), before Speed upgrades. */
+    public static final long BASE_FLUID_BUDGET_MB = 4_000L;
+    /** Mekanism's unupgraded item transit count; Speed upgrades add 32 per level to this value. */
+    private static final int BASE_ITEM_TRANSIT_COUNT = 64;
 
     private FluidPortRouting() {
+    }
+
+    /**
+     * Fluid throughput scales with Mekanism's Speed Upgrade exactly like its item transit
+     * budget: 4,000 mB/operation at 0 upgrades, +2,000 mB per upgrade (max 20,000 at 8).
+     */
+    public static long fluidBudgetFor(int maxTransitCount) {
+        return BASE_FLUID_BUDGET_MB * Math.max(BASE_ITEM_TRANSIT_COUNT, maxTransitCount) / BASE_ITEM_TRANSIT_COUNT;
     }
 
     @Nullable
@@ -61,7 +71,7 @@ public final class FluidPortRouting {
         }
         FluidFilterHolder holder = (FluidFilterHolder) importer;
         boolean fallback = importer.getImportWithoutFilter();
-        long budget = FLUID_BUDGET_MB;
+        long budget = ((FluidPortSpeedAccess) importer).qioFluidDrive$getFluidBudgetMb();
         int tanks = handler.getTanks();
         for (int i = 0; i < tanks && budget > 0; i++) {
             FluidStack inTank = handler.getFluidInTank(i);
@@ -115,7 +125,7 @@ public final class FluidPortRouting {
         }
         FluidFilterHolder holder = (FluidFilterHolder) exporter;
         boolean fallback = exporter.getExportWithoutFilter();
-        long budget = FLUID_BUDGET_MB;
+        long budget = ((FluidPortSpeedAccess) exporter).qioFluidDrive$getFluidBudgetMb();
         for (StoredFluid entry : storage.snapshot()) {
             if (budget <= 0) {
                 break;

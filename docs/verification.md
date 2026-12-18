@@ -8,7 +8,7 @@
 
 | 验证 | 方式 | 结果 |
 |---|---|---|
-| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；3 个 JUnit 测试通过；最终发布 JAR 142,489 字节，位于 `build/libs/qio-fluid-drive-1.0.0.jar` |
+| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；3 个 JUnit 测试通过；发布 JAR 位于 `build/libs/qio-fluid-drive-1.0.0.jar` |
 | 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 5 required tests passed** |
 | 开发客户端 + JEI + EMI | `gradlew runClient`（同时加载 JEI/EMI，临时类加载预热所有 Mixin 目标后删除临时类） | 所有目标类 `GuiSlotScroll`、`GuiScrollBar`、`QIOItemViewerContainer`、`GuiQIOFilerSelect`、`GuiQIOImporter`、`GuiQIOExporter`、`GuiQIODashboard`、`GuiPortableQIODashboard` 成功加载，Mixin 应用无异常；EMI 日志确认初始化本模组插件；资源包 `mod/qio_fluid_drive` 加载 |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 包含 `qio_fluid_drive` 命名空间资源、JEI/EMI 插件、`FluidQuantityFormat`、`SingleStoredFluidHandler`、`TakeFluidPayload`、`FluidFilterRowElement`；不含 GameTest 类或结构模板；JSON 全部合法 |
@@ -17,7 +17,7 @@ GameTest 用例：
 
 1. `storageLifecycleAndSerialization`：基础驱动器容量 16,000,000 mB / 128 类；水/岩浆插入、模拟/执行抽取、物品栈 NBT 往返、拆出后网络容量归零而驱动器保留内容、重插恢复。
 2. `longAmountsAndLosslessUpgrade`：超质量驱动器 16,000,000,000,000 mB / 8,192 类；50 亿与 30 亿 mB 的长整型插入/抽取；基础驱动器升级超密集后保留 15,500,000 mB、2 类及各自准确数量。
-3. `qioPortFluidRoutingAndFilters`：真实 QIO 输入端口抽空来源水罐；输出端在无过滤器/错配岩浆过滤器时不输出水；启用水过滤器后实际输出，QIO 减量一致；2 个过滤器及启停状态的 sustained NBT 往返。
+3. `qioPortFluidRoutingAndFilters`：真实 QIO 输入端口抽空来源水罐；安装 2 个 Speed Upgrade 后端口流体预算由 4,000 mB 提升到 8,000 mB；输出端在无过滤器/错配岩浆过滤器时不输出水；启用水过滤器后实际输出，QIO 减量一致；2 个过滤器及启停状态的 sustained NBT 往返。
 4. `recipesAreRegistered`：四个 `qio_fluid_drive` 配方加载且序列化器正确。
 5. `storedFluidFillsHeldContainer`：`SingleStoredFluidHandler` 不抽取错误流体；向原版空桶注入恰好 1 桶水并消耗 1,000 mB；亚桶余量只按实际存量抽取。覆盖“左键流体图标向手持容器注液”的核心流体逻辑。
 
@@ -34,6 +34,7 @@ GameTest 用例：
 - **过滤窗口提示修正**：流体过滤窗口只绑定左键幽灵槽标记流体，右键不执行操作；左侧提示框仅保留“左键：标记流体过滤”，不再显示右键提示。
 - **大额流体精确提示**：当存量达到缩写区间（≥10,000 B）时，流体提示末尾追加原生灰标签/蓝数值的“存储数量”行，精确桶数带千分位；非整桶以最多三位小数显示（如 `12,305.5B`）。
 - **中文名称间距**：四种驱动器的 `zh_cn.json` 名称统一为 `QIO 流体驱动器`、`超密集 QIO 流体驱动器`、`时间膨胀 QIO 流体驱动器`、`超质量 QIO 流体驱动器`，与 Mekanism 原版中文译名空格风格一致。
+- **速度升级流体吞吐**：QIO 端口流体单次操作预算接入 Mekanism 的 `getMaxTransitCount()`（64 + 32 × 速度升级数），换算为 4,000 mB 基础吞吐 + 每级 2,000 mB（8 级 20,000 mB/次）；GameTest 验证 0 级 4,000、2 级 8,000。
 
 ## 手工复核建议
 
