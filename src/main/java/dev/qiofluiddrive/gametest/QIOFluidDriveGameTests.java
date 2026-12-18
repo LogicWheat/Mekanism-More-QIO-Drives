@@ -208,9 +208,11 @@ public final class QIOFluidDriveGameTests {
             TileEntityQIOImporter importer = helper.getBlockEntity(importerPos);
             importer.getFrequencyComponent().setFrequencyFromData(FrequencyType.QIO, id, TEST_PLAYER);
             FluidPortSpeedAccess speed = (FluidPortSpeedAccess) importer;
-            checkEquals(helper, 4_000, speed.qioFluidDrive$getFluidBudgetMb(), "unupgraded fluid budget");
+            checkEquals(helper, 1_000, speed.qioFluidDrive$getFluidBudgetMb(), "unupgraded fluid budget");
             checkEquals(helper, 2, importer.getComponent().addUpgrades(Upgrade.SPEED, 2), "installed Speed upgrades");
-            checkEquals(helper, 8_000, speed.qioFluidDrive$getFluidBudgetMb(), "fluid budget with 2 Speed upgrades");
+            checkEquals(helper, 4_000, speed.qioFluidDrive$getFluidBudgetMb(), "fluid budget with 2 Speed upgrades");
+            checkEquals(helper, 6, importer.getComponent().addUpgrades(Upgrade.SPEED, 6), "installed remaining Speed upgrades");
+            checkEquals(helper, 256_000, speed.qioFluidDrive$getFluidBudgetMb(), "fluid budget with 8 Speed upgrades");
             // Exporter is deliberately left without a frequency for the first stage.
             TileEntityFluidTank importTank = helper.getBlockEntity(importTankPos);
             // A basic Mekanism fluid tank holds exactly one bucket.

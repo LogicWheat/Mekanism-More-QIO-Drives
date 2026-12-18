@@ -25,20 +25,22 @@ import org.jetbrains.annotations.Nullable;
  * transfers are independent; a port can move fluids with no item inventory.
  */
 public final class FluidPortRouting {
-    /** Base fluid throughput per QIO port operation (every ten ticks), before Speed upgrades. */
-    public static final long BASE_FLUID_BUDGET_MB = 4_000L;
-    /** Mekanism's unupgraded item transit count; Speed upgrades add 32 per level to this value. */
-    private static final int BASE_ITEM_TRANSIT_COUNT = 64;
+    /** Unupgraded fluid throughput per QIO port operation (every ten ticks): one bucket. */
+    public static final long BASE_FLUID_BUDGET_MB = 1_000L;
+    /** Maximum Speed upgrades supported by Mekanism. */
+    private static final int MAX_SPEED_UPGRADES = 8;
 
     private FluidPortRouting() {
     }
 
     /**
-     * Fluid throughput scales with Mekanism's Speed Upgrade exactly like its item transit
-     * budget: 4,000 mB/operation at 0 upgrades, +2,000 mB per upgrade (max 20,000 at 8).
+     * Fluid throughput doubles for each Speed Upgrade, expressed as buckets per QIO
+     * port operation (every ten ticks): 1, 2, 4, 8, 16, 32, 64, 128, 256 B for
+     * 0 through 8 upgrades (1,000 mB to 256,000 mB).
      */
-    public static long fluidBudgetFor(int maxTransitCount) {
-        return BASE_FLUID_BUDGET_MB * Math.max(BASE_ITEM_TRANSIT_COUNT, maxTransitCount) / BASE_ITEM_TRANSIT_COUNT;
+    public static long fluidBudgetFor(int speedUpgrades) {
+        int clamped = Math.max(0, Math.min(MAX_SPEED_UPGRADES, speedUpgrades));
+        return BASE_FLUID_BUDGET_MB << clamped;
     }
 
     @Nullable

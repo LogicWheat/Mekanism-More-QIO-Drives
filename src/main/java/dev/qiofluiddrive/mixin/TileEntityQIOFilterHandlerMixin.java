@@ -6,6 +6,7 @@ import dev.qiofluiddrive.port.FluidPortRouting;
 import dev.qiofluiddrive.port.FluidPortSpeedAccess;
 import java.util.ArrayList;
 import java.util.List;
+import mekanism.api.Upgrade;
 import mekanism.common.tile.qio.TileEntityQIOFilterHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +14,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,12 +27,10 @@ public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHold
     @Unique
     private List<FluidFilter> qioFluidDrive$fluidFilters = new ArrayList<>();
 
-    @Shadow
-    protected abstract int getMaxTransitCount();
-
     @Override
     public int qioFluidDrive$getFluidBudgetMb() {
-        return (int) FluidPortRouting.fluidBudgetFor(getMaxTransitCount());
+        TileEntityQIOFilterHandler self = (TileEntityQIOFilterHandler) (Object) this;
+        return (int) FluidPortRouting.fluidBudgetFor(self.getComponent().getUpgrades(Upgrade.SPEED));
     }
 
     @Override
