@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.0.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.0.0.jar`，222,657 字节、172 个条目 |
+| 产物 | `build/libs/qio-drives-1.0.0.jar`，221,307 字节、172 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -47,6 +47,7 @@
 - **端口化学品过滤器与路由**：`ChemicalFilter`/Snapshot/Holder、`ApplyChemicalFilterActionPayload`、`ChemicalFiltersSyncPayload`；`PortFilterServer` 服务端校验增删改启停并同步；`TileEntityQIOFilterHandlerMixin` 持久化 `QIODrivesChemicalFilters`；`GuiQIOFilerSelectMixin` 在物品/标签/模组之间插入流体与化学品按钮；`ChemicalFilterRowElement` 与 `GuiChemicalFilterWindow` 共用原生滚动条/三行；JEI `ChemicalStack` 与 EMI `ChemicalEmiStack` 拖放设置草稿。`ChemicalPortRouting` 导入/导出及过滤器与流体同规则，共享指数速度预算。
 - **中键选取/放置过滤器消失修复**：根因是此前只把流体/化学品过滤器写入 `writeSustainedData`（世界存档路径），而 Mekanism `BlockMekanism#getCloneItemStack` 的复制方块走 `collectImplicitComponents` 隐式物品组件，原生过滤器用 `MekanismDataComponents.FILTER_AWARE`，我们的自定义键不在其中。现新增 `TileEntityMekanismComponentsMixin`，在 `collectImplicitComponents` 把两类过滤器分别写入 `qio_drives:fluid_filters` / `qio_drives:chemical_filters` 隐式组件，在 `applyImplicitComponents` 读取并恢复；同时保留原 sustained NBT 路径。GameTest 验证原生物品过滤器启用状态不被修改、三类过滤器完整随方块物品往返。
 - **重启后过滤器消失修复保持**：客户端打开端口立即请求快照、每 20 tick 刷新、退出清空；流体+化学品两个快照表一起处理。
+- **QIO GUI 出/入流体与化学品静默**：`DashboardFluidServer` 与 `DashboardChemicalServer` 的存入、盛出、取桶及失败分支均不再调用 `displayClientMessage(..., true)`，物品栏上方不再出现 action-bar/title 文本；物品、容器、QIO 存量与状态同步行为不变。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议

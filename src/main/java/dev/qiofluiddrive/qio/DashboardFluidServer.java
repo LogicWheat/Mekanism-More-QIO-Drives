@@ -8,8 +8,6 @@ import dev.qiofluiddrive.storage.FluidKey;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
 import mekanism.api.Action;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -65,8 +63,6 @@ public final class DashboardFluidServer {
             AbstractContainerMenu menu = player.containerMenu;
             ItemStack carried = menu.getCarried();
             if (storage == null || !storage.hasDrives()) {
-                player.displayClientMessage(Component.translatable("message.qio_drives.no_fluid_drives")
-                        .withStyle(ChatFormatting.RED), true);
                 sendState(player, frequency);
                 return;
             }
@@ -75,8 +71,6 @@ public final class DashboardFluidServer {
             }
             FluidStack contained = FluidUtil.getFluidContained(carried).orElse(FluidStack.EMPTY);
             if (contained.isEmpty()) {
-                player.displayClientMessage(Component.translatable("message.qio_drives.no_fluid")
-                        .withStyle(ChatFormatting.YELLOW), true);
                 sendState(player, frequency);
                 return;
             }
@@ -85,8 +79,6 @@ public final class DashboardFluidServer {
             FluidActionResult result = FluidUtil.tryEmptyContainer(carried, target, Integer.MAX_VALUE, player, true);
             long inserted = storage.getTotalAmount() - before;
             if (!result.isSuccess() || inserted <= 0) {
-                player.displayClientMessage(Component.translatable("message.qio_drives.no_room")
-                        .withStyle(ChatFormatting.RED), true);
                 sendState(player, frequency);
                 return;
             }
@@ -101,9 +93,6 @@ public final class DashboardFluidServer {
                 }
             }
             menu.broadcastChanges();
-            player.displayClientMessage(Component.translatable("message.qio_drives.deposited",
-                    contained.getHoverName(), Component.literal(String.format("%,d", inserted)).withStyle(ChatFormatting.AQUA)),
-                    true);
             sendState(player, frequency);
         });
     }
@@ -145,8 +134,6 @@ public final class DashboardFluidServer {
         FluidActionResult result = FluidUtil.tryFillContainer(carried, source, Integer.MAX_VALUE, player, true);
         long extracted = storedBefore - storage.getStored(identity);
         if (!result.isSuccess() || extracted <= 0) {
-            player.displayClientMessage(Component.translatable("message.qio_drives.cannot_fill_container")
-                    .withStyle(ChatFormatting.YELLOW), true);
             sendState(player, frequency);
             return;
         }
@@ -161,17 +148,12 @@ public final class DashboardFluidServer {
             }
         }
         menu.broadcastChanges();
-        player.displayClientMessage(Component.translatable("message.qio_drives.withdrew",
-                Component.literal(String.format("%,d", extracted)).withStyle(ChatFormatting.AQUA),
-                requestedName(identity)), true);
         sendState(player, frequency);
     }
 
     private static void withdrawFilledBucket(ServerPlayer player, AbstractContainerMenu menu, QIOFrequency frequency,
             FluidFrequencyStorage storage, FluidStack identity, long stored) {
         if (stored < FluidType.BUCKET_VOLUME) {
-            player.displayClientMessage(Component.translatable("message.qio_drives.not_enough_fluid")
-                    .withStyle(ChatFormatting.RED), true);
             sendState(player, frequency);
             return;
         }
@@ -179,14 +161,10 @@ public final class DashboardFluidServer {
         FluidStack oneBucket = new FluidStack(identity.getFluidHolder(), FluidType.BUCKET_VOLUME, identity.getComponentsPatch());
         ItemStack filledBucket = FluidUtil.getFilledBucket(oneBucket);
         if (filledBucket.isEmpty() || filledBucket.is(Items.BUCKET)) {
-            player.displayClientMessage(Component.translatable("message.qio_drives.no_bucket_form")
-                    .withStyle(ChatFormatting.RED), true);
             sendState(player, frequency);
             return;
         }
         if (frequency.massExtract(emptyBucket, 1, Action.SIMULATE) < 1) {
-            player.displayClientMessage(Component.translatable("message.qio_drives.no_empty_bucket")
-                    .withStyle(ChatFormatting.RED), true);
             sendState(player, frequency);
             return;
         }
@@ -195,28 +173,18 @@ public final class DashboardFluidServer {
             if (extracted > 0) {
                 storage.insert(identity, extracted, Action.EXECUTE);
             }
-            player.displayClientMessage(Component.translatable("message.qio_drives.not_enough_fluid")
-                    .withStyle(ChatFormatting.RED), true);
             sendState(player, frequency);
             return;
         }
         long removedBuckets = frequency.massExtract(emptyBucket, 1, Action.EXECUTE);
         if (removedBuckets < 1) {
             storage.insert(identity, FluidType.BUCKET_VOLUME, Action.EXECUTE);
-            player.displayClientMessage(Component.translatable("message.qio_drives.no_empty_bucket")
-                    .withStyle(ChatFormatting.RED), true);
             sendState(player, frequency);
             return;
         }
         ItemStack result = filledBucket.copyWithCount(1);
         menu.setCarried(result);
         menu.broadcastChanges();
-        player.displayClientMessage(Component.translatable("message.qio_drives.withdrew_bucket",
-                result.getHoverName()), true);
         sendState(player, frequency);
-    }
-
-    private static Component requestedName(FluidStack identity) {
-        return new FluidStack(identity.getFluidHolder(), 1, identity.getComponentsPatch()).getHoverName();
     }
 }
