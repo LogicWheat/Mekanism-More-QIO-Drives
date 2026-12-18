@@ -129,10 +129,10 @@ def generate_mod_icon():
     item_dir = os.path.join(OUT_ASSETS, "textures", "item")
     chemical = Image.open(os.path.join(item_dir, "supermassive_qio_chemical_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
     fluid = Image.open(os.path.join(item_dir, "supermassive_qio_fluid_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
-    icon = Image.new("RGBA", (128, 128), (25, 26, 31, 255))
+    icon = Image.new("RGBA", (128, 128), (214, 214, 214, 255))
     # Visible sprite bounds are (16,32)-(112,96) at 8x. Negative sprite offsets position the bodies.
-    chemical_pos = (-12, -20)  # body bounds (4,12)-(100,76), biased upper-left
-    fluid_pos = (12, 20)       # body bounds (28,52)-(124,116), biased lower-right and drawn on top
+    chemical_pos = (-12, -12)  # moved one pixel-cell (8px) down: body bounds (4,20)-(100,84)
+    fluid_pos = (12, 12)       # moved one pixel-cell (8px) up: body bounds (28,44)-(124,108), drawn on top
 
     def layer_at(sprite, x, y):
         layer = Image.new("RGBA", (128, 128), (0, 0, 0, 0))

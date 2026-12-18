@@ -26,7 +26,7 @@
 | 物品模型 | `assets/qio_drives/models/item/` 对应 8 个 JSON |
 | 阵列外壳与 LED 模型 | `models/block/qio_drive/copper_{offline,empty,partial,full}.json`、`osmium_{offline,empty,partial,full}.json` |
 | 阵列贴图 | `textures/block/qio_drive_array/copper_side.png`、`osmium_side.png` |
-| 模组图标 | 根目录 `icon.png`（底层偏左上：锇色超质量化学品驱动器；顶层偏右下：铜色超质量流体驱动器，轻微错位叠放） |
+| 模组图标 | 根目录 `icon.png`（淡灰色背景；底层偏左上：锇色超质量化学品驱动器；顶层偏右下：铜色超质量流体驱动器，轻微错位叠放） |
 | 对比预览 | `docs/preview/copper_drive_icons_comparison.png`、`osmium_drive_icons_comparison.png`、`osmium_array_side_comparison.png`、`qio_drives_icon_preview.png` 等 |
 
 Loader ID、资源/数据包命名空间、语言键、网络 payload 与配方均使用 `qio_drives`；显示名称为 `QIO Drives`。物品注册名保持语义化：流体线 `qio_fluid_drive` 系列，化学品线 `qio_chemical_drive` 系列。

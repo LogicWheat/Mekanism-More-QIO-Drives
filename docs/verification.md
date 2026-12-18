@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.0.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.0.0.jar`，226,378 字节、175 个条目 |
+| 产物 | `build/libs/qio-drives-1.0.0.jar`，226,314 字节、175 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -50,7 +50,7 @@
 - **重启后过滤器消失修复保持**：客户端打开端口立即请求快照、每 20 tick 刷新、退出清空；流体+化学品两个快照表一起处理。
 - **QIO GUI 出/入流体与化学品静默**：`DashboardFluidServer` 与 `DashboardChemicalServer` 的存入、盛出、取桶及失败分支均不再调用 `displayClientMessage(..., true)`，物品栏上方不再出现 action-bar/title 文本；物品、容器、QIO 存量与状态同步行为不变。
 - **驱动器 UUID 索引改造**：重写 `FluidDriveContents` / `ChemicalDriveContents` 为原生 `mekanism.common.attachments.qio.DriveContents` 的 `UUID→long` 格式，直接复用其 `CODEC`（long[] 三元组）与 `STREAM_CODEC`（UUID+VarLong）；通过 `QIOContentTypeLookup` 调用 `QIOGlobalItemLookup.getOrTrackUUID/getTypeByUUID`，以 `minecraft:paper` + `qio_drives:fluid_type_key` / `chemical_type_key` 合成载体保存唯一类型定义。驱动器物品只持有紧凑索引，流体 `DataComponentPatch`/化学品类型不再逐份重复；`FluidDriveHandle`/`ChemicalDriveHandle` 运行时按 UUID 解析，阵列 LED/工具提示从索引的金额与条目数直接计算。早期直接条目组件、legacy 字段/封装与迁移测试均已删除，只保留 UUID 索引格式。
-- **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：底层偏左上为锇色“超质量 QIO 化学品驱动器”，顶层偏右下为铜色“超质量 QIO 流体驱动器”，带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
+- **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：淡灰色背景，底层偏左上为锇色“超质量 QIO 化学品驱动器”（相对初版下移 1 个像素格 / 8px），顶层偏右下为铜色“超质量 QIO 流体驱动器”（相对初版上移 1 个像素格 / 8px），带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议
