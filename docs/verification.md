@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.0.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.0.0.jar`，228,748 字节、175 个条目 |
+| 产物 | `build/libs/qio-drives-1.0.0.jar`，226,378 字节、175 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -20,11 +20,11 @@
 | 验证 | 方式 | 结果 |
 |---|---|---|
 | 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；6 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3） |
-| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 9 required tests passed** |
+| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 8 required tests passed** |
 | 开发客户端与可选模组 | `gradlew runClient`，JEI + EMI 同时加载，临时预热类加载全部目标后删除 | `QIO Drives 1.0.0 (qio_drives)` 加载；新 mixin 配置应用无异常；资源包 `mod/qio_drives` 加载；全部 Mixin 目标与新客户端类（过滤窗口、行元素、JEI/EMI 插件类）成功加载；客户端达到 `Sound engine started` |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 全部 JSON 合法；8 个物品模型存在；`mods.toml` 展开为 `modId="qio_drives"`、`namespace="qio_drives"`、`displayName="QIO Drives"`；非语言 JSON/TOML 无旧 `qio_fluid_drive:` 命名空间；不包含 GameTest 类或结构模板 |
 
-## GameTest 用例（9/9）
+## GameTest 用例（8/8）
 
 1. `storageLifecycleAndSerialization`：基础流体驱动器容量 16,000,000 mB / 128 类；插入/模拟/执行抽取；物品栈 DataComponent NBT 往返；拆出/重插保留流体。
 2. `longAmountsAndLosslessUpgrade`：超质量流体驱动器 16,000,000,000,000 mB / 8,192 类；50 亿/30 亿 mB `long` 数值；升级配方保留 15,500,000 mB 与 2 类。
@@ -34,7 +34,7 @@
 6. `chemicalStorageLifecycleAndUpgrade`：基础化学品驱动器 16,000,000 mB / 128 类；氧气/氢气插入、模拟不修改；物品栈 DataComponent 编解码往返；拆出保留；`ChemicalDriveUpgradeRecipe` 升级到超密集保留 5,001,000 mB 与 2 类；重插后容量变为 128,000,000 mB。
 7. `qioPortChemicalRoutingAndFilters`：通过 `IChemicalHandler` 实际执行化学品导入/导出核心循环（8 级速度预算 256,000 mB）；错误启用过滤器拦截且不扣库存；正确启用 + 禁用过滤器导出 20,000 mB 氧气；真实 QIO Exporter sustained NBT 往返恢复氧气启用/氢气禁用两个化学品过滤器。
 8. `qioPortPickBlockPersistsAllFilters`：按 Mekanism `BlockMekanism#getCloneItemStack` 的真实路径调用 `TileEntityQIOExporter.collectComponents()`，断言原生 `FILTER_AWARE` 水桶物品过滤器、`qio_drives:fluid_filters` 水过滤器和 `qio_drives:chemical_filters`（氧气启用/氢气禁用）都在拾取组件内；把组件应用到拾取的 QIO 输出端口物品、物品 NBT 编解码往返、放置新方块并调用 `applyComponentsFromItemStack`；断言水桶物品过滤器仍存在且**保持启用**，水过滤器和两个化学品过滤器的类型/启停全部恢复。
-9. `legacyDriveContentsMigrateToUuidIndex`：模拟旧 1.0.0 只含 `qio_drives:fluid_contents` / `chemical_contents` 的驱动物品栈，经 NBT 解码后由服务端迁移为 `fluid_drive_index` / `chemical_drive_index`，断言旧组件移除、UUID 索引条目、流体类型/组分、化学品 Holder 与数量全部保留，客户端 legacy 显示封装的总量/类型数正确。`storageLifecycleAndSerialization` 与 `chemicalStorageLifecycleAndUpgrade` 另断言新驱动只写 UUID 索引、物品 NBT 往返后索引仍可解析回原始流体/化学品；GameTest 保存的 `mekanism_qio_type_cache.dat` 解压后可看到合成纸张载体及 `qio_drives:fluid_type_key` / `chemical_type_key` 条目。
+`storageLifecycleAndSerialization` 与 `chemicalStorageLifecycleAndUpgrade` 断言新驱动只写 UUID 索引、物品 NBT 往返后索引仍可解析回原始流体/化学品；GameTest 保存的 `mekanism_qio_type_cache.dat` 解压后可看到合成纸张载体及 `qio_drives:fluid_type_key` / `chemical_type_key` 条目。
 
 ## 本轮实现与修复要点
 
@@ -49,7 +49,8 @@
 - **中键选取/放置过滤器消失修复**：根因是此前只把流体/化学品过滤器写入 `writeSustainedData`（世界存档路径），而 Mekanism `BlockMekanism#getCloneItemStack` 的复制方块走 `collectImplicitComponents` 隐式物品组件，原生过滤器用 `MekanismDataComponents.FILTER_AWARE`，我们的自定义键不在其中。现新增 `TileEntityMekanismComponentsMixin`，在 `collectImplicitComponents` 把两类过滤器分别写入 `qio_drives:fluid_filters` / `qio_drives:chemical_filters` 隐式组件，在 `applyImplicitComponents` 读取并恢复；同时保留原 sustained NBT 路径。GameTest 验证原生物品过滤器启用状态不被修改、三类过滤器完整随方块物品往返。
 - **重启后过滤器消失修复保持**：客户端打开端口立即请求快照、每 20 tick 刷新、退出清空；流体+化学品两个快照表一起处理。
 - **QIO GUI 出/入流体与化学品静默**：`DashboardFluidServer` 与 `DashboardChemicalServer` 的存入、盛出、取桶及失败分支均不再调用 `displayClientMessage(..., true)`，物品栏上方不再出现 action-bar/title 文本；物品、容器、QIO 存量与状态同步行为不变。
-- **驱动器 UUID 索引改造**：重写 `FluidDriveContents` / `ChemicalDriveContents` 为原生 `mekanism.common.attachments.qio.DriveContents` 的 `UUID→long` 格式，直接复用其 `CODEC`（long[] 三元组）与 `STREAM_CODEC`（UUID+VarLong）；通过 `QIOContentTypeLookup` 调用 `QIOGlobalItemLookup.getOrTrackUUID/getTypeByUUID`，以 `minecraft:paper` + `qio_drives:fluid_type_key` / `chemical_type_key` 合成载体保存唯一类型定义。驱动器物品只持有紧凑索引，流体 `DataComponentPatch`/化学品类型不再逐份重复；`FluidDriveHandle`/`ChemicalDriveHandle` 运行时按 UUID 解析，阵列 LED/工具提示从索引的金额与条目数直接计算。旧组件保留只读迁移路径且不丢失数据。
+- **驱动器 UUID 索引改造**：重写 `FluidDriveContents` / `ChemicalDriveContents` 为原生 `mekanism.common.attachments.qio.DriveContents` 的 `UUID→long` 格式，直接复用其 `CODEC`（long[] 三元组）与 `STREAM_CODEC`（UUID+VarLong）；通过 `QIOContentTypeLookup` 调用 `QIOGlobalItemLookup.getOrTrackUUID/getTypeByUUID`，以 `minecraft:paper` + `qio_drives:fluid_type_key` / `chemical_type_key` 合成载体保存唯一类型定义。驱动器物品只持有紧凑索引，流体 `DataComponentPatch`/化学品类型不再逐份重复；`FluidDriveHandle`/`ChemicalDriveHandle` 运行时按 UUID 解析，阵列 LED/工具提示从索引的金额与条目数直接计算。早期直接条目组件、legacy 字段/封装与迁移测试均已删除，只保留 UUID 索引格式。
+- **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：底层偏左上为锇色“超质量 QIO 化学品驱动器”，顶层偏右下为铜色“超质量 QIO 流体驱动器”，带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议

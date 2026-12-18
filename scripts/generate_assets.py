@@ -109,12 +109,6 @@ def generate_item_icons():
         out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "copper_" + dst_name))
     sheet.save(os.path.join(PREVIEW, "copper_drive_icons_comparison.png"))
 
-    # Mod icon: the supermassive copper drive on a dark copper-coloured square.
-    icon = Image.new("RGBA", (128, 128), (37, 27, 23, 255))
-    icon.alpha_composite(Image.open(os.path.join(out_dir, "supermassive_qio_fluid_drive.png")).resize((128, 128), Image.Resampling.NEAREST))
-    icon.save(os.path.join(ROOT, "icon.png"))
-
-
 def generate_chemical_icons():
     out_dir = os.path.join(OUT_ASSETS, "textures", "item")
     os.makedirs(out_dir, exist_ok=True)
@@ -128,6 +122,32 @@ def generate_chemical_icons():
         sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (i * 128, 144))
         out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "osmium_" + dst_name))
     sheet.save(os.path.join(PREVIEW, "osmium_drive_icons_comparison.png"))
+
+
+def generate_mod_icon():
+    """Stacked supermassive drives: osmium chemical drive behind upper-left, copper fluid drive in front lower-right."""
+    item_dir = os.path.join(OUT_ASSETS, "textures", "item")
+    chemical = Image.open(os.path.join(item_dir, "supermassive_qio_chemical_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
+    fluid = Image.open(os.path.join(item_dir, "supermassive_qio_fluid_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
+    icon = Image.new("RGBA", (128, 128), (25, 26, 31, 255))
+    # Visible sprite bounds are (16,32)-(112,96) at 8x. Negative sprite offsets position the bodies.
+    chemical_pos = (-12, -20)  # body bounds (4,12)-(100,76), biased upper-left
+    fluid_pos = (12, 20)       # body bounds (28,52)-(124,116), biased lower-right and drawn on top
+
+    def layer_at(sprite, x, y):
+        layer = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        layer.paste(sprite, (x, y), sprite)
+        return layer
+
+    icon = Image.alpha_composite(icon, layer_at(chemical, *chemical_pos))
+    # Soft pixel-art shadow under the top fluid drive to separate the two casings.
+    shadow_alpha = fluid.getchannel("A").point(lambda a: int(a * 0.45))
+    shadow = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    shadow.putalpha(shadow_alpha)
+    icon = Image.alpha_composite(icon, layer_at(shadow, fluid_pos[0] + 4, fluid_pos[1] + 4))
+    icon = Image.alpha_composite(icon, layer_at(fluid, *fluid_pos))
+    icon.save(os.path.join(ROOT, "icon.png"))
+    icon.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "qio_drives_icon_preview.png"))
 
 
 def generate_array_side():
@@ -223,6 +243,7 @@ def generate_models():
 if __name__ == "__main__":
     generate_item_icons()
     generate_chemical_icons()
+    generate_mod_icon()
     generate_array_side()
     generate_models()
     print("Generated copper/osmium icons, array side textures and models under", OUT_ASSETS)

@@ -15,7 +15,6 @@ import dev.qiofluiddrive.port.ChemicalPortRouting;
 import dev.qiofluiddrive.storage.ChemicalDriveContents;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
-import dev.qiofluiddrive.storage.StoredChemical;
 import dev.qiofluiddrive.upgrade.ChemicalDriveUpgradeRecipe;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
@@ -143,7 +142,6 @@ public final class QIOFluidDriveGameTests {
             ItemStack liveStack = array.getDriveSlots().get(0).getStack();
             FluidDriveItem liveItem = (FluidDriveItem) liveStack.getItem();
             FluidDriveContents liveContents = liveItem.getContents(liveStack);
-            check(helper, !liveContents.isLegacy(), "new fluid drive must use the UUID index component");
             checkEquals(helper, 2, liveContents.uuidAmounts().size(), "fluid UUID index entry count");
             checkEquals(helper, 900, liveItem.getStoredAmount(liveStack), "contents persisted on item stack");
             CompoundTag encoded = (CompoundTag) liveStack.save(helper.getLevel().registryAccess());
@@ -151,7 +149,6 @@ public final class QIOFluidDriveGameTests {
             check(helper, decoded.getItem() instanceof FluidDriveItem, "stack codec did not preserve item");
             checkEquals(helper, 900, ((FluidDriveItem) decoded.getItem()).getStoredAmount(decoded), "stack codec round-trip");
             FluidDriveContents decodedContents = ((FluidDriveItem) decoded.getItem()).getContents(decoded);
-            check(helper, !decodedContents.isLegacy(), "decoded fluid drive lost UUID index component");
             checkEquals(helper, 2, decodedContents.uuidAmounts().size(), "UUID index survived item serialization");
             checkEquals(helper, 400, decodedContents.asMap().get(FluidKey.of(water)).amount(),
                     "water component survived serialization");
@@ -389,7 +386,6 @@ public final class QIOFluidDriveGameTests {
             ItemStack liveStack = array.getDriveSlots().get(0).getStack();
             ChemicalDriveItem liveItem = (ChemicalDriveItem) liveStack.getItem();
             ChemicalDriveContents liveContents = liveItem.getContents(liveStack);
-            check(helper, !liveContents.isLegacy(), "new chemical drive must use the UUID index component");
             checkEquals(helper, 2, liveContents.uuidAmounts().size(), "chemical UUID index entry count");
             checkEquals(helper, 5_001_000L, liveItem.getStoredAmount(liveStack), "chemical contents on item");
             CompoundTag encoded = (CompoundTag) liveStack.save(helper.getLevel().registryAccess());
@@ -397,7 +393,6 @@ public final class QIOFluidDriveGameTests {
             check(helper, decoded.getItem() instanceof ChemicalDriveItem, "chemical item stack codec");
             checkEquals(helper, 5_001_000L, ((ChemicalDriveItem) decoded.getItem()).getStoredAmount(decoded), "chemical stack codec round-trip");
             ChemicalDriveContents decodedContents = ((ChemicalDriveItem) decoded.getItem()).getContents(decoded);
-            check(helper, !decodedContents.isLegacy(), "decoded chemical drive lost UUID index component");
             checkEquals(helper, 2, decodedContents.uuidAmounts().size(), "chemical UUID index survived item serialization");
             checkEquals(helper, 5_000_000L, decodedContents.asMap().get(oxygen).amount(), "oxygen resolved from UUID after decode");
             // Pulling out removes live capacity but preserves exact long contents on the item.
@@ -523,45 +518,6 @@ public final class QIOFluidDriveGameTests {
                     "placed port oxygen filter wrong state");
             check(helper, !placedChemical.get(1).enabled() && placedChemical.get(1).matches(new ChemicalStack(hydrogen, 1)),
                     "placed port disabled hydrogen filter wrong state");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 100)
-    public static void legacyDriveContentsMigrateToUuidIndex(GameTestHelper helper) {
-        helper.runAfterDelay(1, () -> {
-            HolderLookup.Provider registries = helper.getLevel().registryAccess();
-            // Simulate a 1.0.0 fluid drive item containing only the legacy direct-entry component.
-            FluidKey water = FluidKey.of(new FluidStack(Fluids.WATER, 1));
-            ItemStack oldFluid = new ItemStack(ModItems.QIO_FLUID_DRIVE.get());
-            oldFluid.set(ModDataComponents.LEGACY_FLUID_CONTENTS.get(), List.of(new StoredFluid(water, 123_000L)));
-            CompoundTag legacyFluidNbt = (CompoundTag) oldFluid.save(registries);
-            ItemStack loadedFluid = ItemStack.parseOptional(registries, legacyFluidNbt);
-            check(helper, loadedFluid.has(ModDataComponents.LEGACY_FLUID_CONTENTS.get()), "legacy fluid component did not decode");
-            FluidDriveContents migratedFluid = ((FluidDriveItem) loadedFluid.getItem()).getContents(loadedFluid);
-            check(helper, !migratedFluid.isLegacy(), "server should migrate legacy fluid drive to UUID index");
-            check(helper, !loadedFluid.has(ModDataComponents.LEGACY_FLUID_CONTENTS.get()), "legacy fluid component should be removed after migration");
-            checkEquals(helper, 1, migratedFluid.uuidAmounts().size(), "migrated fluid UUID entries");
-            checkEquals(helper, 123_000L, migratedFluid.resolveFluids().getFirst().amount(), "migrated fluid amount");
-            check(helper, migratedFluid.resolveFluids().getFirst().key().equals(water), "migrated fluid type");
-            check(helper, migratedFluid.equals(loadedFluid.get(ModDataComponents.FLUID_CONTENTS.get())), "migrated fluid component not written back");
-            FluidDriveContents clientFluid = FluidDriveContents.legacy(List.of(new StoredFluid(water, 123_000L)));
-            check(helper, clientFluid.isLegacy() && clientFluid.totalAmount() == 123_000L && clientFluid.typeCount() == 1,
-                    "client legacy fluid display wrapper");
-            // Same migration for a legacy chemical drive.
-            Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
-            ItemStack oldChemical = new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get());
-            oldChemical.set(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get(), List.of(new StoredChemical(oxygen, 45_000L)));
-            CompoundTag legacyChemicalNbt = (CompoundTag) oldChemical.save(registries);
-            ItemStack loadedChemical = ItemStack.parseOptional(registries, legacyChemicalNbt);
-            check(helper, loadedChemical.has(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get()), "legacy chemical component did not decode");
-            ChemicalDriveContents migratedChemical = ((ChemicalDriveItem) loadedChemical.getItem()).getContents(loadedChemical);
-            check(helper, !migratedChemical.isLegacy(), "server should migrate legacy chemical drive to UUID index");
-            check(helper, !loadedChemical.has(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get()), "legacy chemical component should be removed after migration");
-            checkEquals(helper, 1, migratedChemical.uuidAmounts().size(), "migrated chemical UUID entries");
-            checkEquals(helper, 45_000L, migratedChemical.resolveChemicals().getFirst().amount(), "migrated chemical amount");
-            check(helper, migratedChemical.resolveChemicals().getFirst().chemical().equals(oxygen), "migrated chemical type");
-            check(helper, migratedChemical.equals(loadedChemical.get(ModDataComponents.CHEMICAL_CONTENTS.get())), "migrated chemical component not written back");
             helper.succeed();
         });
     }

@@ -22,7 +22,7 @@
 | 超质量 | `超质量 QIO 流体驱动器` | `超质量 QIO 化学品驱动器` | 16,000,000,000,000（16,000,000,000 B） | 8,192 |
 
 - 存储量使用精确 `long` mB，超过 `int` 的巨量条目不会溢出或截断；同一化学品的数量合并，超出容量/类型上限的写入被拒绝。
-- 驱动器内容采用 **Mekanism 原生 QIO 式 UUID 索引**，保存在物品的紧凑 DataComponent 中：`qio_drives:fluid_drive_index` / `qio_drives:chemical_drive_index` 复用 Mekanism `DriveContents` 的 `UUID → long mB` 格式（持久化每类型 24 字节原始 long[] 三元组；网络 UUID+VarLong）。流体类型/组件或化学品 Holder 只在首次出现时登记到 Mekanism `QIOGlobalItemLookup` 全局类型缓存（以带 `qio_drives:fluid_type_key` / `chemical_type_key` 的合成纸张载体表示），驱动器本体不重复保存冗长类型数据。拆出驱动器、替换方块、升级台配方或重新插入均不会丢内容；升级配方 `qio_drives:fluid_drive_upgrade` / `qio_drives:chemical_drive_upgrade` 会完整复制 UUID 索引组件。旧 1.0.0 直接条目组件 `qio_drives:fluid_contents` / `chemical_contents` 仍可解码用于客户端显示，并在服务端线程首次访问时自动迁移为新 UUID 索引。
+- 驱动器内容采用 **Mekanism 原生 QIO 式 UUID 索引**，保存在物品的紧凑 DataComponent 中：`qio_drives:fluid_drive_index` / `qio_drives:chemical_drive_index` 复用 Mekanism `DriveContents` 的 `UUID → long mB` 格式（持久化每类型 24 字节原始 long[] 三元组；网络 UUID+VarLong）。流体类型/组件或化学品 Holder 只在首次出现时登记到 Mekanism `QIOGlobalItemLookup` 全局类型缓存（以带 `qio_drives:fluid_type_key` / `chemical_type_key` 的合成纸张载体表示），驱动器本体不重复保存冗长类型数据。拆出驱动器、替换方块、升级台配方或重新插入均不会丢内容；升级配方 `qio_drives:fluid_drive_upgrade` / `qio_drives:chemical_drive_upgrade` 会完整复制 UUID 索引组件。本模组未正式发布，不保留早期直接条目组件的兼容迁移代码。
 - 方块提示为 Mekanism 原生灰标签/蓝数值：`流体：已存/总容量 mB`、`化学品：已存/总容量 mB`、`类型：已用/上限`；末行来源解析为 `QIO Drives`。
 - **流体外观**：保留 Mekanism 原驱动的轮廓、高光/阴影、等级 LED 与金色触点，外壳像素按原版铜色带重新着色。
 - **化学品外观**：同样的像素保留策略，外壳改按 Mekanism **锇锭**的蓝灰/青白高光色带重新着色；物品、阵列方块模型、侧面与 LED 状态均有独立锇色版本。

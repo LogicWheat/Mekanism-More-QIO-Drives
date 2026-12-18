@@ -15,27 +15,24 @@ import mekanism.common.attachments.qio.DriveContents;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Chemical drive component in Mekanism's native compact QIO form: UUID -> long mB.
- * Chemical types are registered once in QIOGlobalItemLookup; the legacy direct
- * list is only retained for client display/migration of 1.0.0 items.
+ * Chemical types are registered once in QIOGlobalItemLookup; drives only store
+ * the compact UUID index and never duplicate chemical type data.
  */
 public final class ChemicalDriveContents {
     private final DriveContents indexed;
-    @Nullable
-    private final List<StoredChemical> legacyEntries;
 
-    public static final ChemicalDriveContents EMPTY = new ChemicalDriveContents(DriveContents.EMPTY, null);
+    public static final ChemicalDriveContents EMPTY = new ChemicalDriveContents(DriveContents.EMPTY);
 
     public static final Codec<ChemicalDriveContents> CODEC = DriveContents.CODEC.xmap(
-            contents -> new ChemicalDriveContents(contents, null), ChemicalDriveContents::driveContents);
+            ChemicalDriveContents::new, ChemicalDriveContents::driveContents);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ChemicalDriveContents> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public ChemicalDriveContents decode(RegistryFriendlyByteBuf buffer) {
-            return new ChemicalDriveContents(DriveContents.STREAM_CODEC.decode(buffer), null);
+            return new ChemicalDriveContents(DriveContents.STREAM_CODEC.decode(buffer));
         }
 
         @Override
@@ -44,13 +41,12 @@ public final class ChemicalDriveContents {
         }
     };
 
-    private ChemicalDriveContents(DriveContents indexed, @Nullable List<StoredChemical> legacyEntries) {
+    private ChemicalDriveContents(DriveContents indexed) {
         this.indexed = Objects.requireNonNull(indexed, "indexed");
-        this.legacyEntries = legacyEntries;
     }
 
     public ChemicalDriveContents(List<StoredChemical> entries) {
-        this(indexed(entries), null);
+        this(indexed(entries));
     }
 
     private static DriveContents indexed(List<StoredChemical> entries) {
@@ -66,24 +62,6 @@ public final class ChemicalDriveContents {
         return amounts.isEmpty() ? DriveContents.EMPTY : new DriveContents(amounts);
     }
 
-    public static ChemicalDriveContents legacy(List<StoredChemical> entries) {
-        LinkedHashMap<Holder<Chemical>, Long> merged = new LinkedHashMap<>();
-        if (entries != null) {
-            for (StoredChemical stored : entries) {
-                if (stored != null && stored.amount() > 0) {
-                    merged.merge(stored.chemical(), stored.amount(), ChemicalDriveContents::saturatedAdd);
-                }
-            }
-        }
-        List<StoredChemical> normalized = new ArrayList<>(merged.size());
-        merged.forEach((chemical, amount) -> normalized.add(new StoredChemical(chemical, amount)));
-        return new ChemicalDriveContents(DriveContents.EMPTY, List.copyOf(normalized));
-    }
-
-    public boolean isLegacy() {
-        return legacyEntries != null;
-    }
-
     public DriveContents driveContents() {
         return indexed;
     }
@@ -97,9 +75,6 @@ public final class ChemicalDriveContents {
     }
 
     public List<StoredChemical> resolveChemicals() {
-        if (legacyEntries != null) {
-            return legacyEntries;
-        }
         List<StoredChemical> list = new ArrayList<>(indexed.namedItemMap().size());
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             Holder<Chemical> chemical = QIOContentTypeLookup.chemicalForKey(entry.getKey());
@@ -119,24 +94,15 @@ public final class ChemicalDriveContents {
     }
 
     public boolean isEmpty() {
-        return typeCount() == 0;
+        return indexed.namedItemMap().isEmpty();
     }
 
     public int typeCount() {
-        return legacyEntries != null ? legacyEntries.size() : indexed.namedItemMap().size();
+        return indexed.namedItemMap().size();
     }
 
     public long totalAmount() {
         long total = 0;
-        if (legacyEntries != null) {
-            for (StoredChemical stored : legacyEntries) {
-                total += stored.amount();
-                if (total < 0) {
-                    return Long.MAX_VALUE;
-                }
-            }
-            return total;
-        }
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             total += entry.getLongValue();
             if (total < 0) {
@@ -153,16 +119,11 @@ public final class ChemicalDriveContents {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        return obj instanceof ChemicalDriveContents other
-                && indexed.equals(other.indexed)
-                && Objects.equals(legacyEntries, other.legacyEntries);
+        return this == obj || obj instanceof ChemicalDriveContents other && indexed.equals(other.indexed);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(indexed, legacyEntries);
+        return indexed.hashCode();
     }
 }

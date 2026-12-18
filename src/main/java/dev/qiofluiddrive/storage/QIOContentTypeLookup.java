@@ -22,12 +22,6 @@ public final class QIOContentTypeLookup {
     private QIOContentTypeLookup() {
     }
 
-    /** True on the logical server thread, where lookup mutations may create saved data. */
-    public static boolean canRegisterOnCurrentThread() {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server != null && server.isSameThread();
-    }
-
     private static void ensureLoaded() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {

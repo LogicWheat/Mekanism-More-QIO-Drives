@@ -13,31 +13,26 @@ import java.util.UUID;
 import mekanism.common.attachments.qio.DriveContents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Fluid drive component in Mekanism's native compact QIO form: UUID -> long mB.
- * UUIDs are resolved through QIOGlobalItemLookup using synthetic typed carriers;
- * the heavy FluidKey/component data lives once in the global type cache, never
- * inside each drive stack. The legacy direct-entry list is only retained for
- * client display/migration of 1.0.0 items.
+ * UUIDs resolve through QIOGlobalItemLookup; the FluidKey including its data
+ * components lives once in the global type cache, never inside each drive stack.
  */
 public final class FluidDriveContents {
     private final DriveContents indexed;
-    @Nullable
-    private final List<StoredFluid> legacyEntries;
 
-    public static final FluidDriveContents EMPTY = new FluidDriveContents(DriveContents.EMPTY, null);
+    public static final FluidDriveContents EMPTY = new FluidDriveContents(DriveContents.EMPTY);
 
     /** Native DriveContents codec: compact long[] triples of UUID-high, UUID-low, amount. */
     public static final Codec<FluidDriveContents> CODEC = DriveContents.CODEC.xmap(
-            contents -> new FluidDriveContents(contents, null), FluidDriveContents::driveContents);
+            FluidDriveContents::new, FluidDriveContents::driveContents);
 
     /** Native DriveContents stream codec: UUID (16 bytes) + VarLong per type. */
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidDriveContents> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public FluidDriveContents decode(RegistryFriendlyByteBuf buffer) {
-            return new FluidDriveContents(DriveContents.STREAM_CODEC.decode(buffer), null);
+            return new FluidDriveContents(DriveContents.STREAM_CODEC.decode(buffer));
         }
 
         @Override
@@ -46,14 +41,13 @@ public final class FluidDriveContents {
         }
     };
 
-    private FluidDriveContents(DriveContents indexed, @Nullable List<StoredFluid> legacyEntries) {
+    private FluidDriveContents(DriveContents indexed) {
         this.indexed = Objects.requireNonNull(indexed, "indexed");
-        this.legacyEntries = legacyEntries;
     }
 
     /** Creates a compact indexed component, registering each FluidKey in Mekanism's global lookup. */
     public FluidDriveContents(List<StoredFluid> entries) {
-        this(indexed(entries), null);
+        this(indexed(entries));
     }
 
     private static DriveContents indexed(List<StoredFluid> entries) {
@@ -67,25 +61,6 @@ public final class FluidDriveContents {
             }
         }
         return amounts.isEmpty() ? DriveContents.EMPTY : new DriveContents(amounts);
-    }
-
-    /** Client-side wrapper for a not-yet-migrated 1.0.0 component; resolves nothing through the server cache. */
-    public static FluidDriveContents legacy(List<StoredFluid> entries) {
-        LinkedHashMap<FluidKey, Long> merged = new LinkedHashMap<>();
-        if (entries != null) {
-            for (StoredFluid stored : entries) {
-                if (stored != null && stored.amount() > 0) {
-                    merged.merge(stored.key(), stored.amount(), FluidDriveContents::saturatedAdd);
-                }
-            }
-        }
-        List<StoredFluid> normalized = new ArrayList<>(merged.size());
-        merged.forEach((key, amount) -> normalized.add(new StoredFluid(key, amount)));
-        return new FluidDriveContents(DriveContents.EMPTY, List.copyOf(normalized));
-    }
-
-    public boolean isLegacy() {
-        return legacyEntries != null;
     }
 
     public DriveContents driveContents() {
@@ -102,9 +77,6 @@ public final class FluidDriveContents {
 
     /** Resolves UUIDs back to exact FluidKeys through Mekanism's global lookup. */
     public List<StoredFluid> resolveFluids() {
-        if (legacyEntries != null) {
-            return legacyEntries;
-        }
         List<StoredFluid> list = new ArrayList<>(indexed.namedItemMap().size());
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             FluidKey key = QIOContentTypeLookup.fluidForKey(entry.getKey());
@@ -124,24 +96,15 @@ public final class FluidDriveContents {
     }
 
     public boolean isEmpty() {
-        return typeCount() == 0;
+        return indexed.namedItemMap().isEmpty();
     }
 
     public int typeCount() {
-        return legacyEntries != null ? legacyEntries.size() : indexed.namedItemMap().size();
+        return indexed.namedItemMap().size();
     }
 
     public long totalAmount() {
         long total = 0;
-        if (legacyEntries != null) {
-            for (StoredFluid stored : legacyEntries) {
-                total += stored.amount();
-                if (total < 0) {
-                    return Long.MAX_VALUE;
-                }
-            }
-            return total;
-        }
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             total += entry.getLongValue();
             if (total < 0) {
@@ -158,16 +121,11 @@ public final class FluidDriveContents {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        return obj instanceof FluidDriveContents other
-                && indexed.equals(other.indexed)
-                && Objects.equals(legacyEntries, other.legacyEntries);
+        return this == obj || obj instanceof FluidDriveContents other && indexed.equals(other.indexed);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(indexed, legacyEntries);
+        return indexed.hashCode();
     }
 }
