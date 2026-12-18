@@ -8,7 +8,7 @@
 
 | 验证 | 方式 | 结果 |
 |---|---|---|
-| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；3 个 JUnit 测试通过；发布 JAR 141,616 字节、123 个条目，位于 `build/libs/qio-fluid-drive-1.0.0.jar` |
+| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；3 个 JUnit 测试通过；最终发布 JAR 142,489 字节，位于 `build/libs/qio-fluid-drive-1.0.0.jar` |
 | 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 5 required tests passed** |
 | 开发客户端 + JEI + EMI | `gradlew runClient`（同时加载 JEI/EMI，临时类加载预热所有 Mixin 目标后删除临时类） | 所有目标类 `GuiSlotScroll`、`GuiScrollBar`、`QIOItemViewerContainer`、`GuiQIOFilerSelect`、`GuiQIOImporter`、`GuiQIOExporter`、`GuiQIODashboard`、`GuiPortableQIODashboard` 成功加载，Mixin 应用无异常；EMI 日志确认初始化本模组插件；资源包 `mod/qio_fluid_drive` 加载 |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 包含 `qio_fluid_drive` 命名空间资源、JEI/EMI 插件、`FluidQuantityFormat`、`SingleStoredFluidHandler`、`TakeFluidPayload`、`FluidFilterRowElement`；不含 GameTest 类或结构模板；JSON 全部合法 |
@@ -31,6 +31,9 @@ GameTest 用例：
 - **搜索与拼音**：流体条目参与 `updateSearch` 等价的名称过滤，并与物品一起使用当前原生排序比较器。过滤时构造以流体本地化名为 `CUSTOM_NAME` 的 ItemStack 调用原生 `ISearchQuery.test`，因此通用拼音搜索（JEC）对 `QueryType.matches` 的插桩会同样匹配流体名称。
 - **驱动器提示**：`Fluid: stored/capacity mB`、`Types: used/max`，保持 Mekanism 原生灰标签/蓝数值。
 - **左侧提示框**：改用 Minecraft 原生 `GuiGraphics.renderTooltip` 绘制不透明黑色提示框，不再与 QIO 格内物品、数量或原生排序提示互相透叠。
+- **过滤窗口提示修正**：流体过滤窗口只绑定左键幽灵槽标记流体，右键不执行操作；左侧提示框仅保留“左键：标记流体过滤”，不再显示右键提示。
+- **大额流体精确提示**：当存量达到缩写区间（≥10,000 B）时，流体提示末尾追加原生灰标签/蓝数值的“存储数量”行，精确桶数带千分位；非整桶以最多三位小数显示（如 `12,305.5B`）。
+- **中文名称间距**：四种驱动器的 `zh_cn.json` 名称统一为 `QIO 流体驱动器`、`超密集 QIO 流体驱动器`、`时间膨胀 QIO 流体驱动器`、`超质量 QIO 流体驱动器`，与 Mekanism 原版中文译名空格风格一致。
 
 ## 手工复核建议
 

@@ -3,8 +3,11 @@ package dev.qiofluiddrive.mixin.client;
 import dev.qiofluiddrive.client.ClientFluidIcons;
 import dev.qiofluiddrive.client.FluidScrollableSlot;
 import dev.qiofluiddrive.client.FluidQuantityFormat;
+import dev.qiofluiddrive.ModLang;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import mekanism.api.text.EnumColor;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.scroll.GuiSlotScroll;
 import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
@@ -66,10 +69,15 @@ public abstract class GuiSlotScrollMixin {
         String modName = ModList.get().getModContainerById(namespace)
                 .map(container -> container.getModInfo().getDisplayName())
                 .orElseGet(() -> titleCaseNamespace(namespace));
-        List<Component> lines = List.of(
-                fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE),
-                Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC)
-        );
+        List<Component> lines = new ArrayList<>(3);
+        lines.add(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE));
+        lines.add(Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+        if (FluidQuantityFormat.isCompact(fluidSlot.count())) {
+            // Match Mekanism's extra "Stored count" line for large item stacks, but express
+            // the exact fluid volume in buckets with decimals for fractional buckets.
+            lines.add(ModLang.FLUID_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
+                    FluidQuantityFormat.exactBuckets(fluidSlot.count())));
+        }
         graphics.renderTooltip(Minecraft.getInstance().font, lines, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
         ci.cancel();
     }

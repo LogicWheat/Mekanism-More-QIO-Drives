@@ -74,14 +74,13 @@ public final class ClientFluidRendering {
                 fluid.getHoverName().copy().withStyle(ChatFormatting.GOLD)));
         lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.amount",
                 Component.literal(String.format("%,d mB", fluid.getAmount())).withStyle(ChatFormatting.AQUA)));
-        String leftKey = context == HintContext.PORT_FILTER
-                ? "tooltip.qio_fluid_drive.hint.port.left_click"
-                : "tooltip.qio_fluid_drive.hint.left_click";
-        String rightKey = context == HintContext.PORT_FILTER
-                ? "tooltip.qio_fluid_drive.hint.port.right_click"
-                : "tooltip.qio_fluid_drive.hint.right_click";
-        lines.add(Component.translatable(leftKey).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(rightKey).withStyle(ChatFormatting.GRAY));
+        if (context == HintContext.PORT_FILTER) {
+            // The fluid filter editor only uses left click on the ghost slot; right click is not bound.
+            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.port.left_click").withStyle(ChatFormatting.GRAY));
+        } else {
+            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.left_click").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.right_click").withStyle(ChatFormatting.GRAY));
+        }
         int textWidth = 0;
         for (Component line : lines) {
             textWidth = Math.max(textWidth, font.width(line));

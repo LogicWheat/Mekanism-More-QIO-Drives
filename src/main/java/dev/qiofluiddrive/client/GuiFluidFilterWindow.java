@@ -134,9 +134,8 @@ public final class GuiFluidFilterWindow extends GuiWindow {
                 int relX = (int) Math.floor(mouseX) - getX();
                 int relY = (int) Math.floor(mouseY) - getY();
                 boolean overSlot = relX >= SLOT_X && relX < SLOT_X + 18 && relY >= SLOT_Y && relY < SLOT_Y + 18;
-                // In the dedicated fluid filter editor, a carried fluid container directly marks its fluid.
-                // Left click on the ghost slot and right click anywhere inside the editor are accepted.
-                if (overSlot || button == 1) {
+                // In the dedicated fluid filter editor, left click on the ghost slot marks the held fluid.
+                if (button == 0 && overSlot) {
                     setDraft(contained);
                     return true;
                 }
