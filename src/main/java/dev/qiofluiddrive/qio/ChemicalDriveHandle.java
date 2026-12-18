@@ -28,7 +28,7 @@ final class ChemicalDriveHandle {
         this.key = key;
         this.stack = stack;
         this.tier = item.getChemicalTier();
-        for (StoredChemical stored : item.getContents(stack).chemicals()) {
+        for (StoredChemical stored : item.getContents(stack).resolveChemicals()) {
             if (amounts.put(stored.chemical(), stored.amount()) == null) {
                 totalAmount = saturatedAdd(totalAmount, stored.amount());
             }

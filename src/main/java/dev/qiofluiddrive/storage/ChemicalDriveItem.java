@@ -39,6 +39,16 @@ public class ChemicalDriveItem extends Item implements IQIODriveItem {
     }
 
     public ChemicalDriveContents getContents(ItemStack stack) {
+        if (stack.has(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get())) {
+            List<StoredChemical> legacy = stack.getOrDefault(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get(), List.of());
+            if (QIOContentTypeLookup.canRegisterOnCurrentThread()) {
+                ChemicalDriveContents migrated = legacy.isEmpty() ? ChemicalDriveContents.EMPTY : new ChemicalDriveContents(legacy);
+                stack.set(ModDataComponents.CHEMICAL_CONTENTS.get(), migrated);
+                stack.remove(ModDataComponents.LEGACY_CHEMICAL_CONTENTS.get());
+                return migrated;
+            }
+            return legacy.isEmpty() ? ChemicalDriveContents.EMPTY : ChemicalDriveContents.legacy(legacy);
+        }
         return stack.getOrDefault(ModDataComponents.CHEMICAL_CONTENTS.get(), ChemicalDriveContents.EMPTY);
     }
 

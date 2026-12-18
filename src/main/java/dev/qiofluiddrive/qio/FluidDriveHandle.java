@@ -32,7 +32,7 @@ final class FluidDriveHandle {
         this.stack = stack;
         this.tier = item.getFluidTier();
         FluidDriveContents contents = item.getContents(stack);
-        for (StoredFluid stored : contents.fluids()) {
+        for (StoredFluid stored : contents.resolveFluids()) {
             if (amounts.put(stored.key(), stored.amount()) == null) {
                 totalAmount = saturatedAdd(totalAmount, stored.amount());
             }

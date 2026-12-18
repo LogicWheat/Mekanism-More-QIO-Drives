@@ -43,6 +43,16 @@ public class FluidDriveItem extends Item implements IQIODriveItem {
     }
 
     public FluidDriveContents getContents(ItemStack stack) {
+        if (stack.has(ModDataComponents.LEGACY_FLUID_CONTENTS.get())) {
+            List<StoredFluid> legacy = stack.getOrDefault(ModDataComponents.LEGACY_FLUID_CONTENTS.get(), List.of());
+            if (QIOContentTypeLookup.canRegisterOnCurrentThread()) {
+                FluidDriveContents migrated = legacy.isEmpty() ? FluidDriveContents.EMPTY : new FluidDriveContents(legacy);
+                stack.set(ModDataComponents.FLUID_CONTENTS.get(), migrated);
+                stack.remove(ModDataComponents.LEGACY_FLUID_CONTENTS.get());
+                return migrated;
+            }
+            return legacy.isEmpty() ? FluidDriveContents.EMPTY : FluidDriveContents.legacy(legacy);
+        }
         return stack.getOrDefault(ModDataComponents.FLUID_CONTENTS.get(), FluidDriveContents.EMPTY);
     }
 
