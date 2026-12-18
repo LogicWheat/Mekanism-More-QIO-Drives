@@ -48,6 +48,7 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
             if (window == null) {
                 return List.of();
             }
+            final GuiFluidFilterWindow fluidWindow = window;
             Rect2i area = window.ghostSlotArea();
             return List.of(new Target<>() {
                 @Override
@@ -58,7 +59,7 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
                 @Override
                 public void accept(I value) {
                     if (value instanceof FluidStack accepted && !accepted.isEmpty()) {
-                        ClientPortFilters.addFluid(gui.getTileEntity().getBlockPos(), accepted);
+                        fluidWindow.setDraft(accepted);
                     }
                 }
             });

@@ -30,6 +30,10 @@ public record ApplyFluidFilterActionPayload(BlockPos pos, int action, FluidStack
         return new ApplyFluidFilterActionPayload(pos, FluidPortActions.REMOVE.ordinal(), FluidStack.EMPTY, index);
     }
 
+    public static ApplyFluidFilterActionPayload set(BlockPos pos, int index, FluidStack fluid) {
+        return new ApplyFluidFilterActionPayload(pos, FluidPortActions.SET.ordinal(), fluid, index);
+    }
+
     public static ApplyFluidFilterActionPayload toggle(BlockPos pos, int index) {
         return new ApplyFluidFilterActionPayload(pos, FluidPortActions.TOGGLE.ordinal(), FluidStack.EMPTY, index);
     }

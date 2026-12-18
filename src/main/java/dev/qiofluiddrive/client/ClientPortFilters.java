@@ -44,6 +44,13 @@ public final class ClientPortFilters {
         }
     }
 
+    public static void setFluid(BlockPos pos, int index, FluidStack fluid) {
+        FluidStack normalized = FluidFilter.normalize(fluid);
+        if (!normalized.isEmpty()) {
+            PacketDistributor.sendToServer(ApplyFluidFilterActionPayload.set(pos, index, normalized));
+        }
+    }
+
     public static void remove(BlockPos pos, int index) {
         PacketDistributor.sendToServer(ApplyFluidFilterActionPayload.remove(pos, index));
     }

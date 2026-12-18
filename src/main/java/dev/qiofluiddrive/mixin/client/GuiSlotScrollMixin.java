@@ -2,12 +2,12 @@ package dev.qiofluiddrive.mixin.client;
 
 import dev.qiofluiddrive.client.ClientFluidIcons;
 import dev.qiofluiddrive.client.FluidScrollableSlot;
+import dev.qiofluiddrive.client.FluidQuantityFormat;
 import java.util.List;
 import java.util.Optional;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.scroll.GuiSlotScroll;
 import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
-import mekanism.common.util.UnitDisplayUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -37,16 +37,19 @@ public abstract class GuiSlotScrollMixin {
         ci.cancel();
         long count = fluidSlot.count();
         if (count > 1) {
-            Component text = count < 10_000 ? Component.literal(Long.toString(count)) : UnitDisplayUtils.getDisplay(count, 1);
+            Component text = Component.literal(FluidQuantityFormat.format(count));
             Font font = Minecraft.getInstance().font;
             float scale = 0.6F;
             if (font.width(text) * scale >= 16.0F) {
                 scale = 0.5F;
             }
             float scaledWidth = font.width(text) * scale;
+            float halfLineHeight = font.lineHeight / 2.0F;
+            float yAdd = halfLineHeight - halfLineHeight * scale;
             var pose = graphics.pose();
             pose.pushPose();
-            pose.translate(x + 17 - scaledWidth, y + 9, 200);
+            // Same right/bottom aligned region and scale-origin correction as Mekanism's renderSlotText.
+            pose.translate(x + 16 - scaledWidth, y + 9 + yAdd, 200);
             pose.scale(scale, scale, 1.0F);
             graphics.drawString(font, text, 0, 0, 0xFFFFFF, true);
             pose.popPose();

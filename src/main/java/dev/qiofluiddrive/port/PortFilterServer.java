@@ -102,6 +102,16 @@ public final class PortFilterServer {
                     }
                     filters.remove(payload.index());
                 }
+                case SET -> {
+                    if (payload.index() < 0 || payload.index() >= filters.size()) {
+                        return;
+                    }
+                    FluidStack normalized = FluidFilter.normalize(payload.fluid());
+                    if (normalized.isEmpty()) {
+                        return;
+                    }
+                    filters.set(payload.index(), new FluidFilter(normalized, true));
+                }
                 case TOGGLE -> {
                     if (payload.index() < 0 || payload.index() >= filters.size()) {
                         return;

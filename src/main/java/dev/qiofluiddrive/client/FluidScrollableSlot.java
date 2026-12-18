@@ -4,6 +4,7 @@ import java.util.UUID;
 import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
 import mekanism.common.lib.inventory.HashedItem;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -53,6 +54,11 @@ public final class FluidScrollableSlot implements IScrollableSlot {
     @Override
     public String getModID() {
         return BuiltInRegistries.FLUID.getKey(fluid.getFluid()).getNamespace();
+    }
+
+    @Override
+    public ResourceLocation getRegistryName() {
+        return BuiltInRegistries.FLUID.getKey(fluid.getFluid());
     }
 
     @Override

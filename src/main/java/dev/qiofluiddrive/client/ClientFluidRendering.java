@@ -2,6 +2,7 @@ package dev.qiofluiddrive.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -14,11 +15,6 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 
 /** Shared client helpers for cursor-held fluid containers and their copper hint box. */
 public final class ClientFluidRendering {
-    private static final int HINT_BG = 0xD0181210;
-    private static final int HINT_BORDER = 0xFFC87456;
-    private static final int HINT_BORDER_DARK = 0xFF7A4531;
-    private static final int HINT_TEXT = 0xFFF3E6DB;
-
     private ClientFluidRendering() {
     }
 
@@ -49,6 +45,25 @@ public final class ClientFluidRendering {
 
     public static void renderContainerHint(GuiGraphics graphics, int mouseX, int mouseY, HintContext context) {
         Minecraft minecraft = Minecraft.getInstance();
+        renderContainerHintAt(graphics, mouseX, mouseY, context, 4, minecraft.getWindow().getGuiScaledWidth() - 4,
+                4, minecraft.getWindow().getGuiScaledHeight() - 4);
+    }
+
+    /**
+     * Same hint rendered from a Mekanism GuiWindow while its pose is translated
+     * by the GUI origin. Mouse coordinates and bounds are converted to that space.
+     */
+    public static void renderContainerHintRelative(GuiGraphics graphics, int relativeMouseX, int relativeMouseY,
+            int guiLeft, int guiTop, HintContext context) {
+        Minecraft minecraft = Minecraft.getInstance();
+        renderContainerHintAt(graphics, relativeMouseX, relativeMouseY, context,
+                4 - guiLeft, minecraft.getWindow().getGuiScaledWidth() - 4 - guiLeft,
+                4 - guiTop, minecraft.getWindow().getGuiScaledHeight() - 4 - guiTop);
+    }
+
+    private static void renderContainerHintAt(GuiGraphics graphics, int mouseX, int mouseY, HintContext context,
+            int minX, int maxX, int minY, int maxY) {
+        Minecraft minecraft = Minecraft.getInstance();
         FluidStack fluid = containedFluid(minecraft);
         if (fluid.isEmpty()) {
             return;
@@ -67,35 +82,19 @@ public final class ClientFluidRendering {
                 : "tooltip.qio_fluid_drive.hint.right_click";
         lines.add(Component.translatable(leftKey).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(rightKey).withStyle(ChatFormatting.GRAY));
-        int width = 0;
+        int textWidth = 0;
         for (Component line : lines) {
-            width = Math.max(width, font.width(line));
+            textWidth = Math.max(textWidth, font.width(line));
         }
-        width += 10;
-        int height = lines.size() * font.lineHeight + 7;
-        // Position entirely to the left of the held item at the cursor.
+        int width = textWidth + 12;
+        int height = lines.size() * font.lineHeight + 8;
+        // Position the native-style tooltip entirely to the left of the held item.
         int x = mouseX - 18 - width;
-        if (x < 4) {
-            x = 4;
-        }
-        if (x > minecraft.getWindow().getGuiScaledWidth() - width - 4) {
-            x = minecraft.getWindow().getGuiScaledWidth() - width - 4;
-        }
+        x = Math.max(minX, Math.min(x, maxX - width));
         int y = mouseY - 8;
-        y = Math.max(4, Math.min(y, minecraft.getWindow().getGuiScaledHeight() - height - 4));
-        graphics.fill(x, y, x + width, y + height, HINT_BG);
-        drawCopperBorder(graphics, x, y, width, height);
-        int lineY = y + 5;
-        for (Component line : lines) {
-            graphics.drawString(font, line, x + 5, lineY, HINT_TEXT, false);
-            lineY += font.lineHeight;
-        }
-    }
-
-    public static void drawCopperBorder(GuiGraphics graphics, int x, int y, int width, int height) {
-        graphics.fill(x, y, x + width, y + 1, HINT_BORDER);
-        graphics.fill(x, y + height - 1, x + width, y + height, HINT_BORDER_DARK);
-        graphics.fill(x, y, x + 1, y + height, HINT_BORDER);
-        graphics.fill(x + width - 1, y, x + width, y + height, HINT_BORDER_DARK);
+        y = Math.max(minY, Math.min(y, maxY - height));
+        // Use Minecraft's own tooltip rendering: opaque black box, border and proper z-layer,
+        // so QIO slot icons/counts and other native tooltips never show through the hint.
+        graphics.renderTooltip(font, lines, Optional.empty(), ItemStack.EMPTY, x, y);
     }
 }

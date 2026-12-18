@@ -8,6 +8,9 @@
   "client": [
     "ExtensionBakedModelMixin",
     "GuiQIOFilerSelectMixin",
+    "GuiQIOFilterHandlerMixin",
+    "GuiMekanismInvoker",
+    "GuiScrollBarMixin",
     "GuiSlotScrollMixin",
     "QIOItemViewerContainerMixin",
     "GuiElementInvoker"

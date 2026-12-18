@@ -5,6 +5,7 @@ import dev.qiofluiddrive.port.FluidFilter;
 import dev.qiofluiddrive.port.FluidFilterHolder;
 import dev.qiofluiddrive.qio.FluidFrequencyStorage;
 import dev.qiofluiddrive.qio.FluidQIO;
+import dev.qiofluiddrive.qio.SingleStoredFluidHandler;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.registry.ModItems;
 import dev.qiofluiddrive.registry.ModRecipes;
@@ -36,6 +37,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -44,6 +46,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidActionResult;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
@@ -285,5 +289,37 @@ public final class QIOFluidDriveGameTests {
             }
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 200)
+    public static void storedFluidFillsHeldContainer(GameTestHelper helper) {
+        helper.setBlock(ARRAY_POS, MekanismBlocks.QIO_DRIVE_ARRAY.get().defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_FLUID_DRIVE.get()));
+            QIOFrequency frequency = createFrequency(helper, "qio_fluid_drive_fill");
+            FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
+            FluidStack water = new FluidStack(Fluids.WATER, 1);
+            FluidStack lava = new FluidStack(Fluids.LAVA, 1);
+            checkEquals(helper, 5_000, storage.insert(water, 5_000, Action.EXECUTE), "seed water");
+            SingleStoredFluidHandler source = new SingleStoredFluidHandler(storage, FluidKey.of(water));
+            // Wrong fluid type never drains the selected fluid.
+            check(helper, source.drain(new FluidStack(Fluids.LAVA, 1_000), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).isEmpty(),
+                    "single-fluid handler drained a different fluid");
+            checkEquals(helper, 5_000, storage.getTotalAmount(), "wrong-fluid drain must not mutate");
+            // Filling an empty vanilla bucket consumes exactly one bucket from the clicked fluid.
+            FluidActionResult filled = FluidUtil.tryFillContainer(new ItemStack(Items.BUCKET), source, Integer.MAX_VALUE, null, true);
+            check(helper, filled.isSuccess(), "bucket fill failed");
+            check(helper, filled.getResult().is(Items.WATER_BUCKET), "expected water bucket, got " + filled.getResult());
+            checkEquals(helper, 4_000, storage.getStored(water), "water after filling bucket");
+            checkEquals(helper, 0, storage.getStored(lava), "lava stays empty");
+            // Sub-bucket remainder is drained only up to what is actually stored.
+            checkEquals(helper, 3_500, storage.extract(water, 3_500, Action.EXECUTE), "reduce water to sub-bucket remainder");
+            SingleStoredFluidHandler smallSource = new SingleStoredFluidHandler(storage, FluidKey.of(water));
+            checkEquals(helper, 500, smallSource.drain(10_000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).getAmount(),
+                    "drain limited to stored remainder");
+            checkEquals(helper, 0, storage.getTotalAmount(), "all stored water withdrawn");
+            helper.succeed();
+        });
     }
 }

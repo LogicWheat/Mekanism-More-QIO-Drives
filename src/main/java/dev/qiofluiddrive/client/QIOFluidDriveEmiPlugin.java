@@ -35,15 +35,15 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
             if (!(screen instanceof GuiQIOFilterHandler<?> gui)) {
                 return false;
             }
-            Rect2i target = targetArea(gui);
-            if (target == null || !contains(target, x, y)) {
+            GuiFluidFilterWindow window = targetWindow(gui);
+            if (window == null || !contains(window.ghostSlotArea(), x, y)) {
                 return false;
             }
             FluidStack fluid = asFluidStack(ingredient);
             if (fluid == null) {
                 return false;
             }
-            ClientPortFilters.addFluid(gui.getTileEntity().getBlockPos(), fluid);
+            window.setDraft(fluid);
             return true;
         }
 
@@ -52,17 +52,18 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
             if (!(screen instanceof GuiQIOFilterHandler<?> gui) || asFluidStack(dragged) == null) {
                 return;
             }
-            Rect2i target = targetArea(gui);
-            if (target != null) {
+            GuiFluidFilterWindow window = targetWindow(gui);
+            if (window != null) {
+                Rect2i target = window.ghostSlotArea();
                 graphics.fill(target.getX(), target.getY(), target.getX() + target.getWidth(),
                         target.getY() + target.getHeight(), DROP_HIGHLIGHT);
             }
         }
 
-        private static Rect2i targetArea(GuiQIOFilterHandler<?> gui) {
+        private static GuiFluidFilterWindow targetWindow(GuiQIOFilterHandler<?> gui) {
             for (Object candidate : gui.getWindows()) {
                 if (candidate instanceof GuiFluidFilterWindow window) {
-                    return window.ghostSlotArea();
+                    return window;
                 }
             }
             return null;
