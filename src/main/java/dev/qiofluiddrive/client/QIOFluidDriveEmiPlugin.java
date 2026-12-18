@@ -7,6 +7,8 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
+import mekanism.api.chemical.ChemicalStack;
+import mekanism.client.recipe_viewer.emi.ChemicalEmiStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
@@ -35,6 +37,15 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
             if (!(screen instanceof GuiQIOFilterHandler<?> gui)) {
                 return false;
             }
+            ChemicalStack chemical = asChemicalStack(ingredient);
+            if (chemical != null) {
+                GuiChemicalFilterWindow window = targetChemicalWindow(gui);
+                if (window == null || !contains(window.ghostSlotArea(), x, y)) {
+                    return false;
+                }
+                window.setDraft(chemical);
+                return true;
+            }
             GuiFluidFilterWindow window = targetWindow(gui);
             if (window == null || !contains(window.ghostSlotArea(), x, y)) {
                 return false;
@@ -49,7 +60,19 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
 
         @Override
         public void render(Screen screen, EmiIngredient dragged, GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            if (!(screen instanceof GuiQIOFilterHandler<?> gui) || asFluidStack(dragged) == null) {
+            if (!(screen instanceof GuiQIOFilterHandler<?> gui)) {
+                return;
+            }
+            if (asChemicalStack(dragged) != null) {
+                GuiChemicalFilterWindow window = targetChemicalWindow(gui);
+                if (window != null) {
+                    Rect2i target = window.ghostSlotArea();
+                    graphics.fill(target.getX(), target.getY(), target.getX() + target.getWidth(),
+                            target.getY() + target.getHeight(), DROP_HIGHLIGHT);
+                }
+                return;
+            }
+            if (asFluidStack(dragged) == null) {
                 return;
             }
             GuiFluidFilterWindow window = targetWindow(gui);
@@ -63,6 +86,15 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
         private static GuiFluidFilterWindow targetWindow(GuiQIOFilterHandler<?> gui) {
             for (Object candidate : gui.getWindows()) {
                 if (candidate instanceof GuiFluidFilterWindow window) {
+                    return window;
+                }
+            }
+            return null;
+        }
+
+        private static GuiChemicalFilterWindow targetChemicalWindow(GuiQIOFilterHandler<?> gui) {
+            for (Object candidate : gui.getWindows()) {
+                if (candidate instanceof GuiChemicalFilterWindow window) {
                     return window;
                 }
             }
@@ -84,6 +116,18 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
                 FluidStack result = new FluidStack(fluid.builtInRegistryHolder(), FluidType.BUCKET_VOLUME, patch);
                 if (!result.isEmpty()) {
                     return result;
+                }
+            }
+            return null;
+        }
+
+        private static ChemicalStack asChemicalStack(EmiIngredient ingredient) {
+            for (EmiStack emiStack : ingredient.getEmiStacks()) {
+                if (emiStack instanceof ChemicalEmiStack chemicalStack && !chemicalStack.isEmpty()) {
+                    ChemicalStack stack = chemicalStack.getStack();
+                    if (!stack.isEmpty()) {
+                        return stack;
+                    }
                 }
             }
             return null;

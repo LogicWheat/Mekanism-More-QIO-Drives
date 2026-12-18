@@ -4,12 +4,12 @@ import dev.qiofluiddrive.client.QIOFluidModelCache;
 import dev.qiofluiddrive.qio.FluidDriveModelProperties;
 import java.util.ArrayList;
 import java.util.List;
+import mekanism.client.model.BaseModelCache.JSONModelData;
 import mekanism.client.model.baked.DriveArrayBakedModel;
 import mekanism.client.model.baked.ExtensionBakedModel;
 import mekanism.client.render.lib.Quad;
 import mekanism.client.render.lib.QuadTransformation;
 import mekanism.common.block.attribute.Attribute;
-import mekanism.common.tile.qio.TileEntityQIODriveArray;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
@@ -24,14 +24,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Appends copper-cased drive quads for slots flagged by our synced mask. We
- * inject after Mekanism's cached native quads so vanilla item drives continue
- * to render unchanged alongside fluid drives in the same array.
+ * Appends copper (fluid drives) and osmium (chemical drives) casing quads for
+ * slots flagged by our synced masks, after Mekanism's cached native quads.
  */
 @Mixin(value = ExtensionBakedModel.class, remap = false)
 public abstract class ExtensionBakedModelMixin {
     @Unique
-    private static final float[][] qioFluidDrive$PLACEMENTS = {
+    private static final float[][] qioDrives$PLACEMENTS = {
             {0, 6F / 16}, {-2F / 16, 6F / 16}, {-4F / 16, 6F / 16}, {-7F / 16, 6F / 16}, {-9F / 16, 6F / 16}, {-11F / 16, 6F / 16},
             {0, 0}, {-2F / 16, 0}, {-4F / 16, 0}, {-7F / 16, 0}, {-9F / 16, 0}, {-11F / 16, 0}
     };
@@ -42,14 +41,37 @@ public abstract class ExtensionBakedModelMixin {
             cancellable = true,
             remap = false
     )
-    private void qioFluidDrive$appendCopperDrives(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
+    private void qioDrives$appendCustomDrives(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
             ModelData data, @Nullable RenderType renderType, CallbackInfoReturnable<List<BakedQuad>> cir) {
         if (!((Object) this instanceof DriveArrayBakedModel) || state == null || side != null) {
             return;
         }
-        byte[] mask = data.get(FluidDriveModelProperties.FLUID_DRIVE_MASK);
-        if (mask == null) {
+        List<BakedQuad> original = cir.getReturnValue();
+        if (original == null) {
             return;
+        }
+        List<BakedQuad> result = new ArrayList<>(original);
+        boolean added = qioDrives$appendMask(result, state, side, rand, renderType, data,
+                FluidDriveModelProperties.FLUID_DRIVE_MASK, FluidDriveModelProperties.FLUID_DRIVE_STATUS,
+                QIOFluidModelCache.INSTANCE.COPPER_DRIVES);
+        added |= qioDrives$appendMask(result, state, side, rand, renderType, data,
+                FluidDriveModelProperties.CHEMICAL_DRIVE_MASK, FluidDriveModelProperties.CHEMICAL_DRIVE_STATUS,
+                QIOFluidModelCache.INSTANCE.OSMIUM_DRIVES);
+        if (added) {
+            cir.setReturnValue(result);
+        }
+    }
+
+    @Unique
+    private static boolean qioDrives$appendMask(List<BakedQuad> result, BlockState state, @Nullable Direction side,
+            RandomSource rand, @Nullable RenderType renderType, ModelData data,
+            net.neoforged.neoforge.client.model.data.ModelProperty<byte[]> maskProperty,
+            net.neoforged.neoforge.client.model.data.ModelProperty<byte[]> statusProperty,
+            JSONModelData[] models) {
+        byte[] mask = data.get(maskProperty);
+        byte[] statuses = data.get(statusProperty);
+        if (mask == null || statuses == null) {
+            return false;
         }
         boolean any = false;
         for (byte b : mask) {
@@ -59,31 +81,25 @@ public abstract class ExtensionBakedModelMixin {
             }
         }
         if (!any) {
-            return;
+            return false;
         }
-        byte[] statuses = data.get(FluidDriveModelProperties.FLUID_DRIVE_STATUS);
-        List<BakedQuad> original = cir.getReturnValue();
-        if (original == null || statuses == null) {
-            return;
-        }
-        List<BakedQuad> result = new ArrayList<>(original);
         QuadTransformation rotation = QuadTransformation.rotate(Attribute.getFacing(state));
         boolean added = false;
-        for (int i = 0; i < Math.min(mask.length, qioFluidDrive$PLACEMENTS.length); i++) {
+        for (int i = 0; i < Math.min(mask.length, qioDrives$PLACEMENTS.length); i++) {
             if (mask[i] == 0) {
                 continue;
             }
             int statusIndex = statuses.length > i ? statuses[i] & 0xFF : 0;
-            if (statusIndex <= 0 || statusIndex >= QIOFluidModelCache.INSTANCE.COPPER_DRIVES.length) {
+            if (statusIndex <= 0 || statusIndex >= models.length) {
                 continue;
             }
-            var copperModel = QIOFluidModelCache.INSTANCE.COPPER_DRIVES[statusIndex];
-            if (copperModel == null || copperModel.getBakedModel() == null) {
+            JSONModelData model = models[statusIndex];
+            if (model == null || model.getBakedModel() == null) {
                 continue;
             }
-            float[] translation = qioFluidDrive$PLACEMENTS[i];
+            float[] translation = qioDrives$PLACEMENTS[i];
             QuadTransformation transformation = QuadTransformation.translate(translation[0], translation[1], 0);
-            for (BakedQuad bakedQuad : copperModel.getQuads(state, side, rand, ModelData.EMPTY, renderType)) {
+            for (BakedQuad bakedQuad : model.getQuads(state, side, rand, ModelData.EMPTY, renderType)) {
                 Quad quad = new Quad(bakedQuad);
                 if (quad.transform(transformation, rotation)) {
                     result.add(quad.bake());
@@ -93,8 +109,6 @@ public abstract class ExtensionBakedModelMixin {
                 added = true;
             }
         }
-        if (added) {
-            cir.setReturnValue(result);
-        }
+        return added;
     }
 }

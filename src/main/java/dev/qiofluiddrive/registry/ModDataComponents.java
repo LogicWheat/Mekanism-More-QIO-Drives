@@ -2,6 +2,7 @@ package dev.qiofluiddrive.registry;
 
 import dev.qiofluiddrive.QIOFluidDrive;
 import dev.qiofluiddrive.storage.FluidDriveContents;
+import dev.qiofluiddrive.storage.ChemicalDriveContents;
 import net.minecraft.core.component.DataComponentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -17,4 +18,9 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("fluid_contents", builder -> builder
                     .persistent(FluidDriveContents.CODEC)
                     .networkSynchronized(FluidDriveContents.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ChemicalDriveContents>> CHEMICAL_CONTENTS =
+            DATA_COMPONENTS.registerComponentType("chemical_contents", builder -> builder
+                    .persistent(ChemicalDriveContents.CODEC)
+                    .networkSynchronized(ChemicalDriveContents.STREAM_CODEC));
 }

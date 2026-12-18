@@ -14,4 +14,8 @@ public final class FluidDriveModelProperties {
      * array with masked slots zeroed so they never draw a grey drive over ours.
      */
     public static final ModelProperty<byte[]> FLUID_DRIVE_STATUS = new ModelProperty<>();
+    /** 12-byte mask; non-zero means the matching array slot holds a chemical drive. */
+    public static final ModelProperty<byte[]> CHEMICAL_DRIVE_MASK = new ModelProperty<>();
+    /** Fullness bytes for osmium-cased chemical drive slots. */
+    public static final ModelProperty<byte[]> CHEMICAL_DRIVE_STATUS = new ModelProperty<>();
 }

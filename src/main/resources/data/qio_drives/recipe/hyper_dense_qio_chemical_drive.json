@@ -1,0 +1,24 @@
+{
+  "type": "qio_drives:chemical_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "mekanism:teleportation_core"
+    },
+    "I": {
+      "tag": "c:pellets/plutonium"
+    },
+    "P": {
+      "item": "qio_drives:qio_chemical_drive"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:hyper_dense_qio_chemical_drive"
+  }
+}

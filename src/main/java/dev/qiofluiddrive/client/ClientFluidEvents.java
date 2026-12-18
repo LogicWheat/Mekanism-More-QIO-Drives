@@ -3,6 +3,9 @@ package dev.qiofluiddrive.client;
 import dev.qiofluiddrive.QIOFluidDrive;
 import dev.qiofluiddrive.network.DepositFluidPayload;
 import dev.qiofluiddrive.network.RequestFluidStatePayload;
+import dev.qiofluiddrive.network.RequestChemicalStatePayload;
+import dev.qiofluiddrive.network.DepositChemicalPayload;
+import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.gui.qio.GuiQIOItemViewer;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
@@ -50,6 +53,12 @@ public final class ClientFluidEvents {
         }
         ItemStack carried = ClientFluidRendering.carriedFluidContainer(Minecraft.getInstance());
         if (carried.isEmpty() || ClientFluidRendering.containedFluid(Minecraft.getInstance()).isEmpty()) {
+            ChemicalStack chemical = ClientChemicalRendering.containedChemical(carried);
+            if (!carried.isEmpty() && !chemical.isEmpty()) {
+                PacketDistributor.sendToServer(DepositChemicalPayload.INSTANCE);
+                event.setCanceled(true);
+                return;
+            }
             // Left click and ordinary right click keep their native QIO item behaviour.
             return;
         }
@@ -69,16 +78,24 @@ public final class ClientFluidEvents {
             lastScreen = screen;
             lastRequestTick = gameTime;
             PacketDistributor.sendToServer(RequestFluidStatePayload.INSTANCE);
+            PacketDistributor.sendToServer(RequestChemicalStatePayload.INSTANCE);
         }
         if (ClientFluidRendering.isMouseOver(viewer, event.getMouseX(), event.getMouseY())) {
-            ClientFluidRendering.renderContainerHint(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(),
-                    ClientFluidRendering.HintContext.DASHBOARD);
+            ItemStack carried = ClientFluidRendering.carriedFluidContainer(minecraft);
+            ChemicalStack chemical = ClientChemicalRendering.containedChemical(carried);
+            if (!chemical.isEmpty()) {
+                ClientChemicalRendering.renderDashboardHint(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), chemical);
+            } else {
+                ClientFluidRendering.renderContainerHint(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(),
+                        ClientFluidRendering.HintContext.DASHBOARD);
+            }
         }
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientFluidState.clear();
+        ClientChemicalState.clear();
         lastScreen = null;
         lastRequestTick = Long.MIN_VALUE;
     }
@@ -87,6 +104,7 @@ public final class ClientFluidEvents {
     public static void onScreenClosed(ScreenEvent.Closing event) {
         if (event.getScreen() instanceof GuiQIOItemViewer<?>) {
             ClientFluidState.clear();
+            ClientChemicalState.clear();
             lastScreen = null;
             lastRequestTick = Long.MIN_VALUE;
         }

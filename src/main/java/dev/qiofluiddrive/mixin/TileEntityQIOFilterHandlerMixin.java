@@ -4,9 +4,12 @@ import dev.qiofluiddrive.port.FluidFilter;
 import dev.qiofluiddrive.port.FluidFilterHolder;
 import dev.qiofluiddrive.port.FluidPortRouting;
 import dev.qiofluiddrive.port.FluidPortSpeedAccess;
+import dev.qiofluiddrive.port.ChemicalFilter;
+import dev.qiofluiddrive.port.ChemicalFilterHolder;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.Upgrade;
+import mekanism.api.chemical.ChemicalStack;
 import mekanism.common.tile.qio.TileEntityQIOFilterHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,12 +23,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = TileEntityQIOFilterHandler.class, remap = false)
-public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHolder, FluidPortSpeedAccess {
+public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHolder, FluidPortSpeedAccess, ChemicalFilterHolder {
     @Unique
     private static final String qioFluidDrive$FILTER_TAG = "QIOFluidDriveFluidFilters";
+    @Unique
+    private static final String qioDrives$CHEMICAL_FILTER_TAG = "QIODrivesChemicalFilters";
 
     @Unique
     private List<FluidFilter> qioFluidDrive$fluidFilters = new ArrayList<>();
+    @Unique
+    private List<ChemicalFilter> qioDrives$chemicalFilters = new ArrayList<>();
 
     @Override
     public int qioFluidDrive$getFluidBudgetMb() {
@@ -51,6 +58,24 @@ public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHold
         qioFluidDrive$fluidFilters = clean;
     }
 
+    @Override
+    public List<ChemicalFilter> qioDrives$getChemicalFilters() {
+        return List.copyOf(qioDrives$chemicalFilters);
+    }
+
+    @Override
+    public void qioDrives$setChemicalFilters(List<ChemicalFilter> filters) {
+        List<ChemicalFilter> clean = new ArrayList<>();
+        if (filters != null) {
+            for (ChemicalFilter filter : filters) {
+                if (filter != null && !filter.chemical().isEmpty() && clean.size() < ChemicalFilter.MAX_FILTERS) {
+                    clean.add(filter);
+                }
+            }
+        }
+        qioDrives$chemicalFilters = clean;
+    }
+
     @Inject(method = "writeSustainedData", at = @At("RETURN"), remap = false)
     private void qioFluidDrive$writeFilters(HolderLookup.Provider provider, CompoundTag dataMap, CallbackInfo ci) {
         ListTag list = new ListTag();
@@ -64,6 +89,17 @@ public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHold
             list.add(entry);
         }
         dataMap.put(qioFluidDrive$FILTER_TAG, list);
+        ListTag chemicalList = new ListTag();
+        for (ChemicalFilter filter : qioDrives$chemicalFilters) {
+            if (filter == null || filter.chemical().isEmpty()) {
+                continue;
+            }
+            CompoundTag entry = new CompoundTag();
+            entry.put("Chemical", filter.chemical().save(provider));
+            entry.putBoolean("Enabled", filter.enabled());
+            chemicalList.add(entry);
+        }
+        dataMap.put(qioDrives$CHEMICAL_FILTER_TAG, chemicalList);
     }
 
     @Inject(method = "readSustainedData", at = @At("RETURN"), remap = false)
@@ -82,5 +118,19 @@ public abstract class TileEntityQIOFilterHandlerMixin implements FluidFilterHold
             }
         }
         qioFluidDrive$fluidFilters = loaded;
+        List<ChemicalFilter> loadedChemicals = new ArrayList<>();
+        ListTag chemicalList = dataMap.getList(qioDrives$CHEMICAL_FILTER_TAG, Tag.TAG_COMPOUND);
+        for (int i = 0; i < chemicalList.size() && loadedChemicals.size() < ChemicalFilter.MAX_FILTERS; i++) {
+            CompoundTag entry = chemicalList.getCompound(i);
+            Tag chemicalTag = entry.get("Chemical");
+            if (chemicalTag == null) {
+                continue;
+            }
+            ChemicalStack parsed = ChemicalStack.parse(provider, chemicalTag).orElse(ChemicalStack.EMPTY);
+            if (!parsed.isEmpty()) {
+                loadedChemicals.add(new ChemicalFilter(parsed, !entry.contains("Enabled") || entry.getBoolean("Enabled")));
+            }
+        }
+        qioDrives$chemicalFilters = loadedChemicals;
     }
 }

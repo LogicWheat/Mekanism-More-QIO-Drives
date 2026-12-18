@@ -85,7 +85,7 @@ public final class GuiFluidFilterWindow extends GuiWindow {
 
     private void validateAndSave() {
         if (draft.isEmpty()) {
-            status = Component.translatable("gui.qio_fluid_drive.fluid_filter.select_first").withStyle(ChatFormatting.DARK_RED);
+            status = Component.translatable("gui.qio_drives.fluid_filter.select_first").withStyle(ChatFormatting.DARK_RED);
             ticker = 100;
             return;
         }
@@ -148,8 +148,8 @@ public final class GuiFluidFilterWindow extends GuiWindow {
     public void renderForeground(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderForeground(graphics, mouseX, mouseY);
         String titleKey = editIndex >= 0
-                ? "gui.qio_fluid_drive.fluid_filter.edit_title"
-                : "gui.qio_fluid_drive.fluid_filter.new_title";
+                ? "gui.qio_drives.fluid_filter.edit_title"
+                : "gui.qio_drives.fluid_filter.new_title";
         drawTitleText(graphics, Component.translatable(titleKey), 6);
         if (!draft.isEmpty()) {
             // renderForeground uses GUI-relative coordinates; the ghost slot sits one pixel inside its frame.

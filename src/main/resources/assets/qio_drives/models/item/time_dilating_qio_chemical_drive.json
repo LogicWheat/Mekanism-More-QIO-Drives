@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "qio_drives:item/time_dilating_qio_chemical_drive"
+  }
+}

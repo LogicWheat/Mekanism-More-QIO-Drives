@@ -1,9 +1,15 @@
 package dev.qiofluiddrive.mixin.client;
 
 import dev.qiofluiddrive.client.ClientFluidState;
+import dev.qiofluiddrive.client.ClientChemicalState;
+import dev.qiofluiddrive.client.ClientChemicalRendering;
+import dev.qiofluiddrive.client.ChemicalScrollableSlot;
 import dev.qiofluiddrive.client.FluidScrollableSlot;
 import dev.qiofluiddrive.network.TakeFluidPayload;
+import dev.qiofluiddrive.network.TakeChemicalPayload;
+import dev.qiofluiddrive.qio.ChemicalFrequencySnapshot;
 import dev.qiofluiddrive.qio.FluidNetworkSnapshot;
+import dev.qiofluiddrive.storage.StoredChemical;
 import dev.qiofluiddrive.storage.StoredFluid;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +19,9 @@ import mekanism.common.inventory.container.QIOItemViewerContainer;
 import mekanism.common.inventory.container.QIOItemViewerContainer.ListSortType;
 import mekanism.common.inventory.container.QIOItemViewerContainer.SortDirection;
 import mekanism.common.content.qio.SearchQueryParser.ISearchQuery;
+import mekanism.api.chemical.ChemicalStack;
+import net.minecraft.core.Holder;
+import mekanism.api.chemical.Chemical;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
@@ -45,11 +54,12 @@ public abstract class QIOItemViewerContainerMixin {
     @Inject(method = "getQIOItemList", at = @At("RETURN"), cancellable = true, remap = false)
     private void qioFluidDrive$appendFluidEntries(CallbackInfoReturnable<List<IScrollableSlot>> cir) {
         FluidNetworkSnapshot snapshot = ClientFluidState.get();
-        if (snapshot.fluids().isEmpty()) {
+        ChemicalFrequencySnapshot chemicalSnapshot = ClientChemicalState.get();
+        if (snapshot.fluids().isEmpty() && chemicalSnapshot.chemicals().isEmpty()) {
             return;
         }
         List<IScrollableSlot> original = cir.getReturnValue();
-        List<IScrollableSlot> combined = new ArrayList<>(original.size() + snapshot.fluids().size());
+        List<IScrollableSlot> combined = new ArrayList<>(original.size() + snapshot.fluids().size() + chemicalSnapshot.chemicals().size());
         combined.addAll(original);
         for (StoredFluid stored : snapshot.fluids()) {
             FluidStack identity = new FluidStack(stored.key().fluid(), 1, stored.key().components());
@@ -57,10 +67,16 @@ public abstract class QIOItemViewerContainerMixin {
                 combined.add(new FluidScrollableSlot(identity, stored.amount()));
             }
         }
+        for (StoredChemical stored : chemicalSnapshot.chemicals()) {
+            ChemicalStack identity = new ChemicalStack(stored.chemical(), 1);
+            if (qioDrives$matchesChemicalSearch(stored.chemical())) {
+                combined.add(new ChemicalScrollableSlot(stored.chemical(), stored.amount()));
+            }
+        }
         if (combined.size() == original.size()) {
             return;
         }
-        // Sort item and fluid entries together with the same native comparator.
+        // Sort item, fluid and chemical entries together with the same native comparator.
         sortType.sort(combined, sortDirection);
         cir.setReturnValue(combined);
     }
@@ -84,12 +100,29 @@ public abstract class QIOItemViewerContainerMixin {
         return searchQuery.test(minecraft.level, minecraft.player, probe);
     }
 
+    private boolean qioDrives$matchesChemicalSearch(Holder<Chemical> chemical) {
+        if (searchQuery == null || searchQuery.isInvalid()) {
+            return true;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        ItemStack probe = new ItemStack(Items.BUCKET);
+        probe.set(DataComponents.CUSTOM_NAME, new ChemicalStack(chemical, 1).getTextComponent());
+        return searchQuery.test(minecraft.level, minecraft.player, probe);
+    }
+
     @Inject(method = "onClick", at = @At("HEAD"), cancellable = true, remap = false)
     private void qioFluidDrive$protectFluidEntries(Supplier<IScrollableSlot> slotProvider, int button, boolean hasShiftDown,
             ItemStack heldItem, CallbackInfo ci) {
         if (slotProvider.get() instanceof FluidScrollableSlot fluidSlot) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && !hasShiftDown) {
                 PacketDistributor.sendToServer(new TakeFluidPayload(fluidSlot.fluid()));
+            }
+            ci.cancel();
+        } else if (slotProvider.get() instanceof ChemicalScrollableSlot chemicalSlot) {
+            // Empty cursor deliberately does nothing for chemicals. Only a carried
+            // dropper / chemical tank accepts an extraction via left click.
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && !hasShiftDown && ClientChemicalRendering.hasChemicalContainer(heldItem)) {
+                PacketDistributor.sendToServer(new TakeChemicalPayload(chemicalSlot.chemicalStack()));
             }
             ci.cancel();
         }

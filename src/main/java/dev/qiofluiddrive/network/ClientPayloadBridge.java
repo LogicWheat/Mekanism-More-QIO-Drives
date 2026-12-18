@@ -22,4 +22,16 @@ final class ClientPayloadBridge {
             context.enqueueWork(() -> ClientPayloadSink.acceptFilters(payload));
         }
     }
+
+    static void handleChemicalState(ChemicalStatePayload payload, IPayloadContext context) {
+        if (FMLEnvironment.dist.isClient()) {
+            context.enqueueWork(() -> ClientPayloadSink.acceptChemicalState(payload));
+        }
+    }
+
+    static void handleChemicalFilters(ChemicalFiltersSyncPayload payload, IPayloadContext context) {
+        if (FMLEnvironment.dist.isClient()) {
+            context.enqueueWork(() -> ClientPayloadSink.acceptChemicalFilters(payload));
+        }
+    }
 }

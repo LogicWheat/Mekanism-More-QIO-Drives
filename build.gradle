@@ -7,7 +7,7 @@ group = mod_group_id
 version = mod_version
 
 base {
-    archivesName = 'qio-fluid-drive'
+    archivesName = 'qio-drives'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -96,15 +96,15 @@ tasks.named('processResources', ProcessResources).configure {
 
 tasks.named('jar', Jar).configure {
     exclude 'dev/qiofluiddrive/gametest/**'
-    exclude 'data/qio_fluid_drive/structure/**'
+    exclude 'data/qio_drives/structure/**'
     manifest {
         attributes([
-                'Specification-Title'    : 'qio-fluid-drive',
-                'Specification-Vendor'   : 'QIO Fluid Drive contributors',
+                'Specification-Title'    : 'qio-drives',
+                'Specification-Vendor'   : 'QIO Drives contributors',
                 'Specification-Version'  : '1',
                 'Implementation-Title'   : mod_name,
                 'Implementation-Version' : project.version,
-                'Implementation-Vendor'  : 'QIO Fluid Drive contributors'
+                'Implementation-Vendor'  : 'QIO Drives contributors'
         ])
     }
 }

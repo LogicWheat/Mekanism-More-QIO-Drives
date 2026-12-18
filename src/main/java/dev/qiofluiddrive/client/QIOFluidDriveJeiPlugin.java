@@ -3,6 +3,7 @@ package dev.qiofluiddrive.client;
 import dev.qiofluiddrive.QIOFluidDrive;
 import java.util.List;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
+import mekanism.api.chemical.ChemicalStack;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
@@ -35,6 +36,33 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
         @Override
         public <I> List<Target<I>> getTargetsTyped(GuiQIOFilterHandler gui, ITypedIngredient<I> ingredient, boolean doStart) {
             Object raw = ingredient.getIngredient();
+            if (raw instanceof ChemicalStack chemical && !chemical.isEmpty()) {
+                GuiChemicalFilterWindow chemicalWindow = null;
+                for (Object candidate : gui.getWindows()) {
+                    if (candidate instanceof GuiChemicalFilterWindow window) {
+                        chemicalWindow = window;
+                        break;
+                    }
+                }
+                if (chemicalWindow == null) {
+                    return List.of();
+                }
+                final GuiChemicalFilterWindow targetWindow = chemicalWindow;
+                Rect2i area = targetWindow.ghostSlotArea();
+                return List.of(new Target<>() {
+                    @Override
+                    public Rect2i getArea() {
+                        return area;
+                    }
+
+                    @Override
+                    public void accept(I value) {
+                        if (value instanceof ChemicalStack accepted && !accepted.isEmpty()) {
+                            targetWindow.setDraft(accepted);
+                        }
+                    }
+                });
+            }
             if (!(raw instanceof FluidStack fluid) || fluid.isEmpty()) {
                 return List.of();
             }

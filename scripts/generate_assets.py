@@ -1,4 +1,4 @@
-"""Generate copper-cased QIO fluid drive textures from Mekanism's MIT-licensed originals.
+"""Generate copper fluid-drive and osmium chemical-drive textures from Mekanism's originals.
 
 The casing pixels of Mekanism's QIO drive sprites are neutral grey. We keep their
 exact alpha mask and positions, keep the coloured tier LEDs and golden contacts,
@@ -19,7 +19,7 @@ MEK = os.environ.get(
     "MEKANISM_ASSETS",
     os.path.join(os.path.dirname(ROOT), "sources", "Mekanism", "src", "main", "resources", "assets", "mekanism"),
 )
-OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio_fluid_drive")
+OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio_drives")
 PREVIEW = os.path.join(ROOT, "docs", "preview")
 os.makedirs(PREVIEW, exist_ok=True)
 
@@ -43,17 +43,39 @@ TIERS = {
     "qio_drive_supermassive.png": "supermassive_qio_fluid_drive.png",
 }
 
+# Mekanism osmium ingot palette (slate/blue-grey with cyan-white highlights), shadow -> highlight.
+OSMIUM_RAMP = [
+    (0.00, (62, 78, 84)),    # deep osmium shadow (scaled from ingot #5d6d75)
+    (0.12, (93, 109, 117)),  # #5d6d75 osmium ingot shadow
+    (0.28, (104, 126, 128)), # #687e80 osmium ingot green-grey
+    (0.42, (127, 148, 158)), # osmium ingot midtone
+    (0.56, (169, 178, 196)), # #a9b2c4 osmium ingot body
+    (0.70, (179, 194, 213)), # #b3c2d5 osmium ingot light body
+    (0.82, (203, 226, 238)), # #cbe2ee osmium ingot highlight
+    (0.92, (217, 243, 252)), # #d9f3fc osmium ingot bright highlight
+    (1.00, (255, 255, 255)), # #ffffff osmium ingot specular
+]
 
-def copper_color(t: float) -> tuple[int, int, int]:
+CHEMICAL_TIERS = {
+    "qio_drive_base.png": "qio_chemical_drive.png",
+    "qio_drive_hyper_dense.png": "hyper_dense_qio_chemical_drive.png",
+    "qio_drive_time_dilating.png": "time_dilating_qio_chemical_drive.png",
+    "qio_drive_supermassive.png": "supermassive_qio_chemical_drive.png",
+}
+
+
+def ramp_color(t: float, ramp) -> tuple[int, int, int]:
     t = max(0.0, min(1.0, t))
-    for (t0, c0), (t1, c1) in zip(RAMP, RAMP[1:]):
+    for (t0, c0), (t1, c1) in zip(ramp, ramp[1:]):
         if t <= t1:
             u = (t - t0) / (t1 - t0) if t1 > t0 else 0.0
             return tuple(round(a + (b - a) * u) for a, b in zip(c0, c1))
-    return RAMP[-1][1]
+    return ramp[-1][1]
 
 
-def recolor_casing(src: Image.Image, lo: float, hi: float, sat_threshold: float = 10.0) -> Image.Image:
+def recolor_casing(src: Image.Image, lo: float, hi: float, sat_threshold: float = 10.0, ramp=None) -> Image.Image:
+    if ramp is None:
+        ramp = RAMP
     out = Image.new("RGBA", src.size)
     for y in range(src.height):
         for x in range(src.width):
@@ -65,7 +87,7 @@ def recolor_casing(src: Image.Image, lo: float, hi: float, sat_threshold: float 
             lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
             # Neutral pixels are casing. Saturated pixels are LEDs/tier accents/contacts and stay untouched.
             if a >= 250 and (maxc - minc) <= sat_threshold:
-                out.putpixel((x, y), copper_color((lum - lo) / (hi - lo)) + (a,))
+                out.putpixel((x, y), ramp_color((lum - lo) / (hi - lo), ramp) + (a,))
             else:
                 out.putpixel((x, y), (r, g, b, a))
     return out
@@ -93,6 +115,21 @@ def generate_item_icons():
     icon.save(os.path.join(ROOT, "icon.png"))
 
 
+def generate_chemical_icons():
+    out_dir = os.path.join(OUT_ASSETS, "textures", "item")
+    os.makedirs(out_dir, exist_ok=True)
+    sheet = Image.new("RGBA", (128 * 4, 128 * 2 + 16), (18, 24, 28, 255))
+    for i, (src_name, dst_name) in enumerate(CHEMICAL_TIERS.items()):
+        src = Image.open(os.path.join(MEK, "textures", "item", src_name)).convert("RGBA")
+        assert src.size == (16, 16)
+        out = recolor_casing(src, 51.0, 192.0, ramp=OSMIUM_RAMP)
+        out.save(os.path.join(out_dir, dst_name))
+        sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (i * 128, 8))
+        sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (i * 128, 144))
+        out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "osmium_" + dst_name))
+    sheet.save(os.path.join(PREVIEW, "osmium_drive_icons_comparison.png"))
+
+
 def generate_array_side():
     out_dir = os.path.join(OUT_ASSETS, "textures", "block", "qio_drive_array")
     os.makedirs(out_dir, exist_ok=True)
@@ -104,6 +141,12 @@ def generate_array_side():
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.save(os.path.join(PREVIEW, "copper_array_side_comparison.png"))
+    osmium = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0, ramp=OSMIUM_RAMP)
+    osmium.save(os.path.join(out_dir, "osmium_side.png"))
+    sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (18, 24, 28, 255))
+    sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
+    sheet.alpha_composite(osmium.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
+    sheet.save(os.path.join(PREVIEW, "osmium_array_side_comparison.png"))
 
 
 def model_with_textures(texture: str) -> dict:
@@ -150,7 +193,7 @@ def generate_models():
     item_dir = os.path.join(OUT_ASSETS, "models", "item")
     os.makedirs(block_dir, exist_ok=True)
     os.makedirs(item_dir, exist_ok=True)
-    copper = "qio_fluid_drive:block/qio_drive_array/copper_side"
+    copper = "qio_drives:block/qio_drive_array/copper_side"
     # Model names align with Mekanism DriveStatus ordinals (offline, empty/ready, partial, full).
     models = {
         "copper_offline.json": model_with_textures(copper),
@@ -158,13 +201,20 @@ def generate_models():
         "copper_partial.json": add_led(model_with_textures(copper), [4, 1, 5, 2]),
         "copper_full.json": add_led(model_with_textures(copper), [7, 1, 8, 2]),
     }
+    osmium = "qio_drives:block/qio_drive_array/osmium_side"
+    models.update({
+        "osmium_offline.json": model_with_textures(osmium),
+        "osmium_empty.json": add_led(model_with_textures(osmium), [1, 1, 2, 2]),
+        "osmium_partial.json": add_led(model_with_textures(osmium), [4, 1, 5, 2]),
+        "osmium_full.json": add_led(model_with_textures(osmium), [7, 1, 8, 2]),
+    })
     for name, model in models.items():
         with open(os.path.join(block_dir, name), "w", encoding="utf-8", newline="\n") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
-    for dst in TIERS.values():
+    for dst in list(TIERS.values()) + list(CHEMICAL_TIERS.values()):
         name = os.path.splitext(dst)[0]
-        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio_fluid_drive:item/{name}"}}
+        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio_drives:item/{name}"}}
         with open(os.path.join(item_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
@@ -172,6 +222,7 @@ def generate_models():
 
 if __name__ == "__main__":
     generate_item_icons()
+    generate_chemical_icons()
     generate_array_side()
     generate_models()
-    print("Generated copper icons, array side texture and models under", OUT_ASSETS)
+    print("Generated copper/osmium icons, array side textures and models under", OUT_ASSETS)

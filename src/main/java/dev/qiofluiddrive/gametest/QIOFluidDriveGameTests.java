@@ -7,6 +7,23 @@ import dev.qiofluiddrive.port.FluidPortSpeedAccess;
 import dev.qiofluiddrive.qio.FluidFrequencyStorage;
 import dev.qiofluiddrive.qio.FluidQIO;
 import dev.qiofluiddrive.qio.SingleStoredFluidHandler;
+import dev.qiofluiddrive.qio.ChemicalFrequencyStorage;
+import dev.qiofluiddrive.qio.ChemicalQIO;
+import dev.qiofluiddrive.port.ChemicalFilter;
+import dev.qiofluiddrive.port.ChemicalFilterHolder;
+import dev.qiofluiddrive.port.ChemicalPortRouting;
+import dev.qiofluiddrive.storage.ChemicalDriveContents;
+import dev.qiofluiddrive.storage.ChemicalDriveItem;
+import dev.qiofluiddrive.storage.ChemicalDriveTier;
+import dev.qiofluiddrive.storage.StoredChemical;
+import dev.qiofluiddrive.upgrade.ChemicalDriveUpgradeRecipe;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalStack;
+import mekanism.common.registries.MekanismChemicals;
+import mekanism.common.tile.TileEntityChemicalTank;
+import mekanism.common.capabilities.Capabilities;
+import mekanism.api.chemical.IChemicalHandler;
+import net.minecraft.core.Holder;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.registry.ModItems;
 import dev.qiofluiddrive.registry.ModRecipes;
@@ -46,6 +63,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import mekanism.api.RelativeSide;
+import mekanism.common.lib.transmitter.TransmissionType;
+import mekanism.common.tile.component.config.DataType;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidActionResult;
@@ -97,7 +117,7 @@ public final class QIOFluidDriveGameTests {
         helper.runAfterDelay(2, () -> {
             TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
             array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_FLUID_DRIVE.get()));
-            QIOFrequency frequency = createFrequency(helper, "qio_fluid_drive_lifecycle");
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_lifecycle");
             FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
             check(helper, storage != null, "fluid storage missing from QIO frequency");
             checkEquals(helper, 1, storage.getDriveCount(), "drive count");
@@ -147,7 +167,7 @@ public final class QIOFluidDriveGameTests {
         helper.runAfterDelay(2, () -> {
             TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
             array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()));
-            QIOFrequency frequency = createFrequency(helper, "qio_fluid_drive_long");
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_long");
             FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
             checkEquals(helper, FluidDriveTier.SUPERMASSIVE.getCapacityMb(), storage.getTotalCapacity(), "supermassive capacity");
             checkEquals(helper, 8_192, storage.getTypeCapacity(), "supermassive type capacity");
@@ -202,7 +222,7 @@ public final class QIOFluidDriveGameTests {
         helper.runAfterDelay(3, () -> {
             TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
             array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_FLUID_DRIVE.get()));
-            FrequencyIdentity id = identity("qio_fluid_drive_ports");
+            FrequencyIdentity id = identity("qio_drives_ports");
             FrequencyType.QIO.getManager(null, SecurityMode.PUBLIC).getOrCreateFrequency(id, null);
             array.getFrequencyComponent().setFrequencyFromData(FrequencyType.QIO, id, TEST_PLAYER);
             TileEntityQIOImporter importer = helper.getBlockEntity(importerPos);
@@ -232,7 +252,7 @@ public final class QIOFluidDriveGameTests {
             // Connect the exporter but leave it without any enabled filter; exportWithoutFilter defaults false.
             TileEntityQIOExporter exporter = helper.getBlockEntity(exporterPos);
             exporter.getFrequencyComponent().setFrequencyFromData(FrequencyType.QIO,
-                    identity("qio_fluid_drive_ports"), TEST_PLAYER);
+                    identity("qio_drives_ports"), TEST_PLAYER);
         });
 
         helper.runAfterDelay(76, () -> {
@@ -283,7 +303,9 @@ public final class QIOFluidDriveGameTests {
         var manager = helper.getLevel().getServer().getRecipeManager();
         String[] ids = {
                 "qio_fluid_drive", "hyper_dense_qio_fluid_drive",
-                "time_dilating_qio_fluid_drive", "supermassive_qio_fluid_drive"
+                "time_dilating_qio_fluid_drive", "supermassive_qio_fluid_drive",
+                "qio_chemical_drive", "hyper_dense_qio_chemical_drive",
+                "time_dilating_qio_chemical_drive", "supermassive_qio_chemical_drive"
         };
         for (String path : ids) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, path);
@@ -292,7 +314,9 @@ public final class QIOFluidDriveGameTests {
             if (holder.isPresent()) {
                 var recipe = holder.get().value();
                 check(helper, recipe.getType() == RecipeType.CRAFTING, "recipe is not a crafting recipe: " + id);
-                check(helper, holder.get().value().getSerializer() == ModRecipes.FLUID_DRIVE_UPGRADE.get() || path.equals("qio_fluid_drive"),
+                check(helper, holder.get().value().getSerializer() == ModRecipes.FLUID_DRIVE_UPGRADE.get()
+                                || holder.get().value().getSerializer() == ModRecipes.CHEMICAL_DRIVE_UPGRADE.get()
+                                || path.equals("qio_fluid_drive") || path.equals("qio_chemical_drive"),
                         "unexpected recipe serializer for " + id);
             }
         }
@@ -305,7 +329,7 @@ public final class QIOFluidDriveGameTests {
         helper.runAfterDelay(2, () -> {
             TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
             array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_FLUID_DRIVE.get()));
-            QIOFrequency frequency = createFrequency(helper, "qio_fluid_drive_fill");
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_fill");
             FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
             FluidStack water = new FluidStack(Fluids.WATER, 1);
             FluidStack lava = new FluidStack(Fluids.LAVA, 1);
@@ -329,5 +353,179 @@ public final class QIOFluidDriveGameTests {
             checkEquals(helper, 0, storage.getTotalAmount(), "all stored water withdrawn");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 200)
+    public static void chemicalStorageLifecycleAndUpgrade(GameTestHelper helper) {
+        helper.setBlock(ARRAY_POS, MekanismBlocks.QIO_DRIVE_ARRAY.get().defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get()));
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_chemical_lifecycle");
+            ChemicalFrequencyStorage storage = ChemicalQIO.getStorage(frequency);
+            check(helper, storage != null, "chemical storage missing from QIO frequency");
+            checkEquals(helper, 1, storage.getDriveCount(), "chemical drive count");
+            checkEquals(helper, ChemicalDriveTier.BASE.getCapacityMb(), storage.getTotalCapacity(), "base chemical capacity");
+            checkEquals(helper, 128, storage.getTypeCapacity(), "base chemical type capacity");
+            Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
+            Holder<Chemical> hydrogen = MekanismChemicals.HYDROGEN.get().getAsHolder();
+            ChemicalStack oxygenStack = new ChemicalStack(oxygen, 1);
+            ChemicalStack hydrogenStack = new ChemicalStack(hydrogen, 1);
+            checkEquals(helper, 5_000_000L, storage.insert(oxygenStack, 5_000_000L, Action.EXECUTE), "chemical insert");
+            checkEquals(helper, 2_500_000L, storage.extract(oxygenStack, 2_500_000L, Action.SIMULATE), "chemical simulate");
+            checkEquals(helper, 5_000_000L, storage.getTotalAmount(), "simulation must not mutate chemicals");
+            checkEquals(helper, 1_000, storage.insert(hydrogenStack, 1_000, Action.EXECUTE), "second chemical insert");
+            checkEquals(helper, 2, storage.getTypeCount(), "chemical type count");
+            ItemStack liveStack = array.getDriveSlots().get(0).getStack();
+            ChemicalDriveItem liveItem = (ChemicalDriveItem) liveStack.getItem();
+            checkEquals(helper, 5_001_000L, liveItem.getStoredAmount(liveStack), "chemical contents on item");
+            CompoundTag encoded = (CompoundTag) liveStack.save(helper.getLevel().registryAccess());
+            ItemStack decoded = ItemStack.parseOptional(helper.getLevel().registryAccess(), encoded);
+            check(helper, decoded.getItem() instanceof ChemicalDriveItem, "chemical item stack codec");
+            checkEquals(helper, 5_001_000L, ((ChemicalDriveItem) decoded.getItem()).getStoredAmount(decoded), "chemical stack codec round-trip");
+            // Pulling out removes live capacity but preserves exact long contents on the item.
+            array.getDriveSlots().get(0).setStack(ItemStack.EMPTY);
+            checkEquals(helper, 0, storage.getDriveCount(), "chemical drive removed from frequency");
+            checkEquals(helper, 5_001_000L, liveItem.getStoredAmount(liveStack), "chemical contents survive pull-out");
+            // Upgrade-craft copies the chemical component without loss.
+            Ingredient ingredient = Ingredient.of(ModItems.QIO_CHEMICAL_DRIVE.get());
+            ShapedRecipePattern pattern = ShapedRecipePattern.of(Map.of('P', ingredient), "P");
+            ItemStack output = new ItemStack(ModItems.HYPER_DENSE_QIO_CHEMICAL_DRIVE.get());
+            ChemicalDriveUpgradeRecipe recipe = new ChemicalDriveUpgradeRecipe("", CraftingBookCategory.MISC, pattern, output, true);
+            ItemStack upgraded = recipe.assemble(CraftingInput.of(1, 1, List.of(liveStack)), helper.getLevel().registryAccess());
+            check(helper, upgraded.getItem() == ModItems.HYPER_DENSE_QIO_CHEMICAL_DRIVE.get(), "chemical upgrade output");
+            ChemicalDriveContents after = ((ChemicalDriveItem) upgraded.getItem()).getContents(upgraded);
+            checkEquals(helper, 5_001_000L, after.totalAmount(), "chemical upgrade preserved total");
+            checkEquals(helper, 2, after.typeCount(), "chemical upgrade preserved types");
+            array.getDriveSlots().get(0).setStack(upgraded);
+            checkEquals(helper, 128_000_000L, storage.getTotalCapacity(), "upgraded chemical capacity");
+            checkEquals(helper, 5_000_000L, storage.getStored(oxygenStack), "oxygen preserved");
+            checkEquals(helper, 1_000, storage.getStored(hydrogenStack), "hydrogen preserved");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 200)
+    public static void qioPortChemicalRoutingAndFilters(GameTestHelper helper) {
+        BlockPos exporterPos = new BlockPos(3, 1, 0);
+        helper.setBlock(ARRAY_POS, MekanismBlocks.QIO_DRIVE_ARRAY.get().defaultBlockState());
+        helper.setBlock(exporterPos, MekanismBlocks.QIO_EXPORTER.get().defaultBlockState());
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+        Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
+        Holder<Chemical> hydrogen = MekanismChemicals.HYDROGEN.get().getAsHolder();
+        ChemicalStack oxygenStack = new ChemicalStack(oxygen, 1);
+        ChemicalStack hydrogenStack = new ChemicalStack(hydrogen, 1);
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get()));
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_chemical_ports");
+            ChemicalFrequencyStorage storage = ChemicalQIO.getStorage(frequency);
+            check(helper, storage != null && storage.hasDrives(), "chemical routing frequency lacks chemical drive");
+            ChemicalFilterHolder holder = (ChemicalFilterHolder) helper.getBlockEntity(exporterPos);
+            TestChemicalHandler source = new TestChemicalHandler(oxygen, 20_000, 64_000);
+            // Import loop transfers from a real-compatible chemical handler into QIO using the 8-upgrade budget (256 B).
+            ChemicalPortRouting.importChemicals(source, storage, holder, true, 256_000);
+            checkEquals(helper, 0, source.amount(), "chemical import should drain source handler");
+            checkEquals(helper, 20_000, storage.getStored(oxygenStack), "imported oxygen in QIO");
+            TestChemicalHandler target = new TestChemicalHandler(oxygen, 0, 64_000);
+            // Wrong enabled filter blocks export; disabled right filter still works.
+            holder.qioDrives$setChemicalFilters(List.of(new ChemicalFilter(new ChemicalStack(hydrogen, 1), true)));
+            ChemicalPortRouting.exportChemicals(target, storage, holder, false, 256_000);
+            checkEquals(helper, 0, target.amount(), "wrong chemical filter must block export");
+            checkEquals(helper, 20_000, storage.getStored(oxygenStack), "blocked export must not consume QIO stock");
+            holder.qioDrives$setChemicalFilters(List.of(new ChemicalFilter(new ChemicalStack(oxygen, 1), true),
+                    new ChemicalFilter(new ChemicalStack(hydrogen, 1), false)));
+            ChemicalPortRouting.exportChemicals(target, storage, holder, false, 256_000);
+            check(helper, ChemicalStack.isSameChemical(target.stack(), oxygenStack), "target should receive oxygen");
+            checkEquals(helper, 20_000, target.amount(), "filtered chemical export amount");
+            checkEquals(helper, 0, storage.getStored(oxygenStack), "oxygen fully exported");
+            // Persistence round-trip through the exporter's sustained data uses the same holder as real ports.
+            TileEntityQIOExporter exporter = helper.getBlockEntity(exporterPos);
+            CompoundTag saved = new CompoundTag();
+            exporter.writeSustainedData(registries, saved);
+            holder.qioDrives$setChemicalFilters(List.of());
+            exporter.readSustainedData(registries, saved);
+            List<ChemicalFilter> restored = holder.qioDrives$getChemicalFilters();
+            check(helper, restored.size() == 2, "chemical filters did not persist through sustained NBT");
+            check(helper, restored.get(0).enabled() && restored.get(0).matches(oxygenStack), "oxygen filter not restored");
+            check(helper, !restored.get(1).enabled() && restored.get(1).matches(hydrogenStack), "disabled hydrogen filter not restored");
+            helper.succeed();
+        });
+    }
+
+    /** Minimal IChemicalHandler used to exercise the real port transfer loop with long amounts. */
+    private static final class TestChemicalHandler implements IChemicalHandler {
+        private ChemicalStack contents;
+        private final long capacity;
+
+        private TestChemicalHandler(Holder<Chemical> chemical, long amount, long capacity) {
+            this.contents = amount > 0 ? new ChemicalStack(chemical, amount) : ChemicalStack.EMPTY;
+            this.capacity = capacity;
+        }
+
+        private long amount() {
+            return contents.isEmpty() ? 0 : contents.getAmount();
+        }
+
+        private ChemicalStack stack() {
+            return contents.copy();
+        }
+
+        @Override
+        public int getChemicalTanks() {
+            return 1;
+        }
+
+        @Override
+        public ChemicalStack getChemicalInTank(int tank) {
+            return tank == 0 ? contents.copy() : ChemicalStack.EMPTY;
+        }
+
+        @Override
+        public void setChemicalInTank(int tank, ChemicalStack stack) {
+            if (tank == 0) {
+                contents = stack.copy();
+            }
+        }
+
+        @Override
+        public long getChemicalTankCapacity(int tank) {
+            return tank == 0 ? capacity : 0;
+        }
+
+        @Override
+        public boolean isValid(int tank, ChemicalStack stack) {
+            return tank == 0 && !stack.isEmpty();
+        }
+
+        @Override
+        public ChemicalStack insertChemical(int tank, ChemicalStack stack, Action action) {
+            if (tank != 0 || stack.isEmpty()) {
+                return stack;
+            }
+            if (!contents.isEmpty() && !ChemicalStack.isSameChemical(contents, stack)) {
+                return stack;
+            }
+            long free = Math.max(0, capacity - amount());
+            long accepted = Math.min(free, stack.getAmount());
+            if (action.execute() && accepted > 0) {
+                contents = contents.isEmpty() ? new ChemicalStack(stack.getChemicalHolder(), accepted)
+                        : contents.copyWithAmount(contents.getAmount() + accepted);
+            }
+            return stack.copyWithAmount(stack.getAmount() - accepted);
+        }
+
+        @Override
+        public ChemicalStack extractChemical(int tank, long amount, Action action) {
+            if (tank != 0 || contents.isEmpty() || amount <= 0) {
+                return ChemicalStack.EMPTY;
+            }
+            long removed = Math.min(amount, contents.getAmount());
+            ChemicalStack result = contents.copyWithAmount(removed);
+            if (action.execute()) {
+                contents = removed == contents.getAmount() ? ChemicalStack.EMPTY : contents.copyWithAmount(contents.getAmount() - removed);
+            }
+            return result;
+        }
     }
 }

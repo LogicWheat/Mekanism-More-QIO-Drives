@@ -3,45 +3,45 @@ loaderVersion="[4,)"
 license="MIT"
 
 [[mods]]
-modId="qio_fluid_drive"
+modId="qio_drives"
 namespace="${mod_namespace}"
 version="${version}"
 displayName="${mod_name}"
 authors="LogicWheat"
 logoFile="icon.png"
 description='''
-Adds four tiers of QIO Fluid Drives to Mekanism. Fluid drives keep Mekanism's QIO drive capacities and type limits (one item becomes one bucket), upgrade in place without losing contents, fit inside QIO Drive Arrays, and let QIO Dashboards and QIO Importers/Exporters handle fluids.
+QIO Drives adds fluid and chemical drives to Mekanism's QIO system. Both families keep Mekanism's QIO drive capacities and type limits, upgrade in place without losing contents, render inside QIO Drive Arrays, and integrate with QIO Dashboards and QIO Importers/Exporters.
 '''
 
-[[dependencies.qio_fluid_drive]]
+[[dependencies.qio_drives]]
 modId="neoforge"
 type="required"
 versionRange="[${neo_version},)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.qio_fluid_drive]]
+[[dependencies.qio_drives]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.qio_fluid_drive]]
+[[dependencies.qio_drives]]
 modId="mekanism"
 type="required"
 versionRange="[${mekanism_mod_version},)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.qio_fluid_drive]]
+[[dependencies.qio_drives]]
 modId="jei"
 type="optional"
 versionRange="[19.19.0.219,)"
 ordering="AFTER"
 side="CLIENT"
 
-[[dependencies.qio_fluid_drive]]
+[[dependencies.qio_drives]]
 modId="emi"
 type="optional"
 versionRange="[1.1.22,)"
@@ -49,7 +49,7 @@ ordering="AFTER"
 side="CLIENT"
 
 [[mixins]]
-config="qio_fluid_drive.mixins.json"
+config="qio_drives.mixins.json"
 
 [[mixins]]
-config="qio_fluid_drive.client.mixins.json"
+config="qio_drives.client.mixins.json"

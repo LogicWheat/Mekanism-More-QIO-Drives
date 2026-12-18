@@ -3,6 +3,7 @@ package dev.qiofluiddrive.mixin.client;
 import dev.qiofluiddrive.client.ClientPortFilters;
 import dev.qiofluiddrive.client.FluidFilterRowElement;
 import dev.qiofluiddrive.client.FluidFilterScrollSupport;
+import dev.qiofluiddrive.client.ChemicalFilterRowElement;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
 import mekanism.common.tile.qio.TileEntityQIOFilterHandler;
@@ -25,12 +26,14 @@ public abstract class GuiQIOFilterHandlerMixin {
     private void qioFluidDrive$addFluidFilterRows(CallbackInfo ci) {
         GuiQIOFilterHandler<?> self = (GuiQIOFilterHandler<?>) (Object) this;
         TileEntityQIOFilterHandler tile = self.getTileEntity();
-        FluidFilterScrollSupport.register(scrollBar, () -> ClientPortFilters.get(tile.getBlockPos()).filters().size());
+        FluidFilterScrollSupport.register(scrollBar, () -> ClientPortFilters.get(tile.getBlockPos()).filters().size()
+                + ClientPortFilters.getChemicals(tile.getBlockPos()).filters().size());
         // Pull the server-authoritative filter list whenever the port screen is opened.
         ClientPortFilters.request(tile.getBlockPos());
         GuiMekanismInvoker invoker = (GuiMekanismInvoker) (Object) self;
         for (int row = 0; row < 3; row++) {
             invoker.qioFluidDrive$addRenderableWidget(new FluidFilterRowElement(self, tile, scrollBar, row));
+            invoker.qioFluidDrive$addRenderableWidget(new ChemicalFilterRowElement(self, tile, scrollBar, row));
         }
     }
 }

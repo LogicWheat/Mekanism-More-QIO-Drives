@@ -1,6 +1,7 @@
 package dev.qiofluiddrive.mixin;
 
 import dev.qiofluiddrive.port.FluidPortRouting;
+import dev.qiofluiddrive.port.ChemicalPortRouting;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.tile.qio.TileEntityQIOExporter;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,5 +14,6 @@ public abstract class TileEntityQIOExporterMixin {
     @Inject(method = "tryEject", at = @At("RETURN"), remap = false)
     private void qioFluidDrive$exportFluids(QIOFrequency frequency, CallbackInfo ci) {
         FluidPortRouting.exportFluids((TileEntityQIOExporter) (Object) this, frequency);
+        ChemicalPortRouting.exportChemicals((TileEntityQIOExporter) (Object) this, frequency);
     }
 }

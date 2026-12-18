@@ -70,16 +70,16 @@ public final class ClientFluidRendering {
         }
         Font font = minecraft.font;
         List<Component> lines = new ArrayList<>(4);
-        lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.fluid",
+        lines.add(Component.translatable("tooltip.qio_drives.hint.fluid",
                 fluid.getHoverName().copy().withStyle(ChatFormatting.GOLD)));
-        lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.amount",
+        lines.add(Component.translatable("tooltip.qio_drives.hint.amount",
                 Component.literal(String.format("%,d mB", fluid.getAmount())).withStyle(ChatFormatting.AQUA)));
         if (context == HintContext.PORT_FILTER) {
             // The fluid filter editor only uses left click on the ghost slot; right click is not bound.
-            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.port.left_click").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.qio_drives.hint.port.left_click").withStyle(ChatFormatting.GRAY));
         } else {
-            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.left_click").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("tooltip.qio_fluid_drive.hint.right_click").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.qio_drives.hint.left_click").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.qio_drives.hint.right_click").withStyle(ChatFormatting.GRAY));
         }
         int textWidth = 0;
         for (Component line : lines) {

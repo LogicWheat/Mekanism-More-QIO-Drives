@@ -12,4 +12,12 @@ final class ClientPayloadSink {
     static void acceptFilters(FluidFiltersSyncPayload payload) {
         dev.qiofluiddrive.client.ClientPortFilters.accept(payload.pos(), payload.snapshot());
     }
+
+    static void acceptChemicalState(ChemicalStatePayload payload) {
+        dev.qiofluiddrive.client.ClientChemicalState.accept(payload.snapshot());
+    }
+
+    static void acceptChemicalFilters(ChemicalFiltersSyncPayload payload) {
+        dev.qiofluiddrive.client.ClientPortFilters.acceptChemicals(payload.pos(), payload.snapshot());
+    }
 }

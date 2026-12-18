@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.qiofluiddrive.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "qio_drives.refmap.json",
+  "mixins": [],
+  "client": [
+    "ExtensionBakedModelMixin",
+    "GuiQIOFilerSelectMixin",
+    "GuiQIOFilterHandlerMixin",
+    "GuiMekanismInvoker",
+    "GuiScrollBarMixin",
+    "GuiSlotScrollMixin",
+    "QIOItemViewerContainerMixin",
+    "GuiElementInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

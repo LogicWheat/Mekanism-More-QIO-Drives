@@ -2,6 +2,7 @@ package dev.qiofluiddrive.registry;
 
 import dev.qiofluiddrive.QIOFluidDrive;
 import dev.qiofluiddrive.storage.FluidDriveTier;
+import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,11 +19,14 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = CREATIVE_TABS.register("main", () ->
             CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.qio_fluid_drive.main"))
+                    .title(Component.translatable("itemGroup.qio_drives.main"))
                     .icon(() -> new ItemStack(ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()))
                     .displayItems((params, output) -> {
                         for (FluidDriveTier tier : FluidDriveTier.values()) {
                             output.accept(ModItems.get(tier).get());
+                        }
+                        for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                            output.accept(ModItems.getChemical(tier).get());
                         }
                     })
                     .build());

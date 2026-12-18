@@ -2,6 +2,7 @@ package dev.qiofluiddrive.mixin.client;
 
 import dev.qiofluiddrive.ModLang;
 import dev.qiofluiddrive.client.GuiFluidFilterWindow;
+import dev.qiofluiddrive.client.GuiChemicalFilterWindow;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.client.gui.IGuiWrapper;
@@ -26,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiQIOFilerSelectMixin {
     @ModifyConstant(method = "<init>", constant = @Constant(intValue = 3), remap = false)
     private static int qioFluidDrive$enlargeDialog(int originalCount) {
-        // The super(gui, tile, 3) call is unique in this constructor; reserve a fourth row.
-        return originalCount + 1;
+        // The super(gui, tile, 3) call is unique in this constructor; reserve fluid and chemical rows.
+        return originalCount + 2;
     }
 
     @Inject(method = "<init>", at = @At("RETURN"), remap = false)
@@ -43,9 +44,9 @@ public abstract class GuiQIOFilerSelectMixin {
             // Upstream dialog layout changed; fail softly rather than corrupting the buttons.
             return;
         }
-        // Native order: item, tag, mod-id. Make room for fluid at index 1.
-        choices.get(1).move(0, 20);
-        choices.get(2).move(0, 20);
+        // Native order: item, tag, mod-id. Make room for fluid and chemical before tag.
+        choices.get(1).move(0, 40);
+        choices.get(2).move(0, 40);
         GuiElement fluidButton = new TranslationButton(gui, self.getRelativeX() + 12, self.getRelativeY() + 39,
                 128, 20, ModLang.BUTTON_FLUID_FILTER, (element, mouseX, mouseY) -> {
                     IGuiWrapper wrapper = element.gui();
@@ -54,5 +55,13 @@ public abstract class GuiQIOFilerSelectMixin {
                     return true;
                 });
         ((GuiElementInvoker) (Object) self).qioFluidDrive$addChild(fluidButton);
+        GuiElement chemicalButton = new TranslationButton(gui, self.getRelativeX() + 12, self.getRelativeY() + 59,
+                128, 20, ModLang.BUTTON_CHEMICAL_FILTER, (element, mouseX, mouseY) -> {
+                    IGuiWrapper wrapper = element.gui();
+                    wrapper.addWindow(new GuiChemicalFilterWindow(wrapper, tile));
+                    self.close();
+                    return true;
+                });
+        ((GuiElementInvoker) (Object) self).qioFluidDrive$addChild(chemicalButton);
     }
 }
