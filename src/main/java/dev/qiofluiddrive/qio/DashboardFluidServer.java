@@ -60,7 +60,7 @@ public final class DashboardFluidServer {
             AbstractContainerMenu menu = player.containerMenu;
             ItemStack carried = menu.getCarried();
             if (storage == null || !storage.hasDrives()) {
-                player.displayClientMessage(Component.translatable("message.qio-fluid-drive.no_fluid_drives")
+                player.displayClientMessage(Component.translatable("message.qio_fluid_drive.no_fluid_drives")
                         .withStyle(ChatFormatting.RED), true);
                 sendState(player, frequency);
                 return;
@@ -70,7 +70,7 @@ public final class DashboardFluidServer {
             }
             FluidStack contained = FluidUtil.getFluidContained(carried).orElse(FluidStack.EMPTY);
             if (contained.isEmpty()) {
-                player.displayClientMessage(Component.translatable("message.qio-fluid-drive.no_fluid")
+                player.displayClientMessage(Component.translatable("message.qio_fluid_drive.no_fluid")
                         .withStyle(ChatFormatting.YELLOW), true);
                 sendState(player, frequency);
                 return;
@@ -80,7 +80,7 @@ public final class DashboardFluidServer {
             FluidActionResult result = FluidUtil.tryEmptyContainer(carried, target, Integer.MAX_VALUE, player, true);
             long inserted = storage.getTotalAmount() - before;
             if (!result.isSuccess() || inserted <= 0) {
-                player.displayClientMessage(Component.translatable("message.qio-fluid-drive.no_room")
+                player.displayClientMessage(Component.translatable("message.qio_fluid_drive.no_room")
                         .withStyle(ChatFormatting.RED), true);
                 sendState(player, frequency);
                 return;
@@ -96,7 +96,7 @@ public final class DashboardFluidServer {
                 }
             }
             menu.broadcastChanges();
-            player.displayClientMessage(Component.translatable("message.qio-fluid-drive.deposited",
+            player.displayClientMessage(Component.translatable("message.qio_fluid_drive.deposited",
                     contained.getHoverName(), Component.literal(String.format("%,d", inserted)).withStyle(ChatFormatting.AQUA)),
                     true);
             sendState(player, frequency);

@@ -22,9 +22,9 @@
 
 | 产出 | 路径 |
 |---|---|
-| 四级铜质物品贴图 | `src/main/resources/assets/qio-fluid-drive/textures/item/{qio_fluid_drive,hyper_dense_qio_fluid_drive,time_dilating_qio_fluid_drive,supermassive_qio_fluid_drive}.png` |
-| 四级物品模型 | `src/main/resources/assets/qio-fluid-drive/models/item/*.json` |
-| 铜制阵列驱动器侧面 | `src/main/resources/assets/qio-fluid-drive/textures/block/qio_drive_array/copper_side.png` |
+| 四级铜质物品贴图 | `src/main/resources/assets/qio_fluid_drive/textures/item/{qio_fluid_drive,hyper_dense_qio_fluid_drive,time_dilating_qio_fluid_drive,supermassive_qio_fluid_drive}.png` |
+| 四级物品模型 | `src/main/resources/assets/qio_fluid_drive/models/item/*.json` |
+| 铜制阵列驱动器侧面 | `src/main/resources/assets/qio_fluid_drive/textures/block/qio_drive_array/copper_side.png` |
 | 铜制阵列驱动器模型 | `models/block/qio_drive/copper_{offline,empty,partial,full}.json`（对应 Mekanism `DriveStatus` 0–4；UV、几何与 LED 灯位对齐本体） |
 | 模组图标 | 项目根 `icon.png`（超质量铜质驱动器） |
 | 预览对比 | `docs/preview/copper_drive_icons_comparison.png`（上排原生、下排铜质）、`docs/preview/copper_array_side_comparison.png`（左原生、右铜侧）、`docs/preview/copper_*.png` |

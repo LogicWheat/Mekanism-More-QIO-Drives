@@ -1,10 +1,12 @@
 package dev.qiofluiddrive.storage;
 
+import dev.qiofluiddrive.ModLang;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import java.util.List;
+import mekanism.api.text.EnumColor;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.common.content.qio.IQIODriveItem;
-import net.minecraft.ChatFormatting;
+import mekanism.common.util.text.TextUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
@@ -57,13 +59,9 @@ public class FluidDriveItem extends Item implements IQIODriveItem {
     public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context,
             @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         FluidDriveContents contents = getContents(stack);
-        tooltip.add(Component.translatable("tooltip.qio-fluid-drive.stored",
-                Component.literal(String.format("%,d", contents.totalAmount())).withStyle(ChatFormatting.AQUA),
-                Component.literal(String.format("%,d", tier.getCapacityMb())).withStyle(ChatFormatting.AQUA))
-                .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.qio-fluid-drive.types",
-                Component.literal(String.format("%,d", contents.typeCount())).withStyle(ChatFormatting.AQUA),
-                Component.literal(String.format("%,d", tier.getTypeCapacity())).withStyle(ChatFormatting.AQUA))
-                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(ModLang.FLUID_STORED_DETAIL.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
+                TextUtils.format(contents.totalAmount()), TextUtils.format(tier.getCapacityMb())));
+        tooltip.add(ModLang.FLUID_TYPES_DETAIL.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
+                TextUtils.format(contents.typeCount()), TextUtils.format(tier.getTypeCapacity())));
     }
 }

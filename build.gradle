@@ -52,6 +52,16 @@ dependencies {
     // JEI is optional at runtime; only the recipe-viewer integration touches it.
     compileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
     runtimeOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    // EMI is optional at runtime; the isolated client plugin handles fluid drag-and-drop.
+    // For slow/blocked Maven mirrors, dropping the official EMI 1.1.22 jar into libs/ works too.
+    def localEmi = file("libs/emi-${emi_version}.jar")
+    if (localEmi.exists()) {
+        compileOnly files(localEmi)
+        runtimeOnly files(localEmi)
+    } else {
+        compileOnly "maven.modrinth:emi:${emi_version}"
+        runtimeOnly "maven.modrinth:emi:${emi_version}"
+    }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -86,7 +96,7 @@ tasks.named('processResources', ProcessResources).configure {
 
 tasks.named('jar', Jar).configure {
     exclude 'dev/qiofluiddrive/gametest/**'
-    exclude 'data/qio-fluid-drive/structure/**'
+    exclude 'data/qio_fluid_drive/structure/**'
     manifest {
         attributes([
                 'Specification-Title'    : 'qio-fluid-drive',

@@ -1,5 +1,5 @@
 {
-  "type": "qio-fluid-drive:fluid_drive_upgrade",
+  "type": "qio_fluid_drive:fluid_drive_upgrade",
   "category": "misc",
   "key": {
     "#": {
@@ -9,7 +9,7 @@
       "tag": "c:pellets/polonium"
     },
     "P": {
-      "item": "qio-fluid-drive:time_dilating_qio_fluid_drive"
+      "item": "qio_fluid_drive:time_dilating_qio_fluid_drive"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio-fluid-drive:supermassive_qio_fluid_drive"
+    "id": "qio_fluid_drive:supermassive_qio_fluid_drive"
   }
 }

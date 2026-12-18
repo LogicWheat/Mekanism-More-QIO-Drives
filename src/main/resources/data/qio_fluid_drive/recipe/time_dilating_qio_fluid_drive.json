@@ -1,15 +1,15 @@
 {
-  "type": "qio-fluid-drive:fluid_drive_upgrade",
+  "type": "qio_fluid_drive:fluid_drive_upgrade",
   "category": "misc",
   "key": {
     "#": {
-      "item": "mekanism:teleportation_core"
+      "tag": "c:pellets/polonium"
     },
     "I": {
       "tag": "c:pellets/plutonium"
     },
     "P": {
-      "item": "qio-fluid-drive:qio_fluid_drive"
+      "item": "qio_fluid_drive:hyper_dense_qio_fluid_drive"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio-fluid-drive:hyper_dense_qio_fluid_drive"
+    "id": "qio_fluid_drive:time_dilating_qio_fluid_drive"
   }
 }

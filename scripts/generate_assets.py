@@ -19,7 +19,7 @@ MEK = os.environ.get(
     "MEKANISM_ASSETS",
     os.path.join(os.path.dirname(ROOT), "sources", "Mekanism", "src", "main", "resources", "assets", "mekanism"),
 )
-OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio-fluid-drive")
+OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio_fluid_drive")
 PREVIEW = os.path.join(ROOT, "docs", "preview")
 os.makedirs(PREVIEW, exist_ok=True)
 
@@ -150,7 +150,7 @@ def generate_models():
     item_dir = os.path.join(OUT_ASSETS, "models", "item")
     os.makedirs(block_dir, exist_ok=True)
     os.makedirs(item_dir, exist_ok=True)
-    copper = "qio-fluid-drive:block/qio_drive_array/copper_side"
+    copper = "qio_fluid_drive:block/qio_drive_array/copper_side"
     # Model names align with Mekanism DriveStatus ordinals (offline, empty/ready, partial, full).
     models = {
         "copper_offline.json": model_with_textures(copper),
@@ -164,7 +164,7 @@ def generate_models():
             f.write("\n")
     for dst in TIERS.values():
         name = os.path.splitext(dst)[0]
-        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio-fluid-drive:item/{name}"}}
+        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio_fluid_drive:item/{name}"}}
         with open(os.path.join(item_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(model, f, indent=2)
             f.write("\n")

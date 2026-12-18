@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "qio-fluid-drive:item/qio_fluid_drive"
+    "layer0": "qio_fluid_drive:item/qio_fluid_drive"
   }
 }

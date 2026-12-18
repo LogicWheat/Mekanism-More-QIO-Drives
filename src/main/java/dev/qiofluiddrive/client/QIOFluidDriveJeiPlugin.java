@@ -1,7 +1,6 @@
 package dev.qiofluiddrive.client;
 
 import dev.qiofluiddrive.QIOFluidDrive;
-import dev.qiofluiddrive.client.ClientPortFilterUi.Layout;
 import java.util.List;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
 import mezz.jei.api.IModPlugin;
@@ -39,8 +38,17 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
             if (!(raw instanceof FluidStack fluid) || fluid.isEmpty()) {
                 return List.of();
             }
-            Layout layout = ClientPortFilterUi.layout(gui);
-            Rect2i area = new Rect2i(layout.slotX(), layout.slotY(), 18, 18);
+            GuiFluidFilterWindow window = null;
+            for (Object candidate : gui.getWindows()) {
+                if (candidate instanceof GuiFluidFilterWindow fluidWindow) {
+                    window = fluidWindow;
+                    break;
+                }
+            }
+            if (window == null) {
+                return List.of();
+            }
+            Rect2i area = window.ghostSlotArea();
             return List.of(new Target<>() {
                 @Override
                 public Rect2i getArea() {

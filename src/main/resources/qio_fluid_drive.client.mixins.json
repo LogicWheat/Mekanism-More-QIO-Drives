@@ -6,7 +6,11 @@
   "refmap": "qio_fluid_drive.refmap.json",
   "mixins": [],
   "client": [
-    "ExtensionBakedModelMixin"
+    "ExtensionBakedModelMixin",
+    "GuiQIOFilerSelectMixin",
+    "GuiSlotScrollMixin",
+    "QIOItemViewerContainerMixin",
+    "GuiElementInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

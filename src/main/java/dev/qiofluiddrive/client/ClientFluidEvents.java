@@ -70,7 +70,6 @@ public final class ClientFluidEvents {
             lastRequestTick = gameTime;
             PacketDistributor.sendToServer(RequestFluidStatePayload.INSTANCE);
         }
-        ClientFluidRendering.renderFluidPanel(event.getGuiGraphics(), viewer);
         if (ClientFluidRendering.isMouseOver(viewer, event.getMouseX(), event.getMouseY())) {
             ClientFluidRendering.renderContainerHint(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(),
                     ClientFluidRendering.HintContext.DASHBOARD);

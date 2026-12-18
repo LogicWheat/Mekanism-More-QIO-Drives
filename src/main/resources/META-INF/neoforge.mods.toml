@@ -41,6 +41,13 @@ versionRange="[19.19.0.219,)"
 ordering="AFTER"
 side="CLIENT"
 
+[[dependencies.qio_fluid_drive]]
+modId="emi"
+type="optional"
+versionRange="[1.1.22,)"
+ordering="AFTER"
+side="CLIENT"
+
 [[mixins]]
 config="qio_fluid_drive.mixins.json"
 

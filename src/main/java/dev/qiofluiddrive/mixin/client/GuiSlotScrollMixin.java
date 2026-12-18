@@ -1,0 +1,78 @@
+package dev.qiofluiddrive.mixin.client;
+
+import dev.qiofluiddrive.client.ClientFluidIcons;
+import dev.qiofluiddrive.client.FluidScrollableSlot;
+import java.util.List;
+import java.util.Optional;
+import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.scroll.GuiSlotScroll;
+import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
+import mekanism.common.util.UnitDisplayUtils;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Draws virtual fluid entries in Mekanism's QIO grid with fluid icons and fluid tooltips. */
+@Mixin(value = GuiSlotScroll.class, remap = false)
+public abstract class GuiSlotScrollMixin {
+    @Inject(method = "renderSlot", at = @At("HEAD"), cancellable = true, remap = false)
+    private void qioFluidDrive$renderFluidSlot(GuiGraphics graphics, IScrollableSlot slot, int slotX, int slotY, CallbackInfo ci) {
+        if (!(slot instanceof FluidScrollableSlot fluidSlot)) {
+            return;
+        }
+        GuiElement self = (GuiElement) (Object) this;
+        int x = self.getRelativeX() + slotX + 1;
+        int y = self.getRelativeY() + slotY + 1;
+        ClientFluidIcons.drawFluidIcon(graphics, x, y, fluidSlot.fluid());
+        ci.cancel();
+        long count = fluidSlot.count();
+        if (count > 1) {
+            Component text = count < 10_000 ? Component.literal(Long.toString(count)) : UnitDisplayUtils.getDisplay(count, 1);
+            Font font = Minecraft.getInstance().font;
+            float scale = 0.6F;
+            if (font.width(text) * scale >= 16.0F) {
+                scale = 0.5F;
+            }
+            float scaledWidth = font.width(text) * scale;
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(x + 17 - scaledWidth, y + 9, 200);
+            pose.scale(scale, scale, 1.0F);
+            graphics.drawString(font, text, 0, 0, 0xFFFFFF, true);
+            pose.popPose();
+        }
+    }
+
+    @Inject(method = "renderSlotTooltip", at = @At("HEAD"), cancellable = true, remap = false)
+    private void qioFluidDrive$renderFluidTooltip(GuiGraphics graphics, IScrollableSlot slot, int mouseX, int mouseY, CallbackInfo ci) {
+        if (!(slot instanceof FluidScrollableSlot fluidSlot)) {
+            return;
+        }
+        FluidStack fluid = fluidSlot.fluid();
+        String namespace = BuiltInRegistries.FLUID.getKey(fluid.getFluid()).getNamespace();
+        String modName = ModList.get().getModContainerById(namespace)
+                .map(container -> container.getModInfo().getDisplayName())
+                .orElseGet(() -> titleCaseNamespace(namespace));
+        List<Component> lines = List.of(
+                fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE),
+                Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC)
+        );
+        graphics.renderTooltip(Minecraft.getInstance().font, lines, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
+        ci.cancel();
+    }
+
+    private static String titleCaseNamespace(String namespace) {
+        String spaced = namespace.replace('_', ' ').replace('-', ' ');
+        return spaced.isEmpty() ? spaced : Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
+    }
+}

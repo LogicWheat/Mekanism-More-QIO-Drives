@@ -1,38 +1,36 @@
 # 验证记录
 
-> **modId 说明**：曾按中间要求尝试字面 `modId="qio-fluid-drive"`，实测被 NeoForge 21.1.219 / FancyModLoader 4.0.42 以 `Invalid modId` 拒绝。已按最终要求改回可加载的 `modId="qio_fluid_drive"`，继续保留 `namespace="qio-fluid-drive"`，作者为 `LogicWheat`，版本 `1.0.0`。
+环境：Windows，Java 21.0.12.1，Mekanism `10.7.19.85`（mods.toml 版本行 `10.7.19`），NeoForge 21.1.219，JEI 19.22.1.316，EMI `1.1.22+1.21.1+neoforge`，Gradle 9.5.1，ModDevGradle 2.0.107。
 
-环境：Windows，Java 21.0.12.1，Mekanism `10.7.19.85`（mods.toml 版本行 `10.7.19`），NeoForge 21.1.219，JEI 19.22.1.316，Gradle 9.5.1，ModDevGradle 2.0.107。
+最终元数据：`modId="qio_fluid_drive"`、`namespace="qio_fluid_drive"`、`authors="LogicWheat"`、`version="1.0.0"`、MIT。
 
-## 已实际执行的自动验证
+## 自动验证
 
 | 验证 | 命令/方式 | 结果 |
 |---|---|---|
-| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；3 个 JUnit 测试通过（四级容量/类型数、升级顺序、注册名）；发布 JAR 生成于 `build/libs/qio-fluid-drive-1.0.0.jar` |
-| 专用服务器加载 | `gradlew runServer`（开发专用服务器） | 最终版本以 `modId="qio_fluid_drive"` 可加载，服务器输出 `Done`；曾尝试的字面 `qio-fluid-drive` 会被加载器以 `Invalid modId` 拒绝 |
-| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 4 required tests passed** |
-| 客户端启动/资源/客户端 Mixin | `gradlew runClient -PquickPlayWorld=新的世界`（加载已有开发世界） | 资源包 `mod/qio_fluid_drive` 加载、JEI 启动、进入世界完成；修复后无 `ERROR/Exception/CancellationException` |
-| JAR 静态内容检查 | Python `zipfile` + JSON 解析 + Pillow | 最终 JAR 含 `icon.png`、MIT、`modId="qio_fluid_drive"`、`namespace="qio-fluid-drive"`、`authors="LogicWheat"`、`version="1.0.0"`；不含 GameTest 类或开发结构模板；所有 JSON 可解析；5 张模组 PNG 均 16×16 RGBA |
+| 清洁编译、JUnit、打包 | `gradlew clean build` | 通过；3 个 JUnit 测试通过（四级容量/类型数、升级顺序、注册名）；发布 JAR 为 126,842 字节，位于 `build/libs/qio-fluid-drive-1.0.0.jar` |
+| 真实方块实体集成测试 | `gradlew test runGameTestServer` | **All 4 required tests passed** |
+| 开发客户端 + JEI + EMI 实际启动 | `gradlew runClient -PquickPlayWorld=新的世界` | 同时加载 JEI 与 EMI；`mod/qio_fluid_drive` 资源包加载；EMI 日志显示 `Initializing plugin from qio_fluid_drive`、`Reloaded plugin from qio_fluid_drive`；无本模组 Mixin 注入错误或崩溃 |
+| 客户端 Mixin 目标预热 | 临时类加载 `GuiSlotScroll`、`QIOItemViewerContainer`、`GuiQIOFilerSelect`、`GuiQIOImporter`、`GuiQIOExporter`（验证后已删除临时类） | 所有目标类成功加载、Mixin 应用成功，客户端进入标题界面 |
+| 发布 JAR 静态检查 | Python `zipfile` + JSON 解析 | 115 个条目；包含 `qio_fluid_drive` 命名空间的贴图、模型、中英文语言与 `qio_fluid_drive` 配方；包含 JEI 与 EMI 插件类、`GuiFluidFilterWindow`；不含 GameTest 类或开发结构模板 |
 
 GameTest 用例（`dev/qiofluiddrive/gametest/QIOFluidDriveGameTests`，发布 JAR 已排除）：
 
-1. **`storageLifecycleAndSerialization`**：真实 `TileEntityQIODriveArray` + 真实 `QIOFrequency`；放入基础流体驱动器 → 容量 16,000,000 mB / 128 类；插入水 1,000、岩浆 500；模拟抽取不改变状态；执行抽取水 600；物品栈 NBT 编解码往返保留 900 mB 与流体键；拆出驱动器后网络容量归零而驱动器自身保留 900 mB；重新插入后水 400、岩浆 500、容量 16,000,000 全部恢复。
-2. **`longAmountsAndLosslessUpgrade`**：超质量流体驱动器 16,000,000,000,000 mB / 8,192 类；插入水 **5,000,000,000 mB**、岩浆 **3,000,000,000 mB**（均超 32 位 `int`），模拟/执行抽取 **2,500,000,000 mB** 均精确无截断；对含 10,000,000 mB 水 + 5,500,000 mB 岩浆的基础驱动器调用升级配方的 `assemble()`，超密集输出保留 15,500,000 mB、2 类及各自精确数量。
-3. **`qioPortFluidRoutingAndFilters`**：真实 `TileEntityQIOImporter`、`TileEntityQIOExporter`、`TileEntityFluidTank`（基础罐 1,000 mB）。输入端将水罐全部抽入 QIO（1,000 mB）；输出端无启用过滤器且原生“无过滤器导出”关闭时不输出；仅启用岩浆过滤器时水仍不输出；启用水过滤器（岩浆项禁用）后水实际注入目标罐 ≥1,000 mB，QIO 中水等量减少、岩浆保持 0；期间调用真实 `writeSustainedData/readSustainedData`，2 个过滤器及 enabled 状态完整恢复。
-4. **`recipesAreRegistered`**：通过服务器 `RecipeManager` 确认 `qio-fluid-drive:qio_fluid_drive`、`hyper_dense_qio_fluid_drive`、`time_dilating_qio_fluid_drive`、`supermassive_qio_fluid_drive` 四个配方均加载，均为 `crafting` 类型，升级三配方使用我们的 `fluid_drive_upgrade` 序列化器。
+1. **`storageLifecycleAndSerialization`**：真实 `TileEntityQIODriveArray` + 真实 `QIOFrequency`；基础流体驱动器容量 16,000,000 mB / 128 类；插水 1,000、岩浆 500；模拟抽取不改变状态；物品栈 NBT 编解码往返保留 900 mB；拆出后网络容量归零而驱动器自身保留 900 mB；重新插入后全部恢复。
+2. **`longAmountsAndLosslessUpgrade`**：超质量驱动器容量 16,000,000,000,000 mB / 8,192 类；水 **5,000,000,000 mB** 与岩浆 **3,000,000,000 mB** 的 `long` 插入/抽取精确无截断；升级配方的 `assemble()` 对含 10,000,000 mB 水 + 5,500,000 mB 岩浆的基础驱动器输出超密集驱动器，并保留 15,500,000 mB、2 类及各自精确数量。
+3. **`qioPortFluidRoutingAndFilters`**：真实 QIO 输入/输出端口 + 基础流体罐（1,000 mB）。输入端抽空水罐入 QIO；输出端无过滤器且原生开关关闭时不输出；错配岩浆过滤器不导出水；启用水过滤器（岩浆禁用）后水注入目标罐 ≥1,000 mB、QIO 水等量减少；期间通过真实 sustained data 验证 2 个过滤器及 enabled 状态持久化。
+4. **`recipesAreRegistered`**：服务器 `RecipeManager` 中四个 `qio_fluid_drive` 配方均存在且类型为 crafting，三个升级配方使用 `qio_fluid_drive:fluid_drive_upgrade` 序列化器。
 
-## 已修复的实测缺陷
+## 本轮已修复的集成问题
 
-开发客户端首次手动放置 QIO 驱动器阵列时崩溃，崩溃报告定位为 `CancellationException: The call getModelData is not cancellable`：`TileEntityQIODriveArrayMixin.getModelData` 在 RETURN 修改返回值但缺少 `cancellable = true`。已在 Mixin 中补上取消标记；随后通过 quick-play 重新加载已有测试世界并保持运行，客户端日志无异常、无新崩溃报告。客户端启动还验证了 `ExtensionBakedModelMixin` 注入到客户端模型类不报错。
+- 初版创建过滤项对话框的 Mixin 在 `super()` 前访问实例，被 Mixin 拒绝（`@ModifyVariable handler before super() invocation must be static`）。改为在具体 `GuiQIOFilerSelect` 构造函数的 `super(..., 3)` 常量上使用静态 `@ModifyConstant` 后，客户端成功加载。
+- 命名空间整体迁移后，旧开发世界里已保存的 `qio-fluid-drive:` 物品会提示未知注册项，这是预期的不兼容；新建/重新获取的物品使用 `qio_fluid_drive:`。
 
-## 自动验证未覆盖的 UI 手测清单
+## 手工目测清单
 
-无头/自动环境无法移动真实鼠标与读回游戏画面，以下项目需要在本机带桌面会话的客户端中目视/手测：
+自动化环境无法代替真实鼠标拖拽与像素级目检，发布后请在客户端确认：
 
-1. 创造物品栏搜索四种名称并确认物品图标为铜色且 LED 保持原等级色（可先查看 `docs/preview/copper_drive_icons_comparison.png`）。
-2. 放置 QIO 驱动器阵列 → 分别插入四种流体驱动器与普通 QIO 驱动器混插，旋转朝向后确认铜制外壳模型、LED 颜色和槽位位置正确且不与灰模型重叠。
-3. 建造 QIO 网络与仪表板，空手打开面板观察右侧 `QIO Fluid Storage` 列表；手持水桶悬停确认铜色提示窗位于持物左侧且不越出屏幕；左键确认水桶作为物品进入 QIO 原生物品列表；右键确认水装入流体驱动器、空桶回到光标/背包，水不再从 QIO 物品列表扣除。
-4. 打开 QIO 输入/输出端口，确认右侧 `QIO Fluid Filters` 面板不与原 GUI 重叠；持水桶左键幽灵槽确认加入原生物品过滤列表，右键面板确认添加水过滤项；从 JEI 拖水/岩浆到幽灵槽确认出现高亮并加入；点击 ON/OFF、x、滚轮翻页；重开界面/重载世界确认持久化；用装满/空罐确认实际抽取/输出方向与过滤匹配。
-5. 在中文/英文语言切换下确认文本无缺失键、溢出或截断。
-
-建议在最终发布前按清单完成一次桌面冒烟测试；若某处布局需微调，坐标与绘制常量集中在 `ClientFluidRendering`、`ClientPortFilterUi`。
+1. 四级驱动器工具提示两行为原生灰标签 + 蓝数值、斜杠两侧无多余空格、无 `mB` 后缀；最后一行模组来源显示为 **QIO Fluid Drive**。
+2. 向 QIO 存入水/岩浆后，**原生物品格内**出现对应流体材质与数量，没有额外侧栏；悬停水条目显示 水 / Minecraft 样式提示；右键水桶仍存入流体，左键仍存入水桶物品。
+3. QIO 输入/输出端口“新过滤项”对话框中，四个按钮顺序为 物品 / 流体 / 标签 / 模组ID，且大小、间距、窗口高度正常。
+4. 点击流体打开过滤窗口；从 JEI 与 EMI 分别拖流体到左上槽均出现高亮并可添加；左键/右键流体容器、ON/OFF、删除、滚动、重开界面持久化均正常。

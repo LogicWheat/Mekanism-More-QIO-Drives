@@ -18,7 +18,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = CREATIVE_TABS.register("main", () ->
             CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.qio-fluid-drive.main"))
+                    .title(Component.translatable("itemGroup.qio_fluid_drive.main"))
                     .icon(() -> new ItemStack(ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()))
                     .displayItems((params, output) -> {
                         for (FluidDriveTier tier : FluidDriveTier.values()) {

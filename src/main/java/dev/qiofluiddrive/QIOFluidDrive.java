@@ -16,8 +16,8 @@ import net.neoforged.fml.common.Mod;
 public final class QIOFluidDrive {
     /** Loader mod id. NeoForge only permits lower-case letters, digits and underscores here. */
     public static final String MOD_ID = "qio_fluid_drive";
-    /** Registry/resource namespace, keeping the hyphenated id requested for the mod. */
-    public static final String NAMESPACE = "qio-fluid-drive";
+    /** Registry/resource namespace aligned with the loader id so mod-name tooltips resolve to the display name. */
+    public static final String NAMESPACE = MOD_ID;
 
     public QIOFluidDrive(IEventBus modEventBus, ModContainer modContainer) {
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);

@@ -1,7 +1,7 @@
 {
   "textures": {
     "6": "mekanism:block/qio_drive_array/drive_led",
-    "7": "qio-fluid-drive:block/qio_drive_array/copper_side"
+    "7": "qio_fluid_drive:block/qio_drive_array/copper_side"
   },
   "elements": [
     {
@@ -71,45 +71,45 @@
       "faces": {
         "north": {
           "uv": [
-            4,
+            7,
             1,
-            5,
+            8,
             2
           ],
           "texture": "#6"
         },
         "east": {
           "uv": [
-            4,
+            7,
             1,
-            5,
+            8,
             2
           ],
           "texture": "#6"
         },
         "south": {
           "uv": [
-            4,
+            7,
             1,
-            5,
+            8,
             2
           ],
           "texture": "#6"
         },
         "west": {
           "uv": [
-            4,
+            7,
             1,
-            5,
+            8,
             2
           ],
           "texture": "#6"
         },
         "up": {
           "uv": [
-            4,
+            7,
             1,
-            5,
+            8,
             2
           ],
           "texture": "#6"

@@ -91,7 +91,7 @@ public final class PortFilterServer {
                     } else if (filters.size() < FluidFilter.MAX_FILTERS) {
                         filters.add(filter);
                     } else {
-                        player.displayClientMessage(Component.translatable("message.qio-fluid-drive.filter_full")
+                        player.displayClientMessage(Component.translatable("message.qio_fluid_drive.filter_full")
                                 .withStyle(ChatFormatting.RED), true);
                         return;
                     }
@@ -128,7 +128,7 @@ public final class PortFilterServer {
                 return;
             }
             if (tile.getFilterManager().getFilters().size() >= MAX_ITEM_FILTERS) {
-                player.displayClientMessage(Component.translatable("message.qio-fluid-drive.filter_full")
+                player.displayClientMessage(Component.translatable("message.qio_fluid_drive.filter_full")
                         .withStyle(ChatFormatting.RED), true);
                 return;
             }
@@ -137,7 +137,7 @@ public final class PortFilterServer {
             filter.setEnabled(true);
             tile.getFilterManager().tryAddFilter(filter, true);
             tile.markForSave();
-            player.displayClientMessage(Component.translatable("message.qio-fluid-drive.item_filter_added",
+            player.displayClientMessage(Component.translatable("message.qio_fluid_drive.item_filter_added",
                     carried.getHoverName()).withStyle(ChatFormatting.GRAY), true);
             sync(player, tile);
         });

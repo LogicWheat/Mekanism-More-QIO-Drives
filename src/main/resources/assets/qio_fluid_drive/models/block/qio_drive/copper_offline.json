@@ -1,7 +1,7 @@
 {
   "textures": {
     "6": "mekanism:block/qio_drive_array/drive_led",
-    "7": "qio-fluid-drive:block/qio_drive_array/copper_side"
+    "7": "qio_fluid_drive:block/qio_drive_array/copper_side"
   },
   "elements": [
     {
