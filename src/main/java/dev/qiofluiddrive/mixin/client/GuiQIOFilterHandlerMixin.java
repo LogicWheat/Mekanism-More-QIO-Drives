@@ -26,6 +26,8 @@ public abstract class GuiQIOFilterHandlerMixin {
         GuiQIOFilterHandler<?> self = (GuiQIOFilterHandler<?>) (Object) this;
         TileEntityQIOFilterHandler tile = self.getTileEntity();
         FluidFilterScrollSupport.register(scrollBar, () -> ClientPortFilters.get(tile.getBlockPos()).filters().size());
+        // Pull the server-authoritative filter list whenever the port screen is opened.
+        ClientPortFilters.request(tile.getBlockPos());
         GuiMekanismInvoker invoker = (GuiMekanismInvoker) (Object) self;
         for (int row = 0; row < 3; row++) {
             invoker.qioFluidDrive$addRenderableWidget(new FluidFilterRowElement(self, tile, scrollBar, row));
