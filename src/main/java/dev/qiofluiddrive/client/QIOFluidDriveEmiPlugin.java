@@ -44,11 +44,13 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
                 ChemicalStack chemical = asChemicalStack(ingredient);
                 if (chemical != null) {
                     PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(adapter.getTileEntity().getBlockPos(), chemical));
+                    ClientFilterSounds.playRedstoneAdapterAccept();
                     return true;
                 }
                 FluidStack fluid = asFluidStack(ingredient);
                 if (fluid != null) {
                     PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.fluid(adapter.getTileEntity().getBlockPos(), fluid));
+                    ClientFilterSounds.playRedstoneAdapterAccept();
                     return true;
                 }
                 return false;
@@ -63,6 +65,7 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
                     return false;
                 }
                 window.setDraft(chemical);
+                ClientFilterSounds.playFilterSlotClick();
                 return true;
             }
             GuiFluidFilterWindow window = targetWindow(gui);
@@ -74,6 +77,7 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
                 return false;
             }
             window.setDraft(fluid);
+            ClientFilterSounds.playFilterSlotClick();
             return true;
         }
 

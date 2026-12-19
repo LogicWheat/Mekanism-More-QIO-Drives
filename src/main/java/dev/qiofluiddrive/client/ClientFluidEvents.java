@@ -11,10 +11,8 @@ import mekanism.client.gui.qio.GuiQIOItemViewer;
 import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
-import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -60,7 +58,7 @@ public final class ClientFluidEvents {
             }
             PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(adapter.getTileEntity().getBlockPos(), chemical));
         }
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON.get(), 1.0F, 1.0F));
+        ClientFilterSounds.playRedstoneAdapterAccept();
         event.setCanceled(true);
     }
 

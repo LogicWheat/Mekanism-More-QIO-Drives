@@ -63,6 +63,7 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
                     public void accept(I value) {
                         if (value instanceof ChemicalStack accepted && !accepted.isEmpty()) {
                             targetWindow.setDraft(accepted);
+                            ClientFilterSounds.playFilterSlotClick();
                         }
                     }
                 });
@@ -88,12 +89,13 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
                     return area;
                 }
 
-                @Override
-                public void accept(I value) {
-                    if (value instanceof FluidStack accepted && !accepted.isEmpty()) {
-                        fluidWindow.setDraft(accepted);
+                    @Override
+                    public void accept(I value) {
+                        if (value instanceof FluidStack accepted && !accepted.isEmpty()) {
+                            fluidWindow.setDraft(accepted);
+                            ClientFilterSounds.playFilterSlotClick();
+                        }
                     }
-                }
             });
         }
 
@@ -123,8 +125,10 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
                 public void accept(I value) {
                     if (value instanceof FluidStack fluid && !fluid.isEmpty()) {
                         PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.fluid(gui.getTileEntity().getBlockPos(), fluid));
+                        ClientFilterSounds.playRedstoneAdapterAccept();
                     } else if (value instanceof ChemicalStack chemical && !chemical.isEmpty()) {
                         PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(gui.getTileEntity().getBlockPos(), chemical));
+                        ClientFilterSounds.playRedstoneAdapterAccept();
                     }
                 }
             });

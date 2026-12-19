@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.1.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，239,614 字节、183 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.0.jar`，240,487 字节、183 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -53,6 +53,7 @@
 - **驱动器 UUID 索引改造**：重写 `FluidDriveContents` / `ChemicalDriveContents` 为原生 `mekanism.common.attachments.qio.DriveContents` 的 `UUID→long` 格式，直接复用其 `CODEC`（long[] 三元组）与 `STREAM_CODEC`（UUID+VarLong）；通过 `QIOContentTypeLookup` 调用 `QIOGlobalItemLookup.getOrTrackUUID/getTypeByUUID`，以 `minecraft:paper` + `qio_drives:fluid_type_key` / `chemical_type_key` 合成载体保存唯一类型定义。驱动器物品只持有紧凑索引，流体 `DataComponentPatch`/化学品类型不再逐份重复；`FluidDriveHandle`/`ChemicalDriveHandle` 运行时按 UUID 解析，阵列 LED/工具提示从索引的金额与条目数直接计算。早期直接条目组件、legacy 字段/封装与迁移测试均已删除，只保留 UUID 索引格式。
 - **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：淡灰色背景，底层偏左上为锇色“超质量 QIO 化学品驱动器”（相对初版下移 1 个像素格 / 8px），顶层偏右下为铜色“超质量 QIO 流体驱动器”（相对初版上移 1 个像素格 / 8px），带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
 - **QIO 红石适配器流体/化学品过滤**：新增 `RedstoneAdapterFilterDisplay` 用携带 `qio_drives:fluid_type_key` / `chemical_type_key` 与自定义名称的合成纸张作为适配器原生物品目标；`RedstoneAdapterServer` + `SetRedstoneAdapterFilterPayload` 校验打开菜单/方块位置后复用原生 `handleStackChange`；`TileEntityQIORedstoneAdapterMixin` 注入原生 `getStored` 返回对应 QIO 流体/化学品存储量（模糊模式汇总流体组件变体）；`GuiQIORedstoneAdapterMixin` 用 MixinExtras `@WrapOperation` 将合成目标的槽位渲染替换为真实流体/化学品图标，并按原生 `renderItem(x, y)` 相同坐标直接绘制在槽位 16×16 内容区（修正此前 `+1,+1` 的偏移）；JEI 与 EMI 处理器对适配器槽位坐标接受流体/化学品拖放并显示绿色目标高亮；`ClientFluidEvents` 的右键按下事件在适配器过滤槽区域（相对坐标 x7–24、y30–47）识别手持含流体容器或含化学品滴管/储罐，发送同一设置过滤 payload、播放原生 BEEP_ON 并取消原生点击；原生物品拖放与左键路径不变。客户端临时预热加载 `GuiQIORedstoneAdapter`、适配器方块实体、JEI/EMI 插件与新 Mixin 目标后达到 `Sound engine started`，无 Mixin/插件错误。
+- **过滤拖放音效对齐**：新增 `ClientFilterSounds` 统一播放原生反馈。JEI / EMI 将流体或化学品放入端口过滤编辑窗后调用 `SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.25F)`，与 Mekanism `GuiElement.playClickSound(BUTTON_CLICK_SOUND)` 的音高/音量一致；JEI / EMI 将流体或化学品拖入 QIO 红石适配器过滤槽后调用 `SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON.get(), 1.0F, 1.0F)`，与原生物品拖入红石适配器的彩蛋音效一致；右键适配器过滤槽设置过滤也复用同一 BEEP_ON 方法。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议
