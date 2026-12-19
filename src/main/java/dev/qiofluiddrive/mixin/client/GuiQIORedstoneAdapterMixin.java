@@ -30,12 +30,13 @@ public abstract class GuiQIORedstoneAdapterMixin {
             Operation<Void> original) {
         FluidKey fluidKey = RedstoneAdapterFilterDisplay.fluidKey(stack);
         if (fluidKey != null) {
-            ClientFluidIcons.drawFluidIcon(graphics, x + 1, y + 1, fluidKey.createStack());
+            // Native renderItem draws a 16x16 item directly at (x, y), inside the slot at (x-1, y-1).
+            ClientFluidIcons.drawFluidIcon(graphics, x, y, fluidKey.createStack());
             return;
         }
         Holder<Chemical> chemical = RedstoneAdapterFilterDisplay.chemicalKey(stack);
         if (chemical != null) {
-            ClientChemicalIcons.drawChemicalIcon(graphics, x + 1, y + 1, new ChemicalStack(chemical, 1));
+            ClientChemicalIcons.drawChemicalIcon(graphics, x, y, new ChemicalStack(chemical, 1));
             return;
         }
         original.call(gui, graphics, stack, x, y);

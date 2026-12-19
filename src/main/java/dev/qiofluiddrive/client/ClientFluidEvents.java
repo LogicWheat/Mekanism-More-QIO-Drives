@@ -5,12 +5,16 @@ import dev.qiofluiddrive.network.DepositFluidPayload;
 import dev.qiofluiddrive.network.RequestFluidStatePayload;
 import dev.qiofluiddrive.network.RequestChemicalStatePayload;
 import dev.qiofluiddrive.network.DepositChemicalPayload;
+import dev.qiofluiddrive.network.SetRedstoneAdapterFilterPayload;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.gui.qio.GuiQIOItemViewer;
+import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
+import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,6 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = QIOFluidDrive.MOD_ID, value = Dist.CLIENT)
@@ -26,6 +31,37 @@ public final class ClientFluidEvents {
     private static Screen lastScreen;
 
     private ClientFluidEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onMousePressed(ScreenEvent.MouseButtonPressed.Pre event) {
+        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_RIGHT
+                || !(event.getScreen() instanceof GuiQIORedstoneAdapter adapter)) {
+            return;
+        }
+        int relX = (int) Math.floor(event.getMouseX()) - adapter.getGuiLeft();
+        int relY = (int) Math.floor(event.getMouseY()) - adapter.getGuiTop();
+        // The redstone adapter's filter slot is an 18x18 native GuiSlot at (7, 30).
+        if (relX < 7 || relX >= 25 || relY < 30 || relY >= 48) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        ItemStack carried = ClientFluidRendering.carriedFluidContainer(minecraft);
+        if (carried.isEmpty()) {
+            return;
+        }
+        FluidStack fluid = ClientFluidRendering.containedFluid(minecraft);
+        if (!fluid.isEmpty()) {
+            PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.fluid(adapter.getTileEntity().getBlockPos(), fluid));
+        } else {
+            ChemicalStack chemical = ClientChemicalRendering.containedChemical(carried);
+            if (chemical.isEmpty()) {
+                return;
+            }
+            PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(adapter.getTileEntity().getBlockPos(), chemical));
+        }
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON.get(), 1.0F, 1.0F));
+        event.setCanceled(true);
     }
 
     @SubscribeEvent
