@@ -39,7 +39,12 @@ public class ChemicalDriveItem extends Item implements IQIODriveItem {
     }
 
     public ChemicalDriveContents getContents(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.CHEMICAL_CONTENTS.get(), ChemicalDriveContents.EMPTY);
+        ChemicalDriveContents contents = stack.getOrDefault(ModDataComponents.CHEMICAL_CONTENTS.get(), ChemicalDriveContents.EMPTY);
+        ChemicalDriveContents sanitized = contents.withoutDisallowed();
+        if (sanitized != contents) {
+            stack.set(ModDataComponents.CHEMICAL_CONTENTS.get(), sanitized);
+        }
+        return sanitized;
     }
 
     public long getStoredAmount(ItemStack stack) {

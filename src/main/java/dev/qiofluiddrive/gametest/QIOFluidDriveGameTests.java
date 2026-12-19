@@ -15,6 +15,8 @@ import dev.qiofluiddrive.port.ChemicalPortRouting;
 import dev.qiofluiddrive.storage.ChemicalDriveContents;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
+import dev.qiofluiddrive.storage.ChemicalStoragePolicy;
+import dev.qiofluiddrive.storage.StoredChemical;
 import dev.qiofluiddrive.upgrade.ChemicalDriveUpgradeRecipe;
 import dev.qiofluiddrive.redstone.RedstoneAdapterFilterDisplay;
 import mekanism.api.chemical.Chemical;
@@ -329,6 +331,12 @@ public final class QIOFluidDriveGameTests {
                         "unexpected recipe serializer for " + id);
             }
         }
+        for (String baseId : List.of("qio_fluid_drive", "qio_chemical_drive")) {
+            var recipe = manager.byKey(ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, baseId));
+            boolean hasEnderPearl = recipe.isPresent() && recipe.get().value().getIngredients().stream()
+                    .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.ENDER_PEARL)));
+            check(helper, hasEnderPearl, "base recipe is missing ender pearl: " + baseId);
+        }
         helper.succeed();
     }
 
@@ -520,6 +528,38 @@ public final class QIOFluidDriveGameTests {
                     "placed port oxygen filter wrong state");
             check(helper, !placedChemical.get(1).enabled() && placedChemical.get(1).matches(new ChemicalStack(hydrogen, 1)),
                     "placed port disabled hydrogen filter wrong state");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 200)
+    public static void chemicalDrivesRejectRadioactiveChemicals(GameTestHelper helper) {
+        helper.setBlock(ARRAY_POS, MekanismBlocks.QIO_DRIVE_ARRAY.get().defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get()));
+            QIOFrequency frequency = createFrequency(helper, "qio_drives_radioactive_reject");
+            ChemicalFrequencyStorage storage = ChemicalQIO.getStorage(frequency);
+            Holder<Chemical> waste = MekanismChemicals.NUCLEAR_WASTE.get().getAsHolder();
+            Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
+            check(helper, !ChemicalStoragePolicy.isAllowed(waste), "nuclear waste must be rejected by Mekanism default validation");
+            check(helper, ChemicalStoragePolicy.isAllowed(oxygen), "ordinary oxygen should remain allowed");
+            ChemicalStack wasteStack = new ChemicalStack(waste, 1);
+            checkEquals(helper, 0, storage.insert(wasteStack, 1_000, Action.SIMULATE), "radioactive simulate must be rejected");
+            checkEquals(helper, 0, storage.insert(wasteStack, 1_000, Action.EXECUTE), "radioactive execute must be rejected");
+            checkEquals(helper, 0, storage.getTotalAmount(), "radioactive chemical must not enter chemical drives");
+            // Existing bad UUID entries are pruned when the drive component is accessed; valid entries survive.
+            ChemicalDriveContents contaminated = new ChemicalDriveContents(List.of(
+                    new StoredChemical(waste, 2_000L), new StoredChemical(oxygen, 1_000L)));
+            checkEquals(helper, 2, contaminated.typeCount(), "contaminated fixture setup");
+            ItemStack oldDrive = new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get());
+            oldDrive.set(ModDataComponents.CHEMICAL_CONTENTS.get(), contaminated);
+            ChemicalDriveItem driveItem = (ChemicalDriveItem) oldDrive.getItem();
+            ChemicalDriveContents sanitized = driveItem.getContents(oldDrive);
+            checkEquals(helper, 1, sanitized.typeCount(), "contaminated drive should be pruned to allowed entries only");
+            check(helper, oxygen.equals(sanitized.resolveChemicals().getFirst().chemical()), "oxygen should survive sanitizing");
+            check(helper, sanitized.equals(oldDrive.get(ModDataComponents.CHEMICAL_CONTENTS.get())), "sanitized component not written back");
+            checkEquals(helper, 1_000, storage.insert(new ChemicalStack(oxygen, 1), 1_000, Action.EXECUTE), "non-radioactive chemical insert");
             helper.succeed();
         });
     }

@@ -1,6 +1,7 @@
 package dev.qiofluiddrive.qio;
 
 import dev.qiofluiddrive.storage.StoredChemical;
+import dev.qiofluiddrive.storage.ChemicalStoragePolicy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -121,7 +122,8 @@ public final class ChemicalFrequencyStorage {
     }
 
     public long insert(ChemicalStack resource, long amount, Action action) {
-        if (resource.isEmpty() || amount <= 0 || drives.isEmpty() || totalAmount >= totalCapacity) {
+        if (resource.isEmpty() || amount <= 0 || drives.isEmpty() || totalAmount >= totalCapacity
+                || !ChemicalStoragePolicy.isAllowed(resource.getChemicalHolder())) {
             return 0;
         }
         Holder<Chemical> chemical = resource.getChemicalHolder();

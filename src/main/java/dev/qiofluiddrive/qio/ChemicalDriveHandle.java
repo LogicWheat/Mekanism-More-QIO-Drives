@@ -5,6 +5,7 @@ import dev.qiofluiddrive.storage.ChemicalDriveContents;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import dev.qiofluiddrive.storage.StoredChemical;
+import dev.qiofluiddrive.storage.ChemicalStoragePolicy;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,7 +81,7 @@ final class ChemicalDriveHandle {
     }
 
     long add(Holder<Chemical> chemical, long amount, Action action) {
-        if (amount <= 0) {
+        if (amount <= 0 || !ChemicalStoragePolicy.isAllowed(chemical)) {
             return 0;
         }
         long stored = getStored(chemical);
