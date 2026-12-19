@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.0.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.0.0.jar`，226,314 字节、175 个条目 |
+| 产物 | `build/libs/qio-drives-1.0.0.jar`，238,791 字节、183 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -20,11 +20,11 @@
 | 验证 | 方式 | 结果 |
 |---|---|---|
 | 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；6 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3） |
-| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 8 required tests passed** |
+| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 9 required tests passed** |
 | 开发客户端与可选模组 | `gradlew runClient`，JEI + EMI 同时加载，临时预热类加载全部目标后删除 | `QIO Drives 1.0.0 (qio_drives)` 加载；新 mixin 配置应用无异常；资源包 `mod/qio_drives` 加载；全部 Mixin 目标与新客户端类（过滤窗口、行元素、JEI/EMI 插件类）成功加载；客户端达到 `Sound engine started` |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 全部 JSON 合法；8 个物品模型存在；`mods.toml` 展开为 `modId="qio_drives"`、`namespace="qio_drives"`、`displayName="QIO Drives"`；非语言 JSON/TOML 无旧 `qio_fluid_drive:` 命名空间；不包含 GameTest 类或结构模板 |
 
-## GameTest 用例（8/8）
+## GameTest 用例（9/9）
 
 1. `storageLifecycleAndSerialization`：基础流体驱动器容量 16,000,000 mB / 128 类；插入/模拟/执行抽取；物品栈 DataComponent NBT 往返；拆出/重插保留流体。
 2. `longAmountsAndLosslessUpgrade`：超质量流体驱动器 16,000,000,000,000 mB / 8,192 类；50 亿/30 亿 mB `long` 数值；升级配方保留 15,500,000 mB 与 2 类。
@@ -34,6 +34,7 @@
 6. `chemicalStorageLifecycleAndUpgrade`：基础化学品驱动器 16,000,000 mB / 128 类；氧气/氢气插入、模拟不修改；物品栈 DataComponent 编解码往返；拆出保留；`ChemicalDriveUpgradeRecipe` 升级到超密集保留 5,001,000 mB 与 2 类；重插后容量变为 128,000,000 mB。
 7. `qioPortChemicalRoutingAndFilters`：通过 `IChemicalHandler` 实际执行化学品导入/导出核心循环（8 级速度预算 256,000 mB）；错误启用过滤器拦截且不扣库存；正确启用 + 禁用过滤器导出 20,000 mB 氧气；真实 QIO Exporter sustained NBT 往返恢复氧气启用/氢气禁用两个化学品过滤器。
 8. `qioPortPickBlockPersistsAllFilters`：按 Mekanism `BlockMekanism#getCloneItemStack` 的真实路径调用 `TileEntityQIOExporter.collectComponents()`，断言原生 `FILTER_AWARE` 水桶物品过滤器、`qio_drives:fluid_filters` 水过滤器和 `qio_drives:chemical_filters`（氧气启用/氢气禁用）都在拾取组件内；把组件应用到拾取的 QIO 输出端口物品、物品 NBT 编解码往返、放置新方块并调用 `applyComponentsFromItemStack`；断言水桶物品过滤器仍存在且**保持启用**，水过滤器和两个化学品过滤器的类型/启停全部恢复。
+9. `qioRedstoneAdapterFluidAndChemicalFilters`：真实放置 QIO 红石适配器并设置 QIO 频率，写入 5,000 mB 水与 5,000 mB 氧气；设置合成流体过滤目标与阈值 4,000 后真实红石输出大于 0；断言流体合成目标经 sustained NBT 往返恢复且阈值保留；阈值提高到 6,000 后停止输出；切换为合成化学品目标后 4,000 阈值重新输出，阈值提高后停止；断言 `collectComponents()` 的原生 `ITEM_TARGET` 中包含化学品目标组件。
 `storageLifecycleAndSerialization` 与 `chemicalStorageLifecycleAndUpgrade` 断言新驱动只写 UUID 索引、物品 NBT 往返后索引仍可解析回原始流体/化学品；GameTest 保存的 `mekanism_qio_type_cache.dat` 解压后可看到合成纸张载体及 `qio_drives:fluid_type_key` / `chemical_type_key` 条目。
 
 ## 本轮实现与修复要点
@@ -51,6 +52,7 @@
 - **QIO GUI 出/入流体与化学品静默**：`DashboardFluidServer` 与 `DashboardChemicalServer` 的存入、盛出、取桶及失败分支均不再调用 `displayClientMessage(..., true)`，物品栏上方不再出现 action-bar/title 文本；物品、容器、QIO 存量与状态同步行为不变。
 - **驱动器 UUID 索引改造**：重写 `FluidDriveContents` / `ChemicalDriveContents` 为原生 `mekanism.common.attachments.qio.DriveContents` 的 `UUID→long` 格式，直接复用其 `CODEC`（long[] 三元组）与 `STREAM_CODEC`（UUID+VarLong）；通过 `QIOContentTypeLookup` 调用 `QIOGlobalItemLookup.getOrTrackUUID/getTypeByUUID`，以 `minecraft:paper` + `qio_drives:fluid_type_key` / `chemical_type_key` 合成载体保存唯一类型定义。驱动器物品只持有紧凑索引，流体 `DataComponentPatch`/化学品类型不再逐份重复；`FluidDriveHandle`/`ChemicalDriveHandle` 运行时按 UUID 解析，阵列 LED/工具提示从索引的金额与条目数直接计算。早期直接条目组件、legacy 字段/封装与迁移测试均已删除，只保留 UUID 索引格式。
 - **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：淡灰色背景，底层偏左上为锇色“超质量 QIO 化学品驱动器”（相对初版下移 1 个像素格 / 8px），顶层偏右下为铜色“超质量 QIO 流体驱动器”（相对初版上移 1 个像素格 / 8px），带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
+- **QIO 红石适配器流体/化学品过滤**：新增 `RedstoneAdapterFilterDisplay` 用携带 `qio_drives:fluid_type_key` / `chemical_type_key` 与自定义名称的合成纸张作为适配器原生物品目标；`RedstoneAdapterServer` + `SetRedstoneAdapterFilterPayload` 校验打开菜单/方块位置后复用原生 `handleStackChange`；`TileEntityQIORedstoneAdapterMixin` 注入原生 `getStored` 返回对应 QIO 流体/化学品存储量（模糊模式汇总流体组件变体）；`GuiQIORedstoneAdapterMixin` 用 MixinExtras `@WrapOperation` 将合成目标的槽位渲染替换为真实流体/化学品图标；JEI 与 EMI 处理器对适配器槽位坐标接受流体/化学品拖放并显示绿色目标高亮；原生物品拖放路径不变。客户端临时预热加载 `GuiQIORedstoneAdapter`、适配器方块实体、JEI/EMI 插件与新 Mixin 目标后达到 `Sound engine started`，无 Mixin/插件错误。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议

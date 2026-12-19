@@ -4,6 +4,7 @@ import dev.qiofluiddrive.QIOFluidDrive;
 import dev.qiofluiddrive.qio.DashboardFluidServer;
 import dev.qiofluiddrive.port.PortFilterServer;
 import dev.qiofluiddrive.qio.DashboardChemicalServer;
+import dev.qiofluiddrive.redstone.RedstoneAdapterServer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
@@ -25,6 +26,7 @@ public final class ModNetwork {
                 .playToServer(RequestFluidFiltersPayload.TYPE, RequestFluidFiltersPayload.STREAM_CODEC, PortFilterServer::handleRequest)
                 .playToServer(ApplyFluidFilterActionPayload.TYPE, ApplyFluidFilterActionPayload.STREAM_CODEC, PortFilterServer::handleAction)
                 .playToServer(ApplyChemicalFilterActionPayload.TYPE, ApplyChemicalFilterActionPayload.STREAM_CODEC, PortFilterServer::handleChemicalAction)
-                .playToServer(MarkItemFilterPayload.TYPE, MarkItemFilterPayload.STREAM_CODEC, PortFilterServer::handleMarkItem);
+                .playToServer(MarkItemFilterPayload.TYPE, MarkItemFilterPayload.STREAM_CODEC, PortFilterServer::handleMarkItem)
+                .playToServer(SetRedstoneAdapterFilterPayload.TYPE, SetRedstoneAdapterFilterPayload.STREAM_CODEC, RedstoneAdapterServer::handleSetFilter);
     }
 }

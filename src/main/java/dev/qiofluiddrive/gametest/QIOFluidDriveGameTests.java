@@ -16,6 +16,7 @@ import dev.qiofluiddrive.storage.ChemicalDriveContents;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import dev.qiofluiddrive.upgrade.ChemicalDriveUpgradeRecipe;
+import dev.qiofluiddrive.redstone.RedstoneAdapterFilterDisplay;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.common.registries.MekanismChemicals;
@@ -51,6 +52,7 @@ import mekanism.common.tile.TileEntityFluidTank;
 import mekanism.common.tile.qio.TileEntityQIOExporter;
 import mekanism.common.tile.qio.TileEntityQIOImporter;
 import mekanism.common.tile.qio.TileEntityQIODriveArray;
+import mekanism.common.tile.qio.TileEntityQIORedstoneAdapter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -596,5 +598,78 @@ public final class QIOFluidDriveGameTests {
             }
             return result;
         }
+    }
+
+    @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE, timeoutTicks = 300)
+    public static void qioRedstoneAdapterFluidAndChemicalFilters(GameTestHelper helper) {
+        BlockPos adapterPos = new BlockPos(3, 1, 0);
+        helper.setBlock(ARRAY_POS, MekanismBlocks.QIO_DRIVE_ARRAY.get().defaultBlockState());
+        helper.setBlock(adapterPos, MekanismBlocks.QIO_REDSTONE_ADAPTER.get().defaultBlockState());
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+        Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
+        ChemicalStack oxygenStack = new ChemicalStack(oxygen, 1);
+        FluidKey waterKey = FluidKey.of(new FluidStack(Fluids.WATER, 1));
+        helper.runAfterDelay(2, () -> {
+            TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.QIO_FLUID_DRIVE.get()));
+            array.getDriveSlots().get(1).setStack(new ItemStack(ModItems.QIO_CHEMICAL_DRIVE.get()));
+            FrequencyIdentity id = identity("qio_drives_redstone_adapter");
+            FrequencyType.QIO.getManager(null, SecurityMode.PUBLIC).getOrCreateFrequency(id, null);
+            array.getFrequencyComponent().setFrequencyFromData(FrequencyType.QIO, id, TEST_PLAYER);
+            QIOFrequency frequency = array.getQIOFrequency();
+            FluidFrequencyStorage fluidStorage = FluidQIO.getStorage(frequency);
+            ChemicalFrequencyStorage chemicalStorage = ChemicalQIO.getStorage(frequency);
+            checkEquals(helper, 5_000, fluidStorage.insert(waterKey.createStack(), 5_000, Action.EXECUTE), "redstone seed water");
+            checkEquals(helper, 5_000, chemicalStorage.insert(oxygenStack, 5_000, Action.EXECUTE), "redstone seed oxygen");
+            TileEntityQIORedstoneAdapter adapter = helper.getBlockEntity(adapterPos);
+            adapter.getFrequencyComponent().setFrequencyFromData(FrequencyType.QIO, id, TEST_PLAYER);
+            adapter.handleStackChange(RedstoneAdapterFilterDisplay.forFluid(waterKey));
+            adapter.handleCountChange(4_000);
+        });
+        helper.runAfterDelay(30, () -> {
+            TileEntityQIORedstoneAdapter adapter = helper.getBlockEntity(adapterPos);
+            check(helper, maxRedstone(adapter) > 0, "fluid filter should emit when stored water reaches trigger");
+            // Native sustained NBT must retain the synthetic fluid target component.
+            CompoundTag saved = new CompoundTag();
+            adapter.writeSustainedData(registries, saved);
+            adapter.handleStackChange(ItemStack.EMPTY);
+            adapter.handleCountChange(0);
+            adapter.readSustainedData(registries, saved);
+            FluidKey restored = RedstoneAdapterFilterDisplay.fluidKey(adapter.getItemType());
+            check(helper, waterKey.equals(restored), "fluid filter target did not survive sustained NBT");
+            checkEquals(helper, 4_000, adapter.getCount(), "redstone trigger count after NBT restore");
+            // Above the stored amount -> signal turns off.
+            adapter.handleCountChange(6_000);
+        });
+        helper.runAfterDelay(55, () -> {
+            TileEntityQIORedstoneAdapter adapter = helper.getBlockEntity(adapterPos);
+            checkEquals(helper, 0, maxRedstone(adapter), "fluid filter should stop emitting below trigger");
+            adapter.handleStackChange(RedstoneAdapterFilterDisplay.forChemical(oxygen));
+            adapter.handleCountChange(4_000);
+        });
+        helper.runAfterDelay(85, () -> {
+            TileEntityQIORedstoneAdapter adapter = helper.getBlockEntity(adapterPos);
+            check(helper, maxRedstone(adapter) > 0, "chemical filter should emit when stored oxygen reaches trigger");
+            // Block-pick implicit components must also carry the synthetic chemical target.
+            DataComponentMap components = adapter.collectComponents();
+            var target = components.get(MekanismDataComponents.ITEM_TARGET.get());
+            check(helper, target != null && target.isPresent(), "redstone adapter pick components missing target");
+            check(helper, oxygen.equals(RedstoneAdapterFilterDisplay.chemicalKey(target.get().getInternalStack())),
+                    "chemical filter target missing from implicit block-pick components");
+            adapter.handleCountChange(6_000);
+        });
+        helper.runAfterDelay(110, () -> {
+            TileEntityQIORedstoneAdapter adapter = helper.getBlockEntity(adapterPos);
+            checkEquals(helper, 0, maxRedstone(adapter), "chemical filter should stop emitting below trigger");
+            helper.succeed();
+        });
+    }
+
+    private static int maxRedstone(TileEntityQIORedstoneAdapter adapter) {
+        int max = 0;
+        for (Direction side : Direction.values()) {
+            max = Math.max(max, adapter.getRedstoneLevel(side));
+        }
+        return max;
     }
 }

@@ -73,6 +73,13 @@
 - 过滤逻辑为 inclusion-only，与原生“无过滤器时导入/导出”开关独立：有任意已启用流体过滤则只处理匹配流体，化学品同理；全部禁用/无条目时沿用端口对应开关。
 - 过滤器和完整物质数量（`long mB`）同时支持两条 Mekanism 原生保存路径：**世界存档**走方块实体 sustained NBT（`QIOFluidDriveFluidFilters` / `QIODrivesChemicalFilters`）；**中键选取方块/复制端口物品**走 Mekanism `TileEntityMekanism` 的隐式物品组件机制（`collectImplicitComponents` / `applyImplicitComponents`，与原生 `FILTER_AWARE` 同路径），保存在 `qio_drives:fluid_filters` 与 `qio_drives:chemical_filters` 组件中并随物品 NBT/网络同步/放置恢复，原生物品/标签/模组 ID 过滤器及其启用状态不受影响。客户端打开端口界面立即请求快照、每 20 tick 刷新一次并退出世界清理缓存，重启存档后自动重新显示。
 
+### QIO 红石适配器过滤槽
+
+- QIO 红石适配器（`mekanism:qio_redstone_adapter`）的过滤槽除接受物品外，也支持从 JEI / EMI 拖入流体或化学品。
+- 拖入后过滤槽显示对应流体真实材质或化学品着色图标及本地化名称；触发数量仍使用原生输入框设置，大于等于阈值时输出红石信号，反转信号逻辑保持一致。
+- 信号比较对象改为 QIO 网络中该流体的精确存量（含组件）或该化学品存量；启用模糊模式时，流体按相同流体类型汇总所有组件变体，化学品按相同类型匹配。
+- 目标保存在红石适配器原生物品目标字段中，随世界存档、中键选取方块物品及容器追踪同步一起保留，无需额外过滤存储格式。
+
 ## 合成
 
 - 基础流体驱动器：铜锭（`c:ingots/copper`）环绕终极控制电路与 `mekanism:basic_fluid_tank`。
@@ -96,6 +103,7 @@ src/main/java/dev/qiofluiddrive/
   qio/        QIO 频率容量聚合、仪表板服务端动作、网络快照
   port/       输入/输出端口路由与过滤器服务端逻辑
   client/     仪表板条目/图标/提示、原生风格过滤窗口、JEI/EMI 桥
+  redstone/   红石适配器流体/化学品过滤目标显示与网络请求处理
   mixin/      Mekanism QIO、端口、驱动阵列与客户端界面适配
   registry/   物品、数据组件、配方序列化器、创造标签
   gametest/   仅开发构建包含的真实方块实体集成测试

@@ -6,7 +6,9 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.qiofluiddrive.network.SetRedstoneAdapterFilterPayload;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
+import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.recipe_viewer.emi.ChemicalEmiStack;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +18,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * EMI recipe-viewer drag-and-drop bridge for the copper fluid ghost slot in
@@ -34,6 +37,22 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
 
         @Override
         public boolean dropStack(Screen screen, EmiIngredient ingredient, int x, int y) {
+            if (screen instanceof GuiQIORedstoneAdapter adapter) {
+                if (!contains(redstoneSlotArea(adapter), x, y)) {
+                    return false;
+                }
+                ChemicalStack chemical = asChemicalStack(ingredient);
+                if (chemical != null) {
+                    PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(adapter.getTileEntity().getBlockPos(), chemical));
+                    return true;
+                }
+                FluidStack fluid = asFluidStack(ingredient);
+                if (fluid != null) {
+                    PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.fluid(adapter.getTileEntity().getBlockPos(), fluid));
+                    return true;
+                }
+                return false;
+            }
             if (!(screen instanceof GuiQIOFilterHandler<?> gui)) {
                 return false;
             }
@@ -60,6 +79,14 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
 
         @Override
         public void render(Screen screen, EmiIngredient dragged, GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            if (screen instanceof GuiQIORedstoneAdapter adapter) {
+                if (asFluidStack(dragged) != null || asChemicalStack(dragged) != null) {
+                    Rect2i target = redstoneSlotArea(adapter);
+                    graphics.fill(target.getX(), target.getY(), target.getX() + target.getWidth(),
+                            target.getY() + target.getHeight(), DROP_HIGHLIGHT);
+                }
+                return;
+            }
             if (!(screen instanceof GuiQIOFilterHandler<?> gui)) {
                 return;
             }
@@ -104,6 +131,10 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
         private static boolean contains(Rect2i area, int x, int y) {
             return x >= area.getX() && x < area.getX() + area.getWidth()
                     && y >= area.getY() && y < area.getY() + area.getHeight();
+        }
+
+        private static Rect2i redstoneSlotArea(GuiQIORedstoneAdapter gui) {
+            return new Rect2i(gui.getGuiLeft() + 7, gui.getGuiTop() + 30, 18, 18);
         }
 
         private static FluidStack asFluidStack(EmiIngredient ingredient) {

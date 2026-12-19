@@ -1,8 +1,10 @@
 package dev.qiofluiddrive.client;
 
 import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.network.SetRedstoneAdapterFilterPayload;
 import java.util.List;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
+import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.api.chemical.ChemicalStack;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -12,6 +14,7 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Lets players drag a fluid from JEI onto the copper drop slot in our fluid
@@ -30,6 +33,7 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(GuiQIOFilterHandler.class, new FluidFilterGhostHandler());
+        registration.addGhostIngredientHandler(GuiQIORedstoneAdapter.class, new RedstoneAdapterGhostHandler());
     }
 
     private static final class FluidFilterGhostHandler implements IGhostIngredientHandler<GuiQIOFilterHandler> {
@@ -88,6 +92,39 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
                 public void accept(I value) {
                     if (value instanceof FluidStack accepted && !accepted.isEmpty()) {
                         fluidWindow.setDraft(accepted);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onComplete() {
+        }
+    }
+
+    /** Accepts JEI fluid and chemical ingredients on the QIO Redstone Adapter's filter slot. */
+    private static final class RedstoneAdapterGhostHandler implements IGhostIngredientHandler<GuiQIORedstoneAdapter> {
+        @Override
+        public <I> List<Target<I>> getTargetsTyped(GuiQIORedstoneAdapter gui, ITypedIngredient<I> ingredient, boolean doStart) {
+            Object raw = ingredient.getIngredient();
+            boolean isFluid = raw instanceof FluidStack fluid && !fluid.isEmpty();
+            boolean isChemical = raw instanceof ChemicalStack chemical && !chemical.isEmpty();
+            if (!isFluid && !isChemical) {
+                return List.of();
+            }
+            Rect2i area = new Rect2i(gui.getGuiLeft() + 7, gui.getGuiTop() + 30, 18, 18);
+            return List.of(new Target<>() {
+                @Override
+                public Rect2i getArea() {
+                    return area;
+                }
+
+                @Override
+                public void accept(I value) {
+                    if (value instanceof FluidStack fluid && !fluid.isEmpty()) {
+                        PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.fluid(gui.getTileEntity().getBlockPos(), fluid));
+                    } else if (value instanceof ChemicalStack chemical && !chemical.isEmpty()) {
+                        PacketDistributor.sendToServer(SetRedstoneAdapterFilterPayload.chemical(gui.getTileEntity().getBlockPos(), chemical));
                     }
                 }
             });
