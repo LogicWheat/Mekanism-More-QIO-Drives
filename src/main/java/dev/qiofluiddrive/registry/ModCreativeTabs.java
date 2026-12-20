@@ -28,6 +28,9 @@ public final class ModCreativeTabs {
                         for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
                             output.accept(ModItems.getChemical(tier).get());
                         }
+                        for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                            output.accept(ModItems.getRadioactive(tier).get());
+                        }
                     })
                     .build());
 }

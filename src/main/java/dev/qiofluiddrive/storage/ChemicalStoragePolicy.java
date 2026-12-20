@@ -11,6 +11,15 @@ public final class ChemicalStoragePolicy {
     }
 
     public static boolean isAllowed(@Nullable Holder<Chemical> chemical) {
-        return chemical != null && ChemicalAttributeValidator.DEFAULT.process(chemical);
+        return !isRadioactive(chemical) && chemical != null && ChemicalAttributeValidator.DEFAULT.process(chemical);
+    }
+
+    /** A radioactive material is one carrying Mekanism's radioactive chemical attribute (nuclear/spent nuclear waste etc.). */
+    public static boolean isRadioactive(@Nullable Holder<Chemical> chemical) {
+        return chemical != null && chemical.value().isRadioactive();
+    }
+
+    public static boolean isAllowedForDrive(@Nullable Holder<Chemical> chemical, boolean radioactiveOnly) {
+        return radioactiveOnly ? isRadioactive(chemical) : isAllowed(chemical);
     }
 }

@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.1.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，241,737 字节、185 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,617 字节、207 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -20,11 +20,11 @@
 | 验证 | 方式 | 结果 |
 |---|---|---|
 | 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；6 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3） |
-| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 10 required tests passed** |
+| 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 11 required tests passed** |
 | 开发客户端与可选模组 | `gradlew runClient`，JEI + EMI 同时加载，临时预热类加载全部目标后删除 | `QIO Drives (qio_drives)` 加载；新 mixin 配置应用无异常；资源包 `mod/qio_drives` 加载；全部 Mixin 目标与新客户端类（过滤窗口、行元素、JEI/EMI 插件类）成功加载；客户端达到 `Sound engine started` |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 全部 JSON 合法；8 个物品模型存在；`mods.toml` 展开为 `modId="qio_drives"`、`namespace="qio_drives"`、`displayName="QIO Drives"`；非语言 JSON/TOML 无旧 `qio_fluid_drive:` 命名空间；不包含 GameTest 类或结构模板 |
 
-## GameTest 用例（10/10）
+## GameTest 用例（11/11）
 
 1. `storageLifecycleAndSerialization`：基础流体驱动器容量 16,000,000 mB / 128 类；插入/模拟/执行抽取；物品栈 DataComponent NBT 往返；拆出/重插保留流体。
 2. `longAmountsAndLosslessUpgrade`：超质量流体驱动器 16,000,000,000,000 mB / 8,192 类；50 亿/30 亿 mB `long` 数值；升级配方保留 15,500,000 mB 与 2 类。
@@ -36,6 +36,7 @@
 8. `qioPortPickBlockPersistsAllFilters`：按 Mekanism `BlockMekanism#getCloneItemStack` 的真实路径调用 `TileEntityQIOExporter.collectComponents()`，断言原生 `FILTER_AWARE` 水桶物品过滤器、`qio_drives:fluid_filters` 水过滤器和 `qio_drives:chemical_filters`（氧气启用/氢气禁用）都在拾取组件内；把组件应用到拾取的 QIO 输出端口物品、物品 NBT 编解码往返、放置新方块并调用 `applyComponentsFromItemStack`；断言水桶物品过滤器仍存在且**保持启用**，水过滤器和两个化学品过滤器的类型/启停全部恢复。
 9. `qioRedstoneAdapterFluidAndChemicalFilters`：真实放置 QIO 红石适配器并设置 QIO 频率，写入 5,000 mB 水与 5,000 mB 氧气；设置合成流体过滤目标与阈值 4,000 后真实红石输出大于 0；断言流体合成目标经 sustained NBT 往返恢复且阈值保留；阈值提高到 6,000 后停止输出；切换为合成化学品目标后 4,000 阈值重新输出，阈值提高后停止；断言 `collectComponents()` 的原生 `ITEM_TARGET` 中包含化学品目标组件。
 10. `chemicalDrivesRejectRadioactiveChemicals`：确认核废料被 `ChemicalAttributeValidator.DEFAULT` 拒绝而氧气允许；对 QIO 化学品存储分别模拟/执行插入 1,000 mB 核废料均返回 0，总存量保持 0；构造含核废料与氧气的旧 UUID 索引组件，访问驱动器时自动清除核废料条目并写回仅含氧气的组件；随后普通氧气 1,000 mB 仍可正常写入。`recipesAreRegistered` 另断言流体与化学品基础驱动器的配方均包含末影珍珠。
+11. `radioactiveDrivesCapacityPolicyAndUpgrade`：断言四级放射物驱动器容量/类型为 1,000,000 mB/8、8,000,000/16、65,500,000/64、1,000,000,000,000/512（同级化学驱动器的 1/16）；在基础放射物驱动器中拒绝氧气模拟/执行插入，接受 500,000 mB 核废料与 500,000 mB 用尽核废料（共 1,000,000 mB、2 种），满后继续写入返回 0；混合旧组件访问时只保留放射性条目；使用 `ChemicalDriveUpgradeRecipe` 升级到超密集后容量/类型变为 8,000,000 mB/16 且 1,000,000 mB 内容完整保留。`recipesAreRegistered` 另验证全部 15 个配方存在，四个放射物转换配方各含 4 铅块、4 终极控制电路与对应等级化学品驱动器。
 `storageLifecycleAndSerialization` 与 `chemicalStorageLifecycleAndUpgrade` 断言新驱动只写 UUID 索引、物品 NBT 往返后索引仍可解析回原始流体/化学品；GameTest 保存的 `mekanism_qio_type_cache.dat` 解压后可看到合成纸张载体及 `qio_drives:fluid_type_key` / `chemical_type_key` 条目。
 
 ## 本轮实现与修复要点
@@ -55,8 +56,9 @@
 - **新模组图标**：`scripts/generate_assets.py` 的 `generate_mod_icon()` 重画根目录 `icon.png`：淡灰色背景，底层偏左上为锇色“超质量 QIO 化学品驱动器”（相对初版下移 1 个像素格 / 8px），顶层偏右下为铜色“超质量 QIO 流体驱动器”（相对初版上移 1 个像素格 / 8px），带像素投影轻微叠放；预览见 `docs/preview/qio_drives_icon_preview.png`。
 - **QIO 红石适配器流体/化学品过滤**：新增 `RedstoneAdapterFilterDisplay` 用携带 `qio_drives:fluid_type_key` / `chemical_type_key` 与自定义名称的合成纸张作为适配器原生物品目标；`RedstoneAdapterServer` + `SetRedstoneAdapterFilterPayload` 校验打开菜单/方块位置后复用原生 `handleStackChange`；`TileEntityQIORedstoneAdapterMixin` 注入原生 `getStored` 返回对应 QIO 流体/化学品存储量（模糊模式汇总流体组件变体）；`GuiQIORedstoneAdapterMixin` 用 MixinExtras `@WrapOperation` 将合成目标的槽位渲染替换为真实流体/化学品图标，并按原生 `renderItem(x, y)` 相同坐标直接绘制在槽位 16×16 内容区（修正此前 `+1,+1` 的偏移）；JEI 与 EMI 处理器对适配器槽位坐标接受流体/化学品拖放并显示绿色目标高亮；`ClientFluidEvents` 的右键按下事件在适配器过滤槽区域（相对坐标 x7–24、y30–47）识别手持含流体容器或含化学品滴管/储罐，发送同一设置过滤 payload、播放原生 BEEP_ON 并取消原生点击；原生物品拖放与左键路径不变。客户端临时预热加载 `GuiQIORedstoneAdapter`、适配器方块实体、JEI/EMI 插件与新 Mixin 目标后达到 `Sound engine started`，无 Mixin/插件错误。
 - **过滤拖放音效对齐**：新增 `ClientFilterSounds` 统一播放原生反馈。JEI / EMI 将流体或化学品放入端口过滤编辑窗后调用 `SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.25F)`，与 Mekanism `GuiElement.playClickSound(BUTTON_CLICK_SOUND)` 的音高/音量一致；JEI / EMI 将流体或化学品拖入 QIO 红石适配器过滤槽后调用 `SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON.get(), 1.0F, 1.0F)`，与原生物品拖入红石适配器的彩蛋音效一致；右键适配器过滤槽设置过滤也复用同一 BEEP_ON 方法。
-- **禁止存储放射性化学品**：新增 `ChemicalStoragePolicy.isAllowed` 使用 Mekanism `ChemicalAttributeValidator.DEFAULT.process`（与普通化学品储罐/滴管相同，辐射开启时核废料等需要校验的化学品不通过）；`ChemicalFrequencyStorage.insert` 与 `ChemicalDriveHandle.add` 在模拟/执行前双重拒绝；`ChemicalDriveContents.resolveChemicals` 过滤、`withoutDisallowed` 清除旧 UUID 索引中的非法条目，`ChemicalDriveItem.getContents` 在访问旧驱动器时自动写回净化后的紧凑组件；QIO 化学端口导入、仪表板存入与直接存储调用全部覆盖。
+- **化学品驱动器与放射物驱动器分区校验**：`ChemicalStoragePolicy.isAllowed` 普通化学驱动器拒绝带放射性属性的物质并沿用 `ChemicalAttributeValidator.DEFAULT.process`；`isRadioactive` 检测 `Chemical.isRadioactive()`；`isAllowedForDrive(chemical, radioactiveOnly)` 保证普通驱动器只接受非放射性、放射物驱动器只接受放射性。`ChemicalFrequencyStorage.insert` 统一分发给 `ChemicalDriveHandle.add`（模拟/执行前按驱动器类别双重校验）；`ChemicalDriveContents.withoutDisallowed(boolean)` 清除不匹配的旧 UUID 条目，`ChemicalDriveItem` 与 `RadioactiveDriveItem` 在访问时分别写回对应净化后的紧凑组件；QIO 化学端口导入、仪表板存入与直接存储调用全部覆盖。
 - **基础驱动器配方调整**：`qio_fluid_drive.json` 中间材料由 `minecraft:bucket` 改为 `minecraft:ender_pearl`；`qio_chemical_drive.json` 中间材料由 `mekanism:basic_chemical_tank` 改为 `minecraft:ender_pearl`；GameTest 断言两个基础配方均包含末影珍珠。
+- **QIO 放射物驱动器（四种等级）**：新增 `RadioactiveDriveItem` + `ChemicalDriveAccess` 通用接口，复用同一 `qio_drives:chemical_drive_index` UUID→long 组件与 `QIOGlobalItemLookup` 类型缓存；容量、类型上限为同级化学驱动器除以 16。新增四个物品注册/创造标签项/模型/中英文名称及 `RadioactiveDriveItem` 专属“放射物”提示。新增 4 个 `LCL/CDC/LCL` 转换配方（铅块+终极控制电路+同级化学驱动器）与 3 个沿用 `qio_drives:chemical_drive_upgrade` 的放射物升级配方；`ChemicalDriveUpgradeRecipe` 接受任何 `ChemicalDriveAccess`，复制 UUID 索引。新增锇色两侧/原生铅灰中间/两道黄色警示线的四级物品贴图与 `radioactive_side.png` 阵列外壳、`radioactive_*` 状态模型，并在阵列 Mixin/模型缓存/烘焙模型中增加第三套放射物 mask/status。客户端加载达到 `Sound engine started`，无缺失模型/Mixin 错误。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议

@@ -14,6 +14,7 @@
 2. 仅重着色低饱和度的中性灰外壳像素；等级 LED、金色触点与青色辨识条逐像素保留。
 3. 外壳按亮度在采样色带中插值：流体线使用铜色带（`#6d3421 → … → #fbc3b6`）；化学品线使用锇锭色带（`#3e4e54 → #5d6d75 → #687e80 → #7f949e → #a9b2c4 → #b3c2d5 → #cbe2ee → #d9f3fc → #ffffff`），保留原图全部明暗层次与高光/阴影位置。
 4. 阵列侧面同样仅重着色外壳；流体线为 `copper_side.png`，化学品线为 `osmium_side.png`。
+5. 放射物线以对应等级的原生铅灰 QIO 驱动器（`qio_drive_*.png`）与锇色化学品驱动器为源：按斜线分区保留两侧锇色像素，将中间斜向收窄区域替换为原生铅灰材质，并在铅灰中央绘制两道 `#F4D024` 黄色警示条（16×16 下放射警示图标无法清晰绘制，按需求采用两道黄线）。四个等级的像素轮廓、等级 LED 与触点均保留。阵列侧面 `radioactive_side.png` 采用同样的“两侧锇色 + 中间铅灰 + 双黄线”合成方式。
 
 脚本：[scripts/generate_assets.py](../scripts/generate_assets.py)（Pillow；`MEKANISM_ASSETS` 可指向其他 Mekanism 资源目录）。
 
@@ -23,10 +24,11 @@
 |---|---|
 | 四级铜质流体贴图 | `assets/qio_drives/textures/item/qio_fluid_drive.png`、`hyper_dense_qio_fluid_drive.png`、`time_dilating_qio_fluid_drive.png`、`supermassive_qio_fluid_drive.png` |
 | 四级锇色化学品贴图 | `assets/qio_drives/textures/item/qio_chemical_drive.png`、`hyper_dense_qio_chemical_drive.png`、`time_dilating_qio_chemical_drive.png`、`supermassive_qio_chemical_drive.png` |
-| 物品模型 | `assets/qio_drives/models/item/` 对应 8 个 JSON |
-| 阵列外壳与 LED 模型 | `models/block/qio_drive/copper_{offline,empty,partial,full}.json`、`osmium_{offline,empty,partial,full}.json` |
-| 阵列贴图 | `textures/block/qio_drive_array/copper_side.png`、`osmium_side.png` |
+| 四级放射物贴图（锇色两侧 + 铅灰中间 + 双黄警示线） | `assets/qio_drives/textures/item/qio_radioactive_drive.png`、`hyper_dense_qio_radioactive_drive.png`、`time_dilating_qio_radioactive_drive.png`、`supermassive_qio_radioactive_drive.png` |
+| 物品模型 | `assets/qio_drives/models/item/` 对应 12 个 JSON |
+| 阵列外壳与 LED 模型 | `models/block/qio_drive/copper_{offline,empty,partial,full}.json`、`osmium_{offline,empty,partial,full}.json`、`radioactive_{offline,empty,partial,full}.json` |
+| 阵列贴图 | `textures/block/qio_drive_array/copper_side.png`、`osmium_side.png`、`radioactive_side.png` |
 | 模组图标 | 根目录 `icon.png`（淡灰色背景；底层偏左上：锇色超质量化学品驱动器；顶层偏右下：铜色超质量流体驱动器，轻微错位叠放） |
-| 对比预览 | `docs/preview/copper_drive_icons_comparison.png`、`osmium_drive_icons_comparison.png`、`osmium_array_side_comparison.png`、`qio_drives_icon_preview.png` 等 |
+| 对比预览 | `docs/preview/copper_drive_icons_comparison.png`、`osmium_drive_icons_comparison.png`、`radioactive_drive_icons_comparison.png`、`radioactive_array_side_comparison.png`、`osmium_array_side_comparison.png`、`qio_drives_icon_preview.png` 等 |
 
-Loader ID、资源/数据包命名空间、语言键、网络 payload 与配方均使用 `qio_drives`；显示名称为 `QIO Drives`。物品注册名保持语义化：流体线 `qio_fluid_drive` 系列，化学品线 `qio_chemical_drive` 系列。
+Loader ID、资源/数据包命名空间、语言键、网络 payload 与配方均使用 `qio_drives`；显示名称为 `QIO Drives`。物品注册名保持语义化：流体线 `qio_fluid_drive` 系列，化学品线 `qio_chemical_drive` 系列，放射物线 `qio_radioactive_drive` 系列。

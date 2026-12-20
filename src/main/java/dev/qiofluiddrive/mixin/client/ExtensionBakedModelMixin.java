@@ -57,6 +57,9 @@ public abstract class ExtensionBakedModelMixin {
         added |= qioDrives$appendMask(result, state, side, rand, renderType, data,
                 FluidDriveModelProperties.CHEMICAL_DRIVE_MASK, FluidDriveModelProperties.CHEMICAL_DRIVE_STATUS,
                 QIOFluidModelCache.INSTANCE.OSMIUM_DRIVES);
+        added |= qioDrives$appendMask(result, state, side, rand, renderType, data,
+                FluidDriveModelProperties.RADIOACTIVE_DRIVE_MASK, FluidDriveModelProperties.RADIOACTIVE_DRIVE_STATUS,
+                QIOFluidModelCache.INSTANCE.RADIOACTIVE_DRIVES);
         if (added) {
             cir.setReturnValue(result);
         }

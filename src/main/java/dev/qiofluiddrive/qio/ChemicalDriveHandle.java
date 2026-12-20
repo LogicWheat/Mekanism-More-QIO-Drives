@@ -2,8 +2,7 @@ package dev.qiofluiddrive.qio;
 
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.storage.ChemicalDriveContents;
-import dev.qiofluiddrive.storage.ChemicalDriveItem;
-import dev.qiofluiddrive.storage.ChemicalDriveTier;
+import dev.qiofluiddrive.storage.ChemicalDriveAccess;
 import dev.qiofluiddrive.storage.StoredChemical;
 import dev.qiofluiddrive.storage.ChemicalStoragePolicy;
 import java.util.ArrayList;
@@ -21,20 +20,22 @@ import org.jetbrains.annotations.Nullable;
 final class ChemicalDriveHandle {
     private final QIODriveKey key;
     private final ItemStack stack;
-    private final ChemicalDriveTier tier;
+    private final ChemicalDriveAccess item;
+    private final boolean radioactiveOnly;
     private final LinkedHashMap<Holder<Chemical>, Long> amounts = new LinkedHashMap<>();
     private long totalAmount;
 
-    private ChemicalDriveHandle(QIODriveKey key, ItemStack stack, ChemicalDriveItem item) {
+    private ChemicalDriveHandle(QIODriveKey key, ItemStack stack, ChemicalDriveAccess item) {
         this.key = key;
         this.stack = stack;
-        this.tier = item.getChemicalTier();
+        this.item = item;
+        this.radioactiveOnly = item.isRadioactiveOnly();
         for (StoredChemical stored : item.getContents(stack).resolveChemicals()) {
             if (amounts.put(stored.chemical(), stored.amount()) == null) {
                 totalAmount = saturatedAdd(totalAmount, stored.amount());
             }
         }
-        if (totalAmount > tier.getCapacityMb()) {
+        if (totalAmount > getCapacity()) {
             trimToCapacity();
         }
     }
@@ -42,22 +43,18 @@ final class ChemicalDriveHandle {
     @Nullable
     static ChemicalDriveHandle create(QIODriveKey key) {
         ItemStack stack = key.getDriveStack();
-        if (stack.getItem() instanceof ChemicalDriveItem item) {
+        if (stack.getItem() instanceof ChemicalDriveAccess item) {
             return new ChemicalDriveHandle(key, stack, item);
         }
         return null;
     }
 
-    ChemicalDriveTier tier() {
-        return tier;
-    }
-
     long getCapacity() {
-        return tier.getCapacityMb();
+        return item.getCapacityMb();
     }
 
     int getTypeCapacity() {
-        return tier.getTypeCapacity();
+        return item.getTypeCapacity();
     }
 
     long getTotalAmount() {
@@ -81,7 +78,7 @@ final class ChemicalDriveHandle {
     }
 
     long add(Holder<Chemical> chemical, long amount, Action action) {
-        if (amount <= 0 || !ChemicalStoragePolicy.isAllowed(chemical)) {
+        if (amount <= 0 || !ChemicalStoragePolicy.isAllowedForDrive(chemical, radioactiveOnly)) {
             return 0;
         }
         long stored = getStored(chemical);

@@ -12,6 +12,7 @@ public final class QIOFluidModelCache extends BaseModelCache {
 
     public final JSONModelData[] COPPER_DRIVES = new JSONModelData[DriveStatus.values().length];
     public final JSONModelData[] OSMIUM_DRIVES = new JSONModelData[DriveStatus.values().length];
+    public final JSONModelData[] RADIOACTIVE_DRIVES = new JSONModelData[DriveStatus.values().length];
 
     private QIOFluidModelCache() {
         super(QIOFluidDrive.NAMESPACE);
@@ -23,6 +24,10 @@ public final class QIOFluidModelCache extends BaseModelCache {
         OSMIUM_DRIVES[DriveStatus.READY.ordinal()] = registerJSON("block/qio_drive/osmium_empty");
         OSMIUM_DRIVES[DriveStatus.NEAR_FULL.ordinal()] = registerJSON("block/qio_drive/osmium_partial");
         OSMIUM_DRIVES[DriveStatus.FULL.ordinal()] = registerJSON("block/qio_drive/osmium_full");
+        RADIOACTIVE_DRIVES[DriveStatus.OFFLINE.ordinal()] = registerJSON("block/qio_drive/radioactive_offline");
+        RADIOACTIVE_DRIVES[DriveStatus.READY.ordinal()] = registerJSON("block/qio_drive/radioactive_empty");
+        RADIOACTIVE_DRIVES[DriveStatus.NEAR_FULL.ordinal()] = registerJSON("block/qio_drive/radioactive_partial");
+        RADIOACTIVE_DRIVES[DriveStatus.FULL.ordinal()] = registerJSON("block/qio_drive/radioactive_full");
     }
 
     public void onRegisterAdditional(ModelEvent.RegisterAdditional event) {

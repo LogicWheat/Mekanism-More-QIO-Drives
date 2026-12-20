@@ -78,20 +78,20 @@ public final class ChemicalDriveContents {
         List<StoredChemical> list = new ArrayList<>(indexed.namedItemMap().size());
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             Holder<Chemical> chemical = QIOContentTypeLookup.chemicalForKey(entry.getKey());
-            if (chemical != null && ChemicalStoragePolicy.isAllowed(chemical) && entry.getLongValue() > 0) {
+            if (chemical != null && entry.getLongValue() > 0) {
                 list.add(new StoredChemical(chemical, entry.getLongValue()));
             }
         }
         return List.copyOf(list);
     }
 
-    /** Removes disallowed (radioactive) legacy entries from the persisted UUID index; unknown UUIDs are preserved. */
-    public ChemicalDriveContents withoutDisallowed() {
+    /** Keeps only chemicals matching this drive family; unknown UUIDs are preserved. */
+    public ChemicalDriveContents withoutDisallowed(boolean radioactiveOnly) {
         Object2LongLinkedOpenHashMap<UUID> kept = new Object2LongLinkedOpenHashMap<>();
         boolean changed = false;
         for (Object2LongMap.Entry<UUID> entry : Object2LongMaps.fastIterable(indexed.namedItemMap())) {
             Holder<Chemical> chemical = QIOContentTypeLookup.chemicalForKey(entry.getKey());
-            if (chemical != null && !ChemicalStoragePolicy.isAllowed(chemical)) {
+            if (chemical != null && !ChemicalStoragePolicy.isAllowedForDrive(chemical, radioactiveOnly)) {
                 changed = true;
                 continue;
             }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "mekanism:block_lead"
+    },
+    "C": {
+      "item": "mekanism:ultimate_control_circuit"
+    },
+    "D": {
+      "item": "qio_drives:time_dilating_qio_chemical_drive"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "CDC",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:time_dilating_qio_radioactive_drive"
+  }
+}

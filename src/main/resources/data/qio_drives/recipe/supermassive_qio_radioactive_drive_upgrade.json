@@ -1,0 +1,24 @@
+{
+  "type": "qio_drives:chemical_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "tag": "c:pellets/antimatter"
+    },
+    "I": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "qio_drives:time_dilating_qio_radioactive_drive"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:supermassive_qio_radioactive_drive"
+  }
+}

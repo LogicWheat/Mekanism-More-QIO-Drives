@@ -5,6 +5,7 @@ import dev.qiofluiddrive.storage.FluidDriveItem;
 import dev.qiofluiddrive.storage.FluidDriveTier;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
+import dev.qiofluiddrive.storage.RadioactiveDriveItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -35,8 +36,22 @@ public final class ModItems {
     public static final DeferredItem<ChemicalDriveItem> SUPERMASSIVE_QIO_CHEMICAL_DRIVE =
             ITEMS.registerItem(ChemicalDriveTier.SUPERMASSIVE.getItemName(), props -> new ChemicalDriveItem(ChemicalDriveTier.SUPERMASSIVE, props));
 
+    public static final DeferredItem<RadioactiveDriveItem> QIO_RADIOACTIVE_DRIVE =
+            ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.BASE), props -> new RadioactiveDriveItem(ChemicalDriveTier.BASE, props));
+    public static final DeferredItem<RadioactiveDriveItem> HYPER_DENSE_QIO_RADIOACTIVE_DRIVE =
+            ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.HYPER_DENSE), props -> new RadioactiveDriveItem(ChemicalDriveTier.HYPER_DENSE, props));
+    public static final DeferredItem<RadioactiveDriveItem> TIME_DILATING_QIO_RADIOACTIVE_DRIVE =
+            ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.TIME_DILATING), props -> new RadioactiveDriveItem(ChemicalDriveTier.TIME_DILATING, props));
+    public static final DeferredItem<RadioactiveDriveItem> SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE =
+            ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.SUPERMASSIVE), props -> new RadioactiveDriveItem(ChemicalDriveTier.SUPERMASSIVE, props));
+
     private static final Map<FluidDriveTier, DeferredItem<FluidDriveItem>> BY_TIER;
     private static final Map<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> CHEMICAL_BY_TIER;
+    private static final Map<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> RADIOACTIVE_BY_TIER;
+
+    private static String radioactiveItemName(ChemicalDriveTier tier) {
+        return tier.getItemName().replace("chemical_drive", "radioactive_drive");
+    }
 
     static {
         EnumMap<FluidDriveTier, DeferredItem<FluidDriveItem>> map = new EnumMap<>(FluidDriveTier.class);
@@ -52,6 +67,13 @@ public final class ModItems {
         chemicalMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_CHEMICAL_DRIVE);
         chemicalMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_CHEMICAL_DRIVE);
         CHEMICAL_BY_TIER = Collections.unmodifiableMap(chemicalMap);
+
+        EnumMap<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> radioactiveMap = new EnumMap<>(ChemicalDriveTier.class);
+        radioactiveMap.put(ChemicalDriveTier.BASE, QIO_RADIOACTIVE_DRIVE);
+        radioactiveMap.put(ChemicalDriveTier.HYPER_DENSE, HYPER_DENSE_QIO_RADIOACTIVE_DRIVE);
+        radioactiveMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_RADIOACTIVE_DRIVE);
+        radioactiveMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE);
+        RADIOACTIVE_BY_TIER = Collections.unmodifiableMap(radioactiveMap);
     }
 
     public static DeferredItem<FluidDriveItem> get(FluidDriveTier tier) {
@@ -68,5 +90,13 @@ public final class ModItems {
 
     public static Map<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> chemicalByTier() {
         return CHEMICAL_BY_TIER;
+    }
+
+    public static DeferredItem<RadioactiveDriveItem> getRadioactive(ChemicalDriveTier tier) {
+        return RADIOACTIVE_BY_TIER.get(tier);
+    }
+
+    public static Map<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> radioactiveByTier() {
+        return RADIOACTIVE_BY_TIER;
     }
 }

@@ -1,9 +1,8 @@
 package dev.qiofluiddrive.mixin;
 
 import dev.qiofluiddrive.qio.FluidDriveModelProperties;
+import dev.qiofluiddrive.storage.ChemicalDriveAccess;
 import dev.qiofluiddrive.storage.ChemicalDriveContents;
-import dev.qiofluiddrive.storage.ChemicalDriveItem;
-import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import dev.qiofluiddrive.storage.FluidDriveContents;
 import dev.qiofluiddrive.storage.FluidDriveItem;
 import java.util.Arrays;
@@ -28,9 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Tracks which QIO Drive Array slots hold fluid (copper) or chemical (osmium)
- * drives, syncs both masks, hides native grey models for those slots and
- * computes real fullness LED states for each family.
+ * Tracks which QIO Drive Array slots hold fluid (copper), chemical (osmium), or
+ * radioactive-material (osmium sides + lead center + yellow bars) drives.
  */
 @Mixin(value = TileEntityQIODriveArray.class, remap = false)
 public abstract class TileEntityQIODriveArrayMixin {
@@ -38,15 +36,21 @@ public abstract class TileEntityQIODriveArrayMixin {
     private static final String qioDrives$FLUID_MASK_TAG = "QIOFluidDriveMask";
     @Unique
     private static final String qioDrives$CHEMICAL_MASK_TAG = "QIOChemicalDriveMask";
+    @Unique
+    private static final String qioDrives$RADIOACTIVE_MASK_TAG = "QIORadioactiveDriveMask";
 
     @Unique
     private byte[] qioDrives$fluidMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
     @Unique
     private byte[] qioDrives$chemicalMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
     @Unique
+    private byte[] qioDrives$radioactiveMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
+    @Unique
     private int qioDrives$prevFluidStatusHash = -1;
     @Unique
     private int qioDrives$prevChemicalStatusHash = -1;
+    @Unique
+    private int qioDrives$prevRadioactiveStatusHash = -1;
 
     @Shadow
     @Final
@@ -71,8 +75,10 @@ public abstract class TileEntityQIODriveArrayMixin {
         }
         byte[] newFluidMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
         byte[] newChemicalMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
+        byte[] newRadioactiveMask = new byte[TileEntityQIODriveArray.DRIVE_SLOTS];
         boolean anyFluid = false;
         boolean anyChemical = false;
+        boolean anyRadioactive = false;
         for (int i = 0; i < TileEntityQIODriveArray.DRIVE_SLOTS; i++) {
             QIODriveSlot slot = self.getDriveSlots().get(i);
             ItemStack stack = slot.getStack();
@@ -86,14 +92,18 @@ public abstract class TileEntityQIODriveArrayMixin {
                             contents.typeCount(), drive.getFluidTier().getTypeCapacity());
                     driveStatus[i] = status.status();
                 }
-            } else if (stack.getItem() instanceof ChemicalDriveItem drive) {
-                newChemicalMask[i] = 1;
-                anyChemical = true;
+            } else if (stack.getItem() instanceof ChemicalDriveAccess drive) {
+                if (drive.isRadioactiveOnly()) {
+                    newRadioactiveMask[i] = 1;
+                    anyRadioactive = true;
+                } else {
+                    newChemicalMask[i] = 1;
+                    anyChemical = true;
+                }
                 if (nativeData != null) {
                     ChemicalDriveContents contents = drive.getContents(stack);
-                    ChemicalDriveTier tier = drive.getChemicalTier();
-                    DriveStatus status = qioDrives$status(contents.totalAmount(), tier.getCapacityMb(),
-                            contents.typeCount(), tier.getTypeCapacity());
+                    DriveStatus status = qioDrives$status(contents.totalAmount(), drive.getCapacityMb(),
+                            contents.typeCount(), drive.getTypeCapacity());
                     driveStatus[i] = status.status();
                 }
             }
@@ -107,13 +117,17 @@ public abstract class TileEntityQIODriveArrayMixin {
             qioDrives$chemicalMask = newChemicalMask;
             changed = true;
         }
+        if (!Arrays.equals(qioDrives$radioactiveMask, newRadioactiveMask)) {
+            qioDrives$radioactiveMask = newRadioactiveMask;
+            changed = true;
+        }
         int statusHash = Arrays.hashCode(driveStatus);
         if (anyFluid) {
             if (statusHash != qioDrives$prevFluidStatusHash) {
                 qioDrives$prevFluidStatusHash = statusHash;
                 changed = true;
             }
-        } else {
+        } else if (!anyFluid) {
             qioDrives$prevFluidStatusHash = -1;
         }
         if (anyChemical) {
@@ -121,8 +135,16 @@ public abstract class TileEntityQIODriveArrayMixin {
                 qioDrives$prevChemicalStatusHash = statusHash;
                 changed = true;
             }
-        } else {
+        } else if (!anyChemical) {
             qioDrives$prevChemicalStatusHash = -1;
+        }
+        if (anyRadioactive) {
+            if (statusHash != qioDrives$prevRadioactiveStatusHash) {
+                qioDrives$prevRadioactiveStatusHash = statusHash;
+                changed = true;
+            }
+        } else if (!anyRadioactive) {
+            qioDrives$prevRadioactiveStatusHash = -1;
         }
         cir.setReturnValue(changed);
     }
@@ -133,11 +155,14 @@ public abstract class TileEntityQIODriveArrayMixin {
         byte[] statuses = original.get(TileEntityQIODriveArray.DRIVE_STATUS_PROPERTY);
         byte[] fluidMask = Arrays.copyOf(qioDrives$fluidMask, qioDrives$fluidMask.length);
         byte[] chemicalMask = Arrays.copyOf(qioDrives$chemicalMask, qioDrives$chemicalMask.length);
+        byte[] radioactiveMask = Arrays.copyOf(qioDrives$radioactiveMask, qioDrives$radioactiveMask.length);
         byte[] renderStatus = statuses == null ? new byte[0] : Arrays.copyOf(statuses, statuses.length);
         byte[] fluidStatus = statuses == null ? new byte[0] : Arrays.copyOf(statuses, statuses.length);
         byte[] chemicalStatus = statuses == null ? new byte[0] : Arrays.copyOf(statuses, statuses.length);
+        byte[] radioactiveStatus = statuses == null ? new byte[0] : Arrays.copyOf(statuses, statuses.length);
         for (int i = 0; i < Math.min(renderStatus.length, fluidMask.length); i++) {
-            if (fluidMask[i] != 0 || (i < chemicalMask.length && chemicalMask[i] != 0)) {
+            if (fluidMask[i] != 0 || (i < chemicalMask.length && chemicalMask[i] != 0)
+                    || (i < radioactiveMask.length && radioactiveMask[i] != 0)) {
                 renderStatus[i] = 0;
             }
         }
@@ -146,7 +171,9 @@ public abstract class TileEntityQIODriveArrayMixin {
                 .with(FluidDriveModelProperties.FLUID_DRIVE_MASK, fluidMask)
                 .with(FluidDriveModelProperties.FLUID_DRIVE_STATUS, fluidStatus)
                 .with(FluidDriveModelProperties.CHEMICAL_DRIVE_MASK, chemicalMask)
-                .with(FluidDriveModelProperties.CHEMICAL_DRIVE_STATUS, chemicalStatus);
+                .with(FluidDriveModelProperties.CHEMICAL_DRIVE_STATUS, chemicalStatus)
+                .with(FluidDriveModelProperties.RADIOACTIVE_DRIVE_MASK, radioactiveMask)
+                .with(FluidDriveModelProperties.RADIOACTIVE_DRIVE_STATUS, radioactiveStatus);
         cir.setReturnValue(builder.build());
     }
 
@@ -155,6 +182,7 @@ public abstract class TileEntityQIODriveArrayMixin {
         CompoundTag tag = cir.getReturnValue();
         tag.putByteArray(qioDrives$FLUID_MASK_TAG, Arrays.copyOf(qioDrives$fluidMask, qioDrives$fluidMask.length));
         tag.putByteArray(qioDrives$CHEMICAL_MASK_TAG, Arrays.copyOf(qioDrives$chemicalMask, qioDrives$chemicalMask.length));
+        tag.putByteArray(qioDrives$RADIOACTIVE_MASK_TAG, Arrays.copyOf(qioDrives$radioactiveMask, qioDrives$radioactiveMask.length));
     }
 
     @Inject(method = "handleUpdateTag", at = @At("RETURN"), remap = false)
@@ -168,6 +196,11 @@ public abstract class TileEntityQIODriveArrayMixin {
         byte[] chemical = tag.getByteArray(qioDrives$CHEMICAL_MASK_TAG);
         if (chemical.length == TileEntityQIODriveArray.DRIVE_SLOTS && !Arrays.equals(chemical, qioDrives$chemicalMask)) {
             qioDrives$chemicalMask = chemical;
+            changed = true;
+        }
+        byte[] radioactive = tag.getByteArray(qioDrives$RADIOACTIVE_MASK_TAG);
+        if (radioactive.length == TileEntityQIODriveArray.DRIVE_SLOTS && !Arrays.equals(radioactive, qioDrives$radioactiveMask)) {
+            qioDrives$radioactiveMask = radioactive;
             changed = true;
         }
         if (changed) {

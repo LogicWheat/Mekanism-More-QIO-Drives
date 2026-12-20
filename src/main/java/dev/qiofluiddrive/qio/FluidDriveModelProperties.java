@@ -18,4 +18,8 @@ public final class FluidDriveModelProperties {
     public static final ModelProperty<byte[]> CHEMICAL_DRIVE_MASK = new ModelProperty<>();
     /** Fullness bytes for osmium-cased chemical drive slots. */
     public static final ModelProperty<byte[]> CHEMICAL_DRIVE_STATUS = new ModelProperty<>();
+    /** 12-byte mask; non-zero means the matching array slot holds a radioactive-material drive. */
+    public static final ModelProperty<byte[]> RADIOACTIVE_DRIVE_MASK = new ModelProperty<>();
+    /** Fullness bytes for osmium/lead radioactive casing slots. */
+    public static final ModelProperty<byte[]> RADIOACTIVE_DRIVE_STATUS = new ModelProperty<>();
 }

@@ -122,8 +122,7 @@ public final class ChemicalFrequencyStorage {
     }
 
     public long insert(ChemicalStack resource, long amount, Action action) {
-        if (resource.isEmpty() || amount <= 0 || drives.isEmpty() || totalAmount >= totalCapacity
-                || !ChemicalStoragePolicy.isAllowed(resource.getChemicalHolder())) {
+        if (resource.isEmpty() || amount <= 0 || drives.isEmpty() || totalAmount >= totalCapacity) {
             return 0;
         }
         Holder<Chemical> chemical = resource.getChemicalHolder();

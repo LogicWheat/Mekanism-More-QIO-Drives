@@ -3,7 +3,7 @@ package dev.qiofluiddrive.upgrade;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.registry.ModRecipes;
 import dev.qiofluiddrive.storage.ChemicalDriveContents;
-import dev.qiofluiddrive.storage.ChemicalDriveItem;
+import dev.qiofluiddrive.storage.ChemicalDriveAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -48,7 +48,7 @@ public class ChemicalDriveUpgradeRecipe extends ShapedRecipe {
         boolean foundDrive = false;
         for (int i = 0; i < input.size(); i++) {
             ItemStack ingredient = input.getItem(i);
-            if (ingredient.getItem() instanceof ChemicalDriveItem drive) {
+            if (ingredient.getItem() instanceof ChemicalDriveAccess drive) {
                 if (foundDrive) {
                     return ItemStack.EMPTY;
                 }

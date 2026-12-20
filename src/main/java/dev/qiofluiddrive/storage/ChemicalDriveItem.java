@@ -15,7 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 
 /** A chemical-storing QIO drive accepted by Mekanism's QIO Drive Array slots. */
-public class ChemicalDriveItem extends Item implements IQIODriveItem {
+public class ChemicalDriveItem extends Item implements IQIODriveItem, ChemicalDriveAccess {
     private final ChemicalDriveTier tier;
 
     public ChemicalDriveItem(ChemicalDriveTier tier, Properties properties) {
@@ -26,6 +26,21 @@ public class ChemicalDriveItem extends Item implements IQIODriveItem {
 
     public ChemicalDriveTier getChemicalTier() {
         return tier;
+    }
+
+    @Override
+    public long getCapacityMb() {
+        return tier.getCapacityMb();
+    }
+
+    @Override
+    public int getTypeCapacity() {
+        return tier.getTypeCapacity();
+    }
+
+    @Override
+    public boolean isRadioactiveOnly() {
+        return false;
     }
 
     @Override
@@ -40,15 +55,11 @@ public class ChemicalDriveItem extends Item implements IQIODriveItem {
 
     public ChemicalDriveContents getContents(ItemStack stack) {
         ChemicalDriveContents contents = stack.getOrDefault(ModDataComponents.CHEMICAL_CONTENTS.get(), ChemicalDriveContents.EMPTY);
-        ChemicalDriveContents sanitized = contents.withoutDisallowed();
+        ChemicalDriveContents sanitized = contents.withoutDisallowed(false);
         if (sanitized != contents) {
             stack.set(ModDataComponents.CHEMICAL_CONTENTS.get(), sanitized);
         }
         return sanitized;
-    }
-
-    public long getStoredAmount(ItemStack stack) {
-        return getContents(stack).totalAmount();
     }
 
     @Override

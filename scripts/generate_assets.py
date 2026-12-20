@@ -63,6 +63,16 @@ CHEMICAL_TIERS = {
     "qio_drive_supermassive.png": "supermassive_qio_chemical_drive.png",
 }
 
+# Source native lead sprite -> (osmium chemical sprite, radioactive composite sprite)
+RADIOACTIVE_TIERS = {
+    "qio_drive_base.png": ("qio_chemical_drive.png", "qio_radioactive_drive.png"),
+    "qio_drive_hyper_dense.png": ("hyper_dense_qio_chemical_drive.png", "hyper_dense_qio_radioactive_drive.png"),
+    "qio_drive_time_dilating.png": ("time_dilating_qio_chemical_drive.png", "time_dilating_qio_radioactive_drive.png"),
+    "qio_drive_supermassive.png": ("supermassive_qio_chemical_drive.png", "supermassive_qio_radioactive_drive.png"),
+}
+
+HAZARD_YELLOW = (244, 208, 36, 255)
+
 
 def ramp_color(t: float, ramp) -> tuple[int, int, int]:
     t = max(0.0, min(1.0, t))
@@ -150,6 +160,43 @@ def generate_mod_icon():
     icon.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "qio_drives_icon_preview.png"))
 
 
+def radioactive_middle_bounds(y: int) -> tuple[int, int]:
+    """Slanted central lead region over the 12x8 drive body, matching the supplied split diagram."""
+    row = y - 4
+    starts = (6, 6, 5, 5, 5, 5, 4, 4)
+    ends = (11, 11, 10, 10, 10, 10, 9, 9)
+    return starts[row], ends[row]
+
+
+def generate_radioactive_icons():
+    out_dir = os.path.join(OUT_ASSETS, "textures", "item")
+    os.makedirs(out_dir, exist_ok=True)
+    sheet = Image.new("RGBA", (128 * 3, 128 * 4), (24, 24, 28, 255))
+    for i, (src_name, (chem_name, radio_name)) in enumerate(RADIOACTIVE_TIERS.items()):
+        lead = Image.open(os.path.join(MEK, "textures", "item", src_name)).convert("RGBA")
+        osmium = Image.open(os.path.join(out_dir, chem_name)).convert("RGBA")
+        assert lead.size == (16, 16) and osmium.size == (16, 16)
+        out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y in range(4, 12):
+            start, end = radioactive_middle_bounds(y)
+            for x in range(2, 14):
+                # Sides use the osmium chemical casing; the slanted middle strip uses native lead QIO casing.
+                source = lead if start <= x <= end else osmium
+                pixel = source.getpixel((x, y))
+                if pixel[3] > 0:
+                    out.putpixel((x, y), pixel)
+        # The lead center is too small for a readable trefoil at 16x16: use two yellow radiation bars.
+        for y in range(5, 10):
+            for x in (7, 9):
+                if out.getpixel((x, y))[3] > 0:
+                    out.putpixel((x, y), HAZARD_YELLOW)
+        out.save(os.path.join(out_dir, radio_name))
+        out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "radioactive_" + radio_name))
+        for col, image in enumerate((lead, osmium, out)):
+            sheet.alpha_composite(image.resize((128, 128), Image.Resampling.NEAREST), (col * 128, i * 128))
+    sheet.save(os.path.join(PREVIEW, "radioactive_drive_icons_comparison.png"))
+
+
 def generate_array_side():
     out_dir = os.path.join(OUT_ASSETS, "textures", "block", "qio_drive_array")
     os.makedirs(out_dir, exist_ok=True)
@@ -167,6 +214,24 @@ def generate_array_side():
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(osmium.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.save(os.path.join(PREVIEW, "osmium_array_side_comparison.png"))
+    # Radioactive array casing: osmium outer regions, native lead center, two yellow bars.
+    radioactive = osmium.copy()
+    for y in range(16):
+        center_start = 5 - round(y * 2 / 15)
+        center_end = 12 - round(y * 2 / 15)
+        for x in range(16):
+            if center_start <= x <= center_end:
+                radioactive.putpixel((x, y), src.getpixel((x, y)))
+    for y in range(1, 15):
+        for x in (7, 9):
+            if radioactive.getpixel((x, y))[3] > 0:
+                radioactive.putpixel((x, y), HAZARD_YELLOW)
+    radioactive.save(os.path.join(out_dir, "radioactive_side.png"))
+    sheet = Image.new("RGBA", (16 * 3 * 8, 16 * 8), (18, 24, 28, 255))
+    sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
+    sheet.alpha_composite(osmium.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
+    sheet.alpha_composite(radioactive.resize((128, 128), Image.Resampling.NEAREST), (256, 0))
+    sheet.save(os.path.join(PREVIEW, "radioactive_array_side_comparison.png"))
 
 
 def model_with_textures(texture: str) -> dict:
@@ -228,11 +293,18 @@ def generate_models():
         "osmium_partial.json": add_led(model_with_textures(osmium), [4, 1, 5, 2]),
         "osmium_full.json": add_led(model_with_textures(osmium), [7, 1, 8, 2]),
     })
+    radioactive = "qio_drives:block/qio_drive_array/radioactive_side"
+    models.update({
+        "radioactive_offline.json": model_with_textures(radioactive),
+        "radioactive_empty.json": add_led(model_with_textures(radioactive), [1, 1, 2, 2]),
+        "radioactive_partial.json": add_led(model_with_textures(radioactive), [4, 1, 5, 2]),
+        "radioactive_full.json": add_led(model_with_textures(radioactive), [7, 1, 8, 2]),
+    })
     for name, model in models.items():
         with open(os.path.join(block_dir, name), "w", encoding="utf-8", newline="\n") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
-    for dst in list(TIERS.values()) + list(CHEMICAL_TIERS.values()):
+    for dst in list(TIERS.values()) + list(CHEMICAL_TIERS.values()) + [pair[1] for pair in RADIOACTIVE_TIERS.values()]:
         name = os.path.splitext(dst)[0]
         model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio_drives:item/{name}"}}
         with open(os.path.join(item_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
@@ -244,6 +316,7 @@ if __name__ == "__main__":
     generate_item_icons()
     generate_chemical_icons()
     generate_mod_icon()
+    generate_radioactive_icons()
     generate_array_side()
     generate_models()
     print("Generated copper/osmium icons, array side textures and models under", OUT_ASSETS)
