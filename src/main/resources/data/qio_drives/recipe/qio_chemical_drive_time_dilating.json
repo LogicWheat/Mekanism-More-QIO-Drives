@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "#": {
-      "tag": "c:pellets/antimatter"
-    },
-    "I": {
       "tag": "c:pellets/polonium"
     },
+    "I": {
+      "tag": "c:pellets/plutonium"
+    },
     "P": {
-      "item": "qio_drives:time_dilating_qio_radioactive_drive"
+      "item": "qio_drives:qio_chemical_drive_hyper_dense"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:supermassive_qio_radioactive_drive"
+    "id": "qio_drives:qio_chemical_drive_time_dilating"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "type": "qio_drives:fluid_drive_upgrade",
+  "type": "qio_drives:chemical_drive_upgrade",
   "category": "misc",
   "key": {
     "#": {
@@ -9,7 +9,7 @@
       "tag": "c:pellets/plutonium"
     },
     "P": {
-      "item": "qio_drives:hyper_dense_qio_fluid_drive"
+      "item": "qio_drives:qio_radioactive_drive_hyper_dense"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:time_dilating_qio_fluid_drive"
+    "id": "qio_drives:qio_radioactive_drive_time_dilating"
   }
 }

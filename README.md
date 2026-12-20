@@ -26,6 +26,7 @@
 | 时间膨胀 | `时间膨胀 QIO 放射物驱动器` | 65,500,000 | 65,500 B | 64 |
 | 超质量 | `超质量 QIO 放射物驱动器` | 1,000,000,000,000 | 1,000,000,000 B | 512 |
 
+- 物品注册 ID 与 Mekanism 本体其他 QIO 驱动器一致，等级后缀放在驱动器类型之后：基础级保持 `qio_fluid_drive`、`qio_chemical_drive`、`qio_radioactive_drive`；其余等级为 `qio_fluid_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_chemical_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_radioactive_drive_hyper_dense` / `_time_dilating` / `_supermassive`。物品贴图、物品模型、配方文件与合成表引用同步使用该命名；模组尚未正式发布，不提供旧版物品 ID 的迁移兼容。
 - 存储量使用精确 `long` mB，超过 `int` 的巨量条目不会溢出或截断；同一化学品的数量合并，超出容量/类型上限的写入被拒绝。
 - **化学品驱动器**只接受普通非放射性化学品，拒绝核废料等带放射性属性的物质；**QIO 放射物驱动器**只接受放射性化学品（如核废料 `mekanism:nuclear_waste`、用尽的核废料 `mekanism:spent_nuclear_waste`），拒绝氧气等普通化学品。两类驱动器的容量与类型分别独立计算，写入前均先模拟校验，不匹配时不会抽取来源或改变容器；旧组件中混入的不适用条目会在访问驱动器时从 UUID 索引清除。
 - 放射物驱动器每级容量与类型上限均为同级别化学品驱动器的 **1/16**（基础 1,000 B / 8 种，超质量 1,000,000,000 B / 512 种）。

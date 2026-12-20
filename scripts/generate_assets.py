@@ -38,9 +38,9 @@ RAMP = [
 
 TIERS = {
     "qio_drive_base.png": "qio_fluid_drive.png",
-    "qio_drive_hyper_dense.png": "hyper_dense_qio_fluid_drive.png",
-    "qio_drive_time_dilating.png": "time_dilating_qio_fluid_drive.png",
-    "qio_drive_supermassive.png": "supermassive_qio_fluid_drive.png",
+    "qio_drive_hyper_dense.png": "qio_fluid_drive_hyper_dense.png",
+    "qio_drive_time_dilating.png": "qio_fluid_drive_time_dilating.png",
+    "qio_drive_supermassive.png": "qio_fluid_drive_supermassive.png",
 }
 
 # Mekanism osmium ingot palette (slate/blue-grey with cyan-white highlights), shadow -> highlight.
@@ -58,17 +58,17 @@ OSMIUM_RAMP = [
 
 CHEMICAL_TIERS = {
     "qio_drive_base.png": "qio_chemical_drive.png",
-    "qio_drive_hyper_dense.png": "hyper_dense_qio_chemical_drive.png",
-    "qio_drive_time_dilating.png": "time_dilating_qio_chemical_drive.png",
-    "qio_drive_supermassive.png": "supermassive_qio_chemical_drive.png",
+    "qio_drive_hyper_dense.png": "qio_chemical_drive_hyper_dense.png",
+    "qio_drive_time_dilating.png": "qio_chemical_drive_time_dilating.png",
+    "qio_drive_supermassive.png": "qio_chemical_drive_supermassive.png",
 }
 
 # Source native lead sprite -> (osmium chemical sprite, radioactive composite sprite)
 RADIOACTIVE_TIERS = {
     "qio_drive_base.png": ("qio_chemical_drive.png", "qio_radioactive_drive.png"),
-    "qio_drive_hyper_dense.png": ("hyper_dense_qio_chemical_drive.png", "hyper_dense_qio_radioactive_drive.png"),
-    "qio_drive_time_dilating.png": ("time_dilating_qio_chemical_drive.png", "time_dilating_qio_radioactive_drive.png"),
-    "qio_drive_supermassive.png": ("supermassive_qio_chemical_drive.png", "supermassive_qio_radioactive_drive.png"),
+    "qio_drive_hyper_dense.png": ("qio_chemical_drive_hyper_dense.png", "qio_radioactive_drive_hyper_dense.png"),
+    "qio_drive_time_dilating.png": ("qio_chemical_drive_time_dilating.png", "qio_radioactive_drive_time_dilating.png"),
+    "qio_drive_supermassive.png": ("qio_chemical_drive_supermassive.png", "qio_radioactive_drive_supermassive.png"),
 }
 
 HAZARD_YELLOW = (244, 208, 36, 255)
@@ -137,8 +137,8 @@ def generate_chemical_icons():
 def generate_mod_icon():
     """Stacked supermassive drives: osmium chemical drive behind upper-left, copper fluid drive in front lower-right."""
     item_dir = os.path.join(OUT_ASSETS, "textures", "item")
-    chemical = Image.open(os.path.join(item_dir, "supermassive_qio_chemical_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
-    fluid = Image.open(os.path.join(item_dir, "supermassive_qio_fluid_drive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
+    chemical = Image.open(os.path.join(item_dir, "qio_chemical_drive_supermassive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
+    fluid = Image.open(os.path.join(item_dir, "qio_fluid_drive_supermassive.png")).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)
     icon = Image.new("RGBA", (128, 128), (214, 214, 214, 255))
     # Visible sprite bounds are (16,32)-(112,96) at 8x. Negative sprite offsets position the bodies.
     chemical_pos = (-12, -12)  # moved one pixel-cell (8px) down: body bounds (4,20)-(100,84)

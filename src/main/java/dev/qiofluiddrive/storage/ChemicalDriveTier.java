@@ -3,9 +3,9 @@ package dev.qiofluiddrive.storage;
 /** Tiers mirror Mekanism's QIODriveTier; one item becomes one bucket (1,000 mB) of chemical. */
 public enum ChemicalDriveTier {
     BASE("qio_chemical_drive", 0x5FFFB8, 16_000L, 128),
-    HYPER_DENSE("hyper_dense_qio_chemical_drive", 0xFF806A, 128_000L, 256),
-    TIME_DILATING("time_dilating_qio_chemical_drive", 0x4BF8FF, 1_048_000L, 1_024),
-    SUPERMASSIVE("supermassive_qio_chemical_drive", 0xF787FF, 16_000_000_000L, 8_192);
+    HYPER_DENSE("qio_chemical_drive_hyper_dense", 0xFF806A, 128_000L, 256),
+    TIME_DILATING("qio_chemical_drive_time_dilating", 0x4BF8FF, 1_048_000L, 1_024),
+    SUPERMASSIVE("qio_chemical_drive_supermassive", 0xF787FF, 16_000_000_000L, 8_192);
 
     public static final long MB_PER_BUCKET = 1_000L;
 

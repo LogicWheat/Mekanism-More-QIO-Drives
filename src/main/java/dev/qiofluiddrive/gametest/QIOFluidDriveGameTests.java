@@ -315,14 +315,14 @@ public final class QIOFluidDriveGameTests {
     public static void recipesAreRegistered(GameTestHelper helper) {
         var manager = helper.getLevel().getServer().getRecipeManager();
         String[] ids = {
-                "qio_fluid_drive", "hyper_dense_qio_fluid_drive",
-                "time_dilating_qio_fluid_drive", "supermassive_qio_fluid_drive",
-                "qio_chemical_drive", "hyper_dense_qio_chemical_drive",
-                "time_dilating_qio_chemical_drive", "supermassive_qio_chemical_drive",
-                "qio_radioactive_drive", "hyper_dense_qio_radioactive_drive",
-                "time_dilating_qio_radioactive_drive", "supermassive_qio_radioactive_drive",
-                "hyper_dense_qio_radioactive_drive_upgrade", "time_dilating_qio_radioactive_drive_upgrade",
-                "supermassive_qio_radioactive_drive_upgrade"
+                "qio_fluid_drive", "qio_fluid_drive_hyper_dense",
+                "qio_fluid_drive_time_dilating", "qio_fluid_drive_supermassive",
+                "qio_chemical_drive", "qio_chemical_drive_hyper_dense",
+                "qio_chemical_drive_time_dilating", "qio_chemical_drive_supermassive",
+                "qio_radioactive_drive", "qio_radioactive_drive_hyper_dense",
+                "qio_radioactive_drive_time_dilating", "qio_radioactive_drive_supermassive",
+                "qio_radioactive_drive_hyper_dense_upgrade", "qio_radioactive_drive_time_dilating_upgrade",
+                "qio_radioactive_drive_supermassive_upgrade"
         };
         for (String path : ids) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, path);

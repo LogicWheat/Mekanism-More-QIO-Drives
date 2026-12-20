@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "#": {
-      "item": "mekanism:teleportation_core"
+      "tag": "c:pellets/polonium"
     },
     "I": {
       "tag": "c:pellets/plutonium"
     },
     "P": {
-      "item": "qio_drives:qio_fluid_drive"
+      "item": "qio_drives:qio_fluid_drive_hyper_dense"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:hyper_dense_qio_fluid_drive"
+    "id": "qio_drives:qio_fluid_drive_time_dilating"
   }
 }

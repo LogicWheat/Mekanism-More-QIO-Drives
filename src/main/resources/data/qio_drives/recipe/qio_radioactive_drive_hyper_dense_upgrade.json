@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "#": {
-      "tag": "c:pellets/antimatter"
+      "item": "mekanism:teleportation_core"
     },
     "I": {
-      "tag": "c:pellets/polonium"
+      "tag": "c:pellets/plutonium"
     },
     "P": {
-      "item": "qio_drives:time_dilating_qio_chemical_drive"
+      "item": "qio_drives:qio_radioactive_drive"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:supermassive_qio_chemical_drive"
+    "id": "qio_drives:qio_radioactive_drive_hyper_dense"
   }
 }

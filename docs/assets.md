@@ -24,13 +24,13 @@
 
 | 产出 | 路径 |
 |---|---|
-| 四级铜质流体贴图 | `assets/qio_drives/textures/item/qio_fluid_drive.png`、`hyper_dense_qio_fluid_drive.png`、`time_dilating_qio_fluid_drive.png`、`supermassive_qio_fluid_drive.png` |
-| 四级锇色化学品贴图 | `assets/qio_drives/textures/item/qio_chemical_drive.png`、`hyper_dense_qio_chemical_drive.png`、`time_dilating_qio_chemical_drive.png`、`supermassive_qio_chemical_drive.png` |
-| 四级放射物贴图（锇色两侧 + 铅灰中间 + 指示灯后一条黄线） | `assets/qio_drives/textures/item/qio_radioactive_drive.png`、`hyper_dense_qio_radioactive_drive.png`、`time_dilating_qio_radioactive_drive.png`、`supermassive_qio_radioactive_drive.png` |
+| 四级铜质流体贴图 | `assets/qio_drives/textures/item/qio_fluid_drive.png`、`qio_fluid_drive_hyper_dense.png`、`qio_fluid_drive_time_dilating.png`、`qio_fluid_drive_supermassive.png` |
+| 四级锇色化学品贴图 | `assets/qio_drives/textures/item/qio_chemical_drive.png`、`qio_chemical_drive_hyper_dense.png`、`qio_chemical_drive_time_dilating.png`、`qio_chemical_drive_supermassive.png` |
+| 四级放射物贴图（锇色两侧 + 铅灰中间 + 指示灯后一条黄线） | `assets/qio_drives/textures/item/qio_radioactive_drive.png`、`qio_radioactive_drive_hyper_dense.png`、`qio_radioactive_drive_time_dilating.png`、`qio_radioactive_drive_supermassive.png` |
 | 物品模型 | `assets/qio_drives/models/item/` 对应 12 个 JSON |
 | 阵列外壳与 LED 模型 | `models/block/qio_drive/copper_{offline,empty,partial,full}.json`、`osmium_{offline,empty,partial,full}.json`、`radioactive_{offline,empty,partial,full}.json` |
 | 阵列贴图 | `textures/block/qio_drive_array/copper_side.png`、`osmium_side.png`、`radioactive_side.png` |
 | 模组图标 | 根目录 `icon.png`（淡灰色背景；底层偏左上：锇色超质量化学品驱动器；顶层偏右下：铜色超质量流体驱动器，轻微错位叠放） |
 | 对比预览 | `docs/preview/copper_drive_icons_comparison.png`、`osmium_drive_icons_comparison.png`、`radioactive_drive_icons_comparison.png`、`radioactive_array_side_comparison.png`、`osmium_array_side_comparison.png`、`qio_drives_icon_preview.png` 等 |
 
-Loader ID、资源/数据包命名空间、语言键、网络 payload 与配方均使用 `qio_drives`；显示名称为 `QIO Drives`。物品注册名保持语义化：流体线 `qio_fluid_drive` 系列，化学品线 `qio_chemical_drive` 系列，放射物线 `qio_radioactive_drive` 系列。
+Loader ID、资源/数据包命名空间、语言键、网络 payload 与配方均使用 `qio_drives`；显示名称为 `QIO Drives`。物品注册名、物品贴图、物品模型与配方文件名统一采用“驱动器类型 + 等级后缀”顺序：基础级为 `qio_fluid_drive`、`qio_chemical_drive`、`qio_radioactive_drive`；其余三级为 `qio_fluid_drive_hyper_dense` / `qio_fluid_drive_time_dilating` / `qio_fluid_drive_supermassive`、`qio_chemical_drive_hyper_dense` / `qio_chemical_drive_time_dilating` / `qio_chemical_drive_supermassive`、`qio_radioactive_drive_hyper_dense` / `qio_radioactive_drive_time_dilating` / `qio_radioactive_drive_supermassive`。本次直接重命名物品 ID，不提供旧 ID 到新 ID 的存档或物品迁移。

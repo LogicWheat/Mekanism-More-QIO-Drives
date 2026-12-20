@@ -9,7 +9,7 @@
       "item": "mekanism:ultimate_control_circuit"
     },
     "D": {
-      "item": "qio_drives:supermassive_qio_chemical_drive"
+      "item": "qio_drives:qio_chemical_drive_hyper_dense"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:supermassive_qio_radioactive_drive"
+    "id": "qio_drives:qio_radioactive_drive_hyper_dense"
   }
 }

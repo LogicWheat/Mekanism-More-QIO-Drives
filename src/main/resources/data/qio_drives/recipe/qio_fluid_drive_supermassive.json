@@ -9,7 +9,7 @@
       "tag": "c:pellets/polonium"
     },
     "P": {
-      "item": "qio_drives:time_dilating_qio_fluid_drive"
+      "item": "qio_drives:qio_fluid_drive_time_dilating"
     }
   },
   "pattern": [
@@ -19,6 +19,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "qio_drives:supermassive_qio_fluid_drive"
+    "id": "qio_drives:qio_fluid_drive_supermassive"
   }
 }

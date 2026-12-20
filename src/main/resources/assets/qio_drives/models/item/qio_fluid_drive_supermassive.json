@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "qio_drives:item/time_dilating_qio_fluid_drive"
+    "layer0": "qio_drives:item/qio_fluid_drive_supermassive"
   }
 }
