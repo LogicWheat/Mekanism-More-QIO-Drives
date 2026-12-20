@@ -185,13 +185,12 @@ def generate_radioactive_icons():
                 pixel = source.getpixel((x, y))
                 if pixel[3] > 0:
                     out.putpixel((x, y), pixel)
-        if src_name == "qio_drive_base.png":
-            # Tier 1 has its gold contact at the lower-right edge; the block above that contact uses lead, not osmium.
-            for y in range(4, 10):
-                for x in (11, 12):
-                    pixel = lead.getpixel((x, y))
-                    if pixel[3] > 0:
-                        out.putpixel((x, y), pixel)
+        # Every tier has its rightmost gold contact at x11..12, y9..11; the block above it uses lead, not osmium.
+        for y in range(4, 10):
+            for x in (11, 12):
+                pixel = lead.getpixel((x, y))
+                if pixel[3] > 0:
+                    out.putpixel((x, y), pixel)
         # The tier indicator LED occupies x2..3 at y6. Continue it with one yellow line across the lead center.
         for x in range(4, 13):
             if out.getpixel((x, 6))[3] > 0:
@@ -209,12 +208,14 @@ def generate_array_side():
     src = Image.open(os.path.join(MEK, "textures", "block", "qio_drive_array", "side.png")).convert("RGBA")
     assert src.size == (16, 16)
     out = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0)
+    paint_bright_array_drive_faces(out, out)
     out.save(os.path.join(out_dir, "copper_side.png"))
     sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (30, 24, 21, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.save(os.path.join(PREVIEW, "copper_array_side_comparison.png"))
     osmium = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0, ramp=OSMIUM_RAMP)
+    paint_bright_array_drive_faces(osmium, osmium)
     osmium.save(os.path.join(out_dir, "osmium_side.png"))
     sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (18, 24, 28, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
@@ -228,16 +229,36 @@ def generate_array_side():
         for x in range(16):
             if center_start <= x <= center_end:
                 radioactive.putpixel((x, y), src.getpixel((x, y)))
-    # The cyan side LED begins at x11 on y8; the single yellow line runs through the lead center up to it.
-    for x in range(5, 13):
-        if radioactive.getpixel((x, 8))[3] > 0:
-            radioactive.putpixel((x, 8), HAZARD_YELLOW)
+    # The array model samples x1..8, y10..12 of this sheet. Paint the visible compressed 7x2 drive face:
+    # bright osmium edges, bright lead center and one yellow line in the upper row.
+    for x in range(2, 9):
+        radioactive.putpixel((x, 10), osmium.getpixel((x, 8)) if x in (2, 3, 7, 8) else src.getpixel((x, 8)))
+        radioactive.putpixel((x, 11), HAZARD_YELLOW if x in (4, 5, 6) else osmium.getpixel((x, 8)))
+        radioactive.putpixel((x, 12), osmium.getpixel((x, 7)) if x in (2, 3, 7, 8) else src.getpixel((x, 8)))
+    radioactive.putpixel((1, 11), osmium.getpixel((1, 8)))
+    radioactive.putpixel((1, 12), osmium.getpixel((1, 7)))
     radioactive.save(os.path.join(out_dir, "radioactive_side.png"))
     sheet = Image.new("RGBA", (16 * 3 * 8, 16 * 8), (18, 24, 28, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(osmium.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.alpha_composite(radioactive.resize((128, 128), Image.Resampling.NEAREST), (256, 0))
     sheet.save(os.path.join(PREVIEW, "radioactive_array_side_comparison.png"))
+    # Actual drive-model face preview: broad west/east UV [2,11,9,13] over x2..8, y11..12.
+    face_sheet = Image.new("RGBA", (7 * 40 * 3, 2 * 40), (24, 24, 28, 255))
+    for col, image in enumerate((out, osmium, radioactive)):
+        face = image.crop((2, 11, 9, 13)).resize((7 * 40, 2 * 40), Image.Resampling.NEAREST)
+        face_sheet.alpha_composite(face, (col * 7 * 40, 0))
+    face_sheet.save(os.path.join(PREVIEW, "array_drive_face_comparison.png"))
+
+
+def paint_bright_array_drive_faces(texture: Image.Image, palette: Image.Image):
+    """The array's inserted-drive model samples x1..8, y10..12. Use the brighter casing band for that face."""
+    for x in range(2, 9):
+        texture.putpixel((x, 10), palette.getpixel((x, 8)))
+        texture.putpixel((x, 11), palette.getpixel((x, 8)))
+        texture.putpixel((x, 12), palette.getpixel((x, 7)))
+    texture.putpixel((1, 11), palette.getpixel((1, 8)))
+    texture.putpixel((1, 12), palette.getpixel((1, 7)))
 
 
 def model_with_textures(texture: str) -> dict:

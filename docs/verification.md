@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.1.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,589 字节、207 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,553 字节、207 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -58,7 +58,7 @@
 - **过滤拖放音效对齐**：新增 `ClientFilterSounds` 统一播放原生反馈。JEI / EMI 将流体或化学品放入端口过滤编辑窗后调用 `SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.25F)`，与 Mekanism `GuiElement.playClickSound(BUTTON_CLICK_SOUND)` 的音高/音量一致；JEI / EMI 将流体或化学品拖入 QIO 红石适配器过滤槽后调用 `SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON.get(), 1.0F, 1.0F)`，与原生物品拖入红石适配器的彩蛋音效一致；右键适配器过滤槽设置过滤也复用同一 BEEP_ON 方法。
 - **化学品驱动器与放射物驱动器分区校验**：`ChemicalStoragePolicy.isAllowed` 普通化学驱动器拒绝带放射性属性的物质并沿用 `ChemicalAttributeValidator.DEFAULT.process`；`isRadioactive` 检测 `Chemical.isRadioactive()`；`isAllowedForDrive(chemical, radioactiveOnly)` 保证普通驱动器只接受非放射性、放射物驱动器只接受放射性。`ChemicalFrequencyStorage.insert` 统一分发给 `ChemicalDriveHandle.add`（模拟/执行前按驱动器类别双重校验）；`ChemicalDriveContents.withoutDisallowed(boolean)` 清除不匹配的旧 UUID 条目，`ChemicalDriveItem` 与 `RadioactiveDriveItem` 在访问时分别写回对应净化后的紧凑组件；QIO 化学端口导入、仪表板存入与直接存储调用全部覆盖。
 - **基础驱动器配方调整**：`qio_fluid_drive.json` 中间材料由 `minecraft:bucket` 改为 `minecraft:ender_pearl`；`qio_chemical_drive.json` 中间材料由 `mekanism:basic_chemical_tank` 改为 `minecraft:ender_pearl`；GameTest 断言两个基础配方均包含末影珍珠。
-- **QIO 放射物驱动器（四种等级）**：新增 `RadioactiveDriveItem` + `ChemicalDriveAccess` 通用接口，复用同一 `qio_drives:chemical_drive_index` UUID→long 组件与 `QIOGlobalItemLookup` 类型缓存；容量、类型上限为同级化学驱动器除以 16。新增四个物品注册/创造标签项/模型/中英文名称及 `RadioactiveDriveItem` 专属“放射物”提示。新增 4 个 `LCL/CDC/LCL` 转换配方（铅块+终极控制电路+同级化学驱动器）与 3 个沿用 `qio_drives:chemical_drive_upgrade` 的放射物升级配方；`ChemicalDriveUpgradeRecipe` 接受任何 `ChemicalDriveAccess`，复制 UUID 索引。新增锇色两侧/原生铅灰中间材质的四级物品贴图与 `radioactive_side.png` 阵列外壳、`radioactive_*` 状态模型，并在阵列 Mixin/模型缓存/烘焙模型中增加第三套放射物 mask/status。材质最终版以用户附的版本为基础：等级指示灯后接一条 `#F4D024` 黄色线横穿铅灰中央区域，四种等级全部向右延长至 x12（x4–12 共 9 像素），旧的居中两道竖黄线已删除；基础级金手指正上方区域（x11–12、y4–9）保持原生铅灰 `qio_drive_base.png` 像素而非锇色；`radioactive_side.png` 同步改为中间一条连接青色侧状态灯的黄线并延伸至 x12（x5–12），`radioactive_*` 模型 JSON 重新生成并引用新贴图。客户端加载达到 `Sound engine started`，无缺失模型/Mixin 错误。
+- **QIO 放射物驱动器（四种等级）**：新增 `RadioactiveDriveItem` + `ChemicalDriveAccess` 通用接口，复用同一 `qio_drives:chemical_drive_index` UUID→long 组件与 `QIOGlobalItemLookup` 类型缓存；容量、类型上限为同级化学驱动器除以 16。新增四个物品注册/创造标签项/模型/中英文名称及 `RadioactiveDriveItem` 专属“放射物”提示。新增 4 个 `LCL/CDC/LCL` 转换配方（铅块+终极控制电路+同级化学驱动器）与 3 个沿用 `qio_drives:chemical_drive_upgrade` 的放射物升级配方；`ChemicalDriveUpgradeRecipe` 接受任何 `ChemicalDriveAccess`，复制 UUID 索引。新增锇色两侧/原生铅灰中间材质的四级物品贴图与 `radioactive_side.png` 阵列外壳、`radioactive_*` 状态模型，并在阵列 Mixin/模型缓存/烘焙模型中增加第三套放射物 mask/status。最终材质：物品等级指示灯后接一条 `#F4D024` 黄色线横穿铅灰中央区域并向右至 x12（x4–12 共 9 像素），旧的居中两道竖黄线已删除；**四种等级**最右侧金手指正上方区域（x11–12、y4–9）均改用对应等级原生铅灰 `qio_drive_*.png` 像素而非锇色。阵列内驱动器模型仅采样侧面贴图的 x1–8、y10–12，因此 `copper_side.png` / `osmium_side.png` 的该采样区重新绘制为同贴图较亮的 y8/y7 机壳色带，铜色采样面平均亮度由 95.3 提升至 136.6、锇色由 119.3 提升至 184.7；`radioactive_side.png` 采样区绘制压缩 7×2 正面（左右各两列亮锇色，中间三列下排亮铅灰、上排三像素黄线），顶面与端面使用亮机壳色；`docs/preview/array_drive_face_comparison.png` 裁剪真实 UV 采样面核对，JSON 模型继续引用上述贴图。客户端加载达到 `Sound engine started`，无缺失模型/Mixin 错误。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 
 ## 手工复核建议
