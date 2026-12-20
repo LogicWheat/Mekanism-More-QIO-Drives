@@ -23,8 +23,9 @@ public class FluidDriveItem extends Item implements IQIODriveItem {
     private final FluidDriveTier tier;
 
     public FluidDriveItem(FluidDriveTier tier, Properties properties) {
-        super(properties.stacksTo(1)
-                .component(ModDataComponents.FLUID_CONTENTS.get(), FluidDriveContents.EMPTY));
+        // Keep the default stack free of explicit custom components so recipe-viewer subtype UIDs stay identical
+        // across creative/search tab copies (empty drives use the getOrDefault fallback in getContents).
+        super(properties.stacksTo(1));
         this.tier = tier;
     }
 

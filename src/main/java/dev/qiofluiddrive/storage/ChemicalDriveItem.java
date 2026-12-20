@@ -19,8 +19,8 @@ public class ChemicalDriveItem extends Item implements IQIODriveItem, ChemicalDr
     private final ChemicalDriveTier tier;
 
     public ChemicalDriveItem(ChemicalDriveTier tier, Properties properties) {
-        super(properties.stacksTo(1)
-                .component(ModDataComponents.CHEMICAL_CONTENTS.get(), ChemicalDriveContents.EMPTY));
+        // Empty drives intentionally have no explicit content component on their default stack.
+        super(properties.stacksTo(1));
         this.tier = tier;
     }
 

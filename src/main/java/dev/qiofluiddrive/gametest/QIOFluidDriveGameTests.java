@@ -361,6 +361,13 @@ public final class QIOFluidDriveGameTests {
                         "radioactive conversion missing same-tier chemical drive for " + tier);
             }
         }
+        for (var item : BuiltInRegistries.ITEM) {
+            var id = BuiltInRegistries.ITEM.getKey(item);
+            if (id.getNamespace().equals(QIOFluidDrive.NAMESPACE)) {
+                check(helper, net.minecraft.core.component.DataComponentPatch.EMPTY.equals(new ItemStack(item).getComponentsPatch()),
+                        "default drive stack must not carry explicit custom components: " + id);
+            }
+        }
         helper.succeed();
     }
 

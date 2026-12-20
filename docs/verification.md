@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.1.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,486 字节、207 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,403 字节、207 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`。物品注册 ID 统一为“驱动器类型 + 等级后缀”：基础级保持 `qio_fluid_drive`、`qio_chemical_drive`、`qio_radioactive_drive`；非基础级为 `qio_fluid_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_chemical_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_radioactive_drive_hyper_dense` / `_time_dilating` / `_supermassive`，贴图/模型/配方文件名同步重命名。不再存在任何 `<tier>_qio_<family>_drive` 形式的旧物品 ID 或资源文件；按要求不提供旧物品 ID 到新 ID 的迁移兼容，旧存档中的旧命名空间/旧顺序 ID 物品不会自动映射。
 
@@ -62,6 +62,7 @@
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
 - **QIO 仪表板数量显示**：`FluidQuantityFormat` 重写为与普通 QIO 相同的公制前缀缩放（`k/M/G/T/P/E/Z/Y`，配合桶单位 B）：不足 1,000 mB 显示整数 `mB`；1 B 至 999.999 B 用四舍五入保留 1 位小数（如 366,807 mB → `366.8B`）；≥1 kB 后自动应用 `kB/MB/GB/TB/PB...` 并沿用原生 `roundDecimals` 的截断式 1 位小数（2,628,160 B → `2.6MB`；999,996,213.13 B → `999.9MB`；1 EB→1.0EB 同理），不再固定使用造成溢出的 `kB`。`GuiSlotScrollMixin` 的槽位数量文本按 `font.width` 自适应缩放至最多 16 像素宽（原 0.6，超宽时在 0.5 以下继续按比例缩小），避免数字越出格子。`exactMillibuckets` 用千分位精确整数 + `mB`；`GuiSlotScrollMixin` 对任意流体/化学品（含 1 mB 等小数量）悬停时都常驻追加“存储数量”行，例如 366,807 mB → `366,807mB`、999,996,213,130 mB → `999,996,213,130mB`。新增 `FluidQuantityFormatTest` 3 个 JUnit 用例覆盖小数量、公制大单位及精确 mB 输出。
 - **物品 ID 与资源命名统一**：`FluidDriveTier` / `ChemicalDriveTier` 的非基础级 `itemName` 改为 `qio_fluid_drive_<tier>` / `qio_chemical_drive_<tier>`；`ModItems.radioactiveItemName` 由化学品 ID 将 `chemical_drive` 替换为 `radioactive_drive`，得到 `qio_radioactive_drive_<tier>`，基础级三者保持不变。同步重命名 9 张非基础物品贴图、9 个物品模型、12 个非基础相关配方文件及 9 张独立预览图；中英文语言键、全部 15 个配方的 `result.id` 与 `key` 引用、GameTest 配方 ID 列表、模组图标生成器与素材文档均更新。项目内小写旧 ID 文本命中 0、旧名资源文件 0；`clean build` 后 JAR 内 12 个模型、12 张贴图、15 个配方均为新命名且无旧条目。配方注册/升级/转换相关 GameTest 11/11 通过，直接使用新 ID 验证了注册、合成、升级与创造标签页关联。
+- **配方查看器搜索重复物品修复**：`FluidDriveItem`、`ChemicalDriveItem`、`RadioactiveDriveItem` 不再在 `Item.Properties` 中 `.component(..., EMPTY)` 预写空内容组件，只保留 `stacksTo(1)`；空驱动器由 `getContents` 的 `getOrDefault(..., EMPTY)` 回退，首次实际写入时才设置内容组件。此前每个默认驱动器栈都带一个显式自定义空组件（其 `toString` 为对象身份值），在 TMRV 加载 JEI 插件、KubeJS 按数据组件解析子类型的配方查看器环境中，同一物品在创造标签与搜索标签中的副本会得到不同的子类型 UID，从而在 `qio` 搜索中每个驱动器显示两次；删除默认显式组件后默认栈的 `getComponentsPatch()` 为 `{}`、两处副本的组件子类型字符串一致，可被 JEI/EMI 正常合并。`recipesAreRegistered` 新增回归断言：`qio_drives` 命名空间全部 12 个物品的默认 `ItemStack.getComponentsPatch()` 均为空。开发环境另用真实客户端快速进入世界核对 `EmiStackList` 中 `qio_drives` 条目数为 12（每个物品一次），并核实服务端创造标签 `QIO Drives` 与 `Search Items` 中对应栈均为 12 个且组件 patch 为空。
 
 ## 手工复核建议
 
