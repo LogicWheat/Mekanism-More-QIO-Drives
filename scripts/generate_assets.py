@@ -185,11 +185,10 @@ def generate_radioactive_icons():
                 pixel = source.getpixel((x, y))
                 if pixel[3] > 0:
                     out.putpixel((x, y), pixel)
-        # The lead center is too small for a readable trefoil at 16x16: use two yellow radiation bars.
-        for y in range(5, 10):
-            for x in (7, 9):
-                if out.getpixel((x, y))[3] > 0:
-                    out.putpixel((x, y), HAZARD_YELLOW)
+        # The tier indicator LED occupies x2..3 at y6. Continue it with one yellow line across the lead center.
+        for x in range(4, 11):
+            if out.getpixel((x, 6))[3] > 0:
+                out.putpixel((x, 6), HAZARD_YELLOW)
         out.save(os.path.join(out_dir, radio_name))
         out.resize((256, 256), Image.Resampling.NEAREST).save(os.path.join(PREVIEW, "radioactive_" + radio_name))
         for col, image in enumerate((lead, osmium, out)):
@@ -214,7 +213,7 @@ def generate_array_side():
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(osmium.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.save(os.path.join(PREVIEW, "osmium_array_side_comparison.png"))
-    # Radioactive array casing: osmium outer regions, native lead center, two yellow bars.
+    # Radioactive array casing: osmium outer regions, native lead center, one yellow line after the status LED.
     radioactive = osmium.copy()
     for y in range(16):
         center_start = 5 - round(y * 2 / 15)
@@ -222,10 +221,10 @@ def generate_array_side():
         for x in range(16):
             if center_start <= x <= center_end:
                 radioactive.putpixel((x, y), src.getpixel((x, y)))
-    for y in range(1, 15):
-        for x in (7, 9):
-            if radioactive.getpixel((x, y))[3] > 0:
-                radioactive.putpixel((x, y), HAZARD_YELLOW)
+    # The cyan side LED begins at x11 on y8; the single yellow line runs through the lead center up to it.
+    for x in range(5, 11):
+        if radioactive.getpixel((x, 8))[3] > 0:
+            radioactive.putpixel((x, 8), HAZARD_YELLOW)
     radioactive.save(os.path.join(out_dir, "radioactive_side.png"))
     sheet = Image.new("RGBA", (16 * 3 * 8, 16 * 8), (18, 24, 28, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
