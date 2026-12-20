@@ -235,12 +235,15 @@ def generate_array_side():
     top_factors = row_luma_factors(src, 11)
     bottom_factors = row_luma_factors(src, 12)
     top_face_factors = row_luma_factors(src, 10)
-    lead_top = (170, 170, 170)
     for i, x in enumerate(range(2, 9)):
         osmium_side = x in (2, 3, 7, 8)
-        top_material = OSMIUM_DRIVE_TOP if osmium_side else lead_top
-        radioactive.putpixel((x, 11), scale_color(top_material, top_factors[i]))
-        radioactive.putpixel((x, 10), scale_color(top_material, top_face_factors[i]))
+        if osmium_side:
+            radioactive.putpixel((x, 11), scale_color(OSMIUM_DRIVE_TOP, top_factors[i]))
+            radioactive.putpixel((x, 10), scale_color(OSMIUM_DRIVE_TOP, top_face_factors[i]))
+        else:
+            # Center lead pixels are copied verbatim from the ordinary QIO drive at the same positions.
+            radioactive.putpixel((x, 11), src.getpixel((x, 11)))
+            radioactive.putpixel((x, 10), src.getpixel((x, 10)))
     radioactive.putpixel((2, 12), scale_color(OSMIUM_DRIVE_BOTTOM, 0.85))
     for x in range(3, 8):
         radioactive.putpixel((x, 12), HAZARD_YELLOW)
@@ -287,8 +290,14 @@ def paint_striped_array_drive_faces(texture: Image.Image, src: Image.Image,
     top_face_factors = row_luma_factors(src, 10)
     for i, x in enumerate(range(2, 9)):
         texture.putpixel((x, 10), scale_color(top_base, top_face_factors[i]))
-        texture.putpixel((x, 11), scale_color(top_base, top_factors[i]))
-        texture.putpixel((x, 12), scale_color(bottom_base, bottom_factors[i]))
+        top_factor = top_factors[i]
+        bottom_factor = bottom_factors[i]
+        if i == 5:
+            # Slightly separate the upper/lower lighting of the second-from-right stripe (x7), which is nearly flat natively.
+            top_factor *= 1.08
+            bottom_factor *= 0.90
+        texture.putpixel((x, 11), scale_color(top_base, top_factor))
+        texture.putpixel((x, 12), scale_color(bottom_base, bottom_factor))
     texture.putpixel((1, 11), scale_color(top_base, 1.04))
     texture.putpixel((1, 12), scale_color(bottom_base, 0.82))
 
