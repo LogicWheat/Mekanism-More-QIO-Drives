@@ -208,14 +208,14 @@ def generate_array_side():
     src = Image.open(os.path.join(MEK, "textures", "block", "qio_drive_array", "side.png")).convert("RGBA")
     assert src.size == (16, 16)
     out = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0)
-    paint_bright_array_drive_faces(out, out)
+    paint_striped_array_drive_faces(out, src, COPPER_DRIVE_TOP, COPPER_DRIVE_BOTTOM)
     out.save(os.path.join(out_dir, "copper_side.png"))
     sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (30, 24, 21, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
     sheet.alpha_composite(out.resize((128, 128), Image.Resampling.NEAREST), (128, 0))
     sheet.save(os.path.join(PREVIEW, "copper_array_side_comparison.png"))
     osmium = recolor_casing(src, 36.0, 206.0, sat_threshold=14.0, ramp=OSMIUM_RAMP)
-    paint_bright_array_drive_faces(osmium, osmium)
+    paint_striped_array_drive_faces(osmium, src, OSMIUM_DRIVE_TOP, OSMIUM_DRIVE_BOTTOM)
     osmium.save(os.path.join(out_dir, "osmium_side.png"))
     sheet = Image.new("RGBA", (16 * 2 * 8, 16 * 8), (18, 24, 28, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
@@ -229,14 +229,24 @@ def generate_array_side():
         for x in range(16):
             if center_start <= x <= center_end:
                 radioactive.putpixel((x, y), src.getpixel((x, y)))
-    # The array model samples x1..8, y10..12 of this sheet. Paint the visible compressed 7x2 drive face:
-    # bright osmium edges, bright lead center and one yellow line in the upper row.
-    for x in range(2, 9):
-        radioactive.putpixel((x, 10), osmium.getpixel((x, 8)) if x in (2, 3, 7, 8) else src.getpixel((x, 8)))
-        radioactive.putpixel((x, 11), HAZARD_YELLOW if x in (4, 5, 6) else osmium.getpixel((x, 8)))
-        radioactive.putpixel((x, 12), osmium.getpixel((x, 7)) if x in (2, 3, 7, 8) else src.getpixel((x, 8)))
-    radioactive.putpixel((1, 11), osmium.getpixel((1, 8)))
-    radioactive.putpixel((1, 12), osmium.getpixel((1, 7)))
+    # The array model samples x1..8, y10..12. Preserve native vertical light/dark stripes on the upper row,
+    # with osmium sides and a lead center. The LED overlays the lower-left corner, so the yellow line
+    # runs along the lower row immediately after it (x3..7), ending at the right osmium edge.
+    top_factors = row_luma_factors(src, 11)
+    bottom_factors = row_luma_factors(src, 12)
+    top_face_factors = row_luma_factors(src, 10)
+    lead_top = (170, 170, 170)
+    for i, x in enumerate(range(2, 9)):
+        osmium_side = x in (2, 3, 7, 8)
+        top_material = OSMIUM_DRIVE_TOP if osmium_side else lead_top
+        radioactive.putpixel((x, 11), scale_color(top_material, top_factors[i]))
+        radioactive.putpixel((x, 10), scale_color(top_material, top_face_factors[i]))
+    radioactive.putpixel((2, 12), scale_color(OSMIUM_DRIVE_BOTTOM, 0.85))
+    for x in range(3, 8):
+        radioactive.putpixel((x, 12), HAZARD_YELLOW)
+    radioactive.putpixel((8, 12), scale_color(OSMIUM_DRIVE_BOTTOM, bottom_factors[6]))
+    radioactive.putpixel((1, 11), OSMIUM_DRIVE_TOP)
+    radioactive.putpixel((1, 12), OSMIUM_DRIVE_BOTTOM)
     radioactive.save(os.path.join(out_dir, "radioactive_side.png"))
     sheet = Image.new("RGBA", (16 * 3 * 8, 16 * 8), (18, 24, 28, 255))
     sheet.alpha_composite(src.resize((128, 128), Image.Resampling.NEAREST), (0, 0))
@@ -251,14 +261,36 @@ def generate_array_side():
     face_sheet.save(os.path.join(PREVIEW, "array_drive_face_comparison.png"))
 
 
-def paint_bright_array_drive_faces(texture: Image.Image, palette: Image.Image):
-    """The array's inserted-drive model samples x1..8, y10..12. Use the brighter casing band for that face."""
-    for x in range(2, 9):
-        texture.putpixel((x, 10), palette.getpixel((x, 8)))
-        texture.putpixel((x, 11), palette.getpixel((x, 8)))
-        texture.putpixel((x, 12), palette.getpixel((x, 7)))
-    texture.putpixel((1, 11), palette.getpixel((1, 8)))
-    texture.putpixel((1, 12), palette.getpixel((1, 7)))
+# Brightened material base colors; per-column native luminance ratios are applied on top.
+COPPER_DRIVE_TOP = (208, 121, 88)
+COPPER_DRIVE_BOTTOM = (176, 103, 75)
+OSMIUM_DRIVE_TOP = (178, 192, 212)
+OSMIUM_DRIVE_BOTTOM = (154, 166, 183)
+
+
+def row_luma_factors(src: Image.Image, y: int) -> list[float]:
+    """Relative light/dark stripe strengths for the model-sampled columns x2..8 of a native row."""
+    values = [sum(src.getpixel((x, y))[:3]) / 3.0 for x in range(2, 9)]
+    mean = sum(values) / len(values)
+    return [value / mean for value in values]
+
+
+def scale_color(base: tuple[int, int, int], factor: float) -> tuple[int, int, int, int]:
+    return tuple(max(0, min(255, round(channel * factor))) for channel in base) + (255,)
+
+
+def paint_striped_array_drive_faces(texture: Image.Image, src: Image.Image,
+        top_base: tuple[int, int, int], bottom_base: tuple[int, int, int]):
+    """Recolor the model-sampled x1..8, y10..12 face while retaining native alternating light/dark stripes."""
+    top_factors = row_luma_factors(src, 11)
+    bottom_factors = row_luma_factors(src, 12)
+    top_face_factors = row_luma_factors(src, 10)
+    for i, x in enumerate(range(2, 9)):
+        texture.putpixel((x, 10), scale_color(top_base, top_face_factors[i]))
+        texture.putpixel((x, 11), scale_color(top_base, top_factors[i]))
+        texture.putpixel((x, 12), scale_color(bottom_base, bottom_factors[i]))
+    texture.putpixel((1, 11), scale_color(top_base, 1.04))
+    texture.putpixel((1, 12), scale_color(bottom_base, 0.82))
 
 
 def model_with_textures(texture: str) -> dict:
