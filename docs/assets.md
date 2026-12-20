@@ -14,7 +14,7 @@
 2. 仅重着色低饱和度的中性灰外壳像素；等级 LED、金色触点与青色辨识条逐像素保留。
 3. 外壳按亮度在采样色带中插值：流体线使用铜色带（`#6d3421 → … → #fbc3b6`）；化学品线使用锇锭色带（`#3e4e54 → #5d6d75 → #687e80 → #7f949e → #a9b2c4 → #b3c2d5 → #cbe2ee → #d9f3fc → #ffffff`），保留原图全部明暗层次与高光/阴影位置。
 4. 阵列侧面同样仅重着色外壳；流体线为 `copper_side.png`，化学品线为 `osmium_side.png`。
-5. 放射物线以对应等级的原生铅灰 QIO 驱动器（`qio_drive_*.png`）与锇色化学品驱动器为源：按斜线分区保留两侧锇色像素，将中间斜向收窄区域替换为原生铅灰材质；等级指示灯（物品第 6 行的左侧等级 LED）后面接一条 `#F4D024` 黄色线横穿铅灰中央区域，已删除旧的两道竖黄线。四个等级的像素轮廓、等级 LED 与触点均保留。阵列侧面 `radioactive_side.png` 采用同样的“两侧锇色 + 中间铅灰 + 一条从侧面青色状态灯延伸的黄线”合成方式，`radioactive_{offline,empty,partial,full}.json` 模型继续引用更新后的 `radioactive_side.png`。
+5. 放射物线以对应等级的原生铅灰 QIO 驱动器（`qio_drive_*.png`）与锇色化学品驱动器为源：按斜线分区保留两侧锇色像素，将中间斜向收窄区域替换为原生铅灰材质；等级指示灯（物品第 6 行的左侧等级 LED）后面接一条 `#F4D024` 黄色线横穿铅灰中央区域，向右延伸至 x11（x4–11 共 8 像素），已删除旧的两道竖黄线。基础级的右下角金手指位于第 9–11 行，其正上方 x11–12、y4–9 的色块像素源改为原生铅灰 `qio_drive_base.png` 而不是锇色驱动器。四个等级的像素轮廓、等级 LED 与触点均保留。阵列侧面 `radioactive_side.png` 采用同样的“两侧锇色 + 中间铅灰 + 一条从侧面青色状态灯延伸的黄线”合成方式，黄色线同样向右延长 1 像素至 x11（x5–11），`radioactive_{offline,empty,partial,full}.json` 模型继续引用更新后的 `radioactive_side.png`。
 
 脚本：[scripts/generate_assets.py](../scripts/generate_assets.py)（Pillow；`MEKANISM_ASSETS` 可指向其他 Mekanism 资源目录）。
 
