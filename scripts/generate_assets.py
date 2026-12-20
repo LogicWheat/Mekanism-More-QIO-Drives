@@ -290,14 +290,8 @@ def paint_striped_array_drive_faces(texture: Image.Image, src: Image.Image,
     top_face_factors = row_luma_factors(src, 10)
     for i, x in enumerate(range(2, 9)):
         texture.putpixel((x, 10), scale_color(top_base, top_face_factors[i]))
-        top_factor = top_factors[i]
-        bottom_factor = bottom_factors[i]
-        if i == 5:
-            # Slightly separate the upper/lower lighting of the second-from-right stripe (x7), which is nearly flat natively.
-            top_factor *= 1.08
-            bottom_factor *= 0.90
-        texture.putpixel((x, 11), scale_color(top_base, top_factor))
-        texture.putpixel((x, 12), scale_color(bottom_base, bottom_factor))
+        texture.putpixel((x, 11), scale_color(top_base, top_factors[i]))
+        texture.putpixel((x, 12), scale_color(bottom_base, bottom_factors[i]))
     texture.putpixel((1, 11), scale_color(top_base, 1.04))
     texture.putpixel((1, 12), scale_color(bottom_base, 0.82))
 
