@@ -193,7 +193,7 @@ def generate_radioactive_icons():
                     if pixel[3] > 0:
                         out.putpixel((x, y), pixel)
         # The tier indicator LED occupies x2..3 at y6. Continue it with one yellow line across the lead center.
-        for x in range(4, 12):
+        for x in range(4, 13):
             if out.getpixel((x, 6))[3] > 0:
                 out.putpixel((x, 6), HAZARD_YELLOW)
         out.save(os.path.join(out_dir, radio_name))
@@ -229,7 +229,7 @@ def generate_array_side():
             if center_start <= x <= center_end:
                 radioactive.putpixel((x, y), src.getpixel((x, y)))
     # The cyan side LED begins at x11 on y8; the single yellow line runs through the lead center up to it.
-    for x in range(5, 12):
+    for x in range(5, 13):
         if radioactive.getpixel((x, 8))[3] > 0:
             radioactive.putpixel((x, 8), HAZARD_YELLOW)
     radioactive.save(os.path.join(out_dir, "radioactive_side.png"))
