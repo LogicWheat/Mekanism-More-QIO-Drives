@@ -11,7 +11,7 @@
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
 | 版本 / 许可 | `1.1.0` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,703 字节、207 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.0.jar`，255,552 字节、207 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`；流体物品自身注册名保持 `qio_fluid_drive` 系列，新增化学品线为 `qio_chemical_drive` 系列。旧存档中的旧命名空间物品不会自动映射。
 
@@ -19,7 +19,7 @@
 
 | 验证 | 方式 | 结果 |
 |---|---|---|
-| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；6 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3） |
+| 清洁编译、JUnit、打包 | `gradlew clean build` | **BUILD SUCCESSFUL**；9 个 JUnit 测试通过（`FluidDriveTierTest` 3、`ChemicalDriveTierTest` 3、`FluidQuantityFormatTest` 3） |
 | 真实方块实体集成测试 | `gradlew runGameTestServer` | **All 11 required tests passed** |
 | 开发客户端与可选模组 | `gradlew runClient`，JEI + EMI 同时加载，临时预热类加载全部目标后删除 | `QIO Drives (qio_drives)` 加载；新 mixin 配置应用无异常；资源包 `mod/qio_drives` 加载；全部 Mixin 目标与新客户端类（过滤窗口、行元素、JEI/EMI 插件类）成功加载；客户端达到 `Sound engine started` |
 | 发布 JAR 检查 | `zipfile` + JSON 解析 | 全部 JSON 合法；8 个物品模型存在；`mods.toml` 展开为 `modId="qio_drives"`、`namespace="qio_drives"`、`displayName="QIO Drives"`；非语言 JSON/TOML 无旧 `qio_fluid_drive:` 命名空间；不包含 GameTest 类或结构模板 |
@@ -60,6 +60,7 @@
 - **基础驱动器配方调整**：`qio_fluid_drive.json` 中间材料由 `minecraft:bucket` 改为 `minecraft:ender_pearl`；`qio_chemical_drive.json` 中间材料由 `mekanism:basic_chemical_tank` 改为 `minecraft:ender_pearl`；GameTest 断言两个基础配方均包含末影珍珠。
 - **QIO 放射物驱动器（四种等级）**：新增 `RadioactiveDriveItem` + `ChemicalDriveAccess` 通用接口，复用同一 `qio_drives:chemical_drive_index` UUID→long 组件与 `QIOGlobalItemLookup` 类型缓存；容量、类型上限为同级化学驱动器除以 16。新增四个物品注册/创造标签项/模型/中英文名称及 `RadioactiveDriveItem` 专属“放射物”提示。新增 4 个 `LCL/CDC/LCL` 转换配方（铅块+终极控制电路+同级化学驱动器）与 3 个沿用 `qio_drives:chemical_drive_upgrade` 的放射物升级配方；`ChemicalDriveUpgradeRecipe` 接受任何 `ChemicalDriveAccess`，复制 UUID 索引。新增锇色两侧/原生铅灰中间材质的四级物品贴图与 `radioactive_side.png` 阵列外壳、`radioactive_*` 状态模型，并在阵列 Mixin/模型缓存/烘焙模型中增加第三套放射物 mask/status。最终材质：物品等级指示灯后接一条 `#F4D024` 黄色线横穿铅灰中央区域并向右至 x12（x4–12 共 9 像素），旧的居中两道竖黄线已删除；**四种等级**最右侧金手指正上方区域（x11–12、y4–9）均改用对应等级原生铅灰 `qio_drive_*.png` 像素而非锇色。阵列内驱动器模型仅采样侧面贴图的 x1–8、y10–12：`copper_side.png` / `osmium_side.png` 按原生 y11/y12（宽面）与 y10（顶面）逐列相对亮度因子重新着色到提亮基色，保留原始交替明暗条纹；铜色采样面平均亮度由 95.3 提升至 128.5、锇色由 119.3 提升至 180.8。`radioactive_side.png` 压缩 7×2 正面：上排按原生条纹因子着色为左右各两列亮锇色，中间三列 x4–6 改为逐像素直接复制原生 `side.png` 同位置 y11 色块（`#696969/#585858/#656565`，顶面 y10 同样取原生同位置），以真实体现普通 QIO 驱动器的铅材质；下排最左 x2 由指示灯覆盖，x3–7 为紧接指示灯后的连续五像素黄色横线，x8 为锇色右边框；顶面/端面同步着色。铜色与化学品（锇色）模型保持恢复后的原生明暗条纹方案，放射物模型保持当前样式（原生铅灰中心像素与下排黄线）。`docs/preview/array_drive_face_comparison.png` 裁剪真实 UV 采样面核对，JSON 模型继续引用上述贴图。客户端加载达到 `Sound engine started`，无缺失模型/Mixin 错误。
 - **清理**：临时研究笔记与客户端预热类在发布构建前删除；发布 JAR 已核对不含 GameTest 与临时内容。
+- **QIO 仪表板数量显示**：`FluidQuantityFormat` 重写为与普通 QIO 相同的公制前缀缩放（`k/M/G/T/P/E/Z/Y`，配合桶单位 B）：不足 1,000 mB 显示整数 `mB`；1 B 至 999.999 B 用四舍五入保留 1 位小数（如 366,807 mB → `366.8B`）；≥1 kB 后自动应用 `kB/MB/GB/TB/PB...` 并沿用原生 `roundDecimals` 的截断式 1 位小数（2,628,160 B → `2.6MB`；999,996,213.13 B → `999.9MB`；1 EB→1.0EB 同理），不再固定使用造成溢出的 `kB`。`GuiSlotScrollMixin` 的槽位数量文本按 `font.width` 自适应缩放至最多 16 像素宽（原 0.6，超宽时在 0.5 以下继续按比例缩小），避免数字越出格子。`exactMillibuckets` 用千分位精确整数 + `mB`；`GuiSlotScrollMixin` 对任意流体/化学品（含 1 mB 等小数量）悬停时都常驻追加“存储数量”行，例如 366,807 mB → `366,807mB`、999,996,213,130 mB → `999,996,213,130mB`。新增 `FluidQuantityFormatTest` 3 个 JUnit 用例覆盖小数量、公制大单位及精确 mB 输出。
 
 ## 手工复核建议
 

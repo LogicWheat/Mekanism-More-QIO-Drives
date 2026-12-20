@@ -56,10 +56,8 @@ public abstract class GuiSlotScrollMixin {
         if (count > 1) {
             Component text = Component.literal(FluidQuantityFormat.format(count));
             Font font = Minecraft.getInstance().font;
-            float scale = 0.6F;
-            if (font.width(text) * scale >= 16.0F) {
-                scale = 0.5F;
-            }
+            float textWidth = font.width(text);
+            float scale = textWidth * 0.6F <= 16.0F ? 0.6F : Math.min(0.5F, 16.0F / textWidth);
             float scaledWidth = font.width(text) * scale;
             float halfLineHeight = font.lineHeight / 2.0F;
             float yAdd = halfLineHeight - halfLineHeight * scale;
@@ -85,10 +83,8 @@ public abstract class GuiSlotScrollMixin {
                     .orElseGet(() -> titleCaseNamespace(namespace));
             lines.add(identity.getTextComponent().copy().withStyle(ChatFormatting.WHITE));
             lines.add(Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-            if (FluidQuantityFormat.isCompact(chemicalSlot.count())) {
-                lines.add(ModLang.FLUID_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
-                        FluidQuantityFormat.exactBuckets(chemicalSlot.count())));
-            }
+            lines.add(ModLang.FLUID_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
+                    FluidQuantityFormat.exactMillibuckets(chemicalSlot.count())));
             graphics.renderTooltip(Minecraft.getInstance().font, lines, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
             ci.cancel();
             return;
@@ -103,12 +99,9 @@ public abstract class GuiSlotScrollMixin {
                 .orElseGet(() -> titleCaseNamespace(namespace));
         lines.add(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE));
         lines.add(Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-        if (FluidQuantityFormat.isCompact(fluidSlot.count())) {
-            // Match Mekanism's extra "Stored count" line for large item stacks, but express
-            // the exact fluid volume in buckets with decimals for fractional buckets.
-            lines.add(ModLang.FLUID_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
-                    FluidQuantityFormat.exactBuckets(fluidSlot.count())));
-        }
+        // Always show the exact stored volume in mB, including for small quantities.
+        lines.add(ModLang.FLUID_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
+                FluidQuantityFormat.exactMillibuckets(fluidSlot.count())));
         graphics.renderTooltip(Minecraft.getInstance().font, lines, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
         ci.cancel();
     }
