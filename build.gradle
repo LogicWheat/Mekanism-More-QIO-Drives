@@ -7,7 +7,7 @@ group = mod_group_id
 version = mod_version
 
 base {
-    archivesName = 'qio-drives'
+    archivesName = 'MekMoreQIODrives'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -95,6 +95,7 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    archiveVersion = ''
     exclude 'dev/qiodrive/gametest/**'
     exclude 'data/qio_drives/structure/**'
     manifest {

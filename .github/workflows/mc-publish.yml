@@ -37,7 +37,7 @@ jobs:
           curseforge-id: 1885857
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
-          files: build/libs/qio-drives-*.jar
+          files: build/libs/MekMoreQIODrives.jar
           version: ${{ github.event.release.tag_name }}
           version-type: release
           name: 'Mekanism: More QIO Drives ${{ github.event.release.tag_name }}'

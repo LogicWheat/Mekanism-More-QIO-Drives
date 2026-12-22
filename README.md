@@ -23,7 +23,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12.1'
 .\gradlew.bat runClient          # 启动开发客户端，需要已准备 run 目录
 ```
 
-- 构建产物：`build/libs/qio-drives-1.1.1.jar`
+- 构建产物：`build/libs/MekMoreQIODrives.jar`
 - JUnit：`src/test/java`，9 个测试
 - GameTest：`src/main/java/dev/qiodrive/gametest`，11 个真实方块实体测试；开发构建中包含，发布 JAR 中排除
 - 可通过 Gradle 属性覆盖依赖版本，例如 `.\gradlew.bat runGameTestServer "-Pmekanism_version=10.7.20.86"`
