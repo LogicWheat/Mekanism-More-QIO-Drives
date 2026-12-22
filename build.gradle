@@ -95,7 +95,7 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
-    exclude 'dev/qiofluiddrive/gametest/**'
+    exclude 'dev/qiodrive/gametest/**'
     exclude 'data/qio_drives/structure/**'
     manifest {
         attributes([

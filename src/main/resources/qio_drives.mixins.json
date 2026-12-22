@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "dev.qiofluiddrive.mixin",
+  "package": "dev.qiodrive.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "qio_drives.refmap.json",
   "mixins": [
