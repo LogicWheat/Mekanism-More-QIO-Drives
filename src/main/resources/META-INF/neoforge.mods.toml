@@ -34,20 +34,6 @@ versionRange="[${mekanism_mod_version},)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.qio_drives]]
-modId="jei"
-type="optional"
-versionRange="[19.19.0.219,)"
-ordering="AFTER"
-side="CLIENT"
-
-[[dependencies.qio_drives]]
-modId="emi"
-type="optional"
-versionRange="[1.1.22,)"
-ordering="AFTER"
-side="CLIENT"
-
 [[mixins]]
 config="qio_drives.mixins.json"
 
