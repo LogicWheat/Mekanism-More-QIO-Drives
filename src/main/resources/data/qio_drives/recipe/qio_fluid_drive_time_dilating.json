@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "fluid"
+    }
+  ],
   "type": "qio_drives:fluid_drive_upgrade",
   "category": "misc",
   "key": {

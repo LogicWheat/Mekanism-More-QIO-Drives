@@ -12,6 +12,48 @@
 - Mekanism 10.7.19.85（必需）
 - JEI 19.x / EMI 1.1.x（可选，用于配方查看器中的流体 / 化学品拖放）
 
+## 配置文件
+
+模组首次启动时自动生成 `config/Mekanism/qio-drives.toml`。修改配置后重启游戏生效。
+
+### 驱动器开关
+
+`[drives]` 分类提供三个布尔值：
+
+| 配置项 | 默认值 | 作用 |
+|---|---|---|
+| `enableFluidDrives` | `true` | 是否启用流体驱动器 |
+| `enableChemicalDrives` | `true` | 是否启用化学品驱动器 |
+| `enableRadioactiveDrives` | `true` | 是否启用 QIO 放射物驱动器 |
+
+设为 `false` 时对应类别的驱动器：
+
+- 对应合成、转换与升级配方不再加载，无法合成
+- 不在创造模式物品栏中显示
+- 不出现在 JEI / EMI / TMRV 等配方查看器的物品列表中
+- 物品仍保持注册，已存在的驱动器不会丢失，仍可读取与取出已有内容
+
+放射物驱动器的转换配方需要同时启用化学品驱动器与放射物驱动器。
+
+### 存储容量与类型上限
+
+`[fluid_drives]`、`[chemical_drives]` 与 `[radioactive_drives]` 分别配置三类驱动器的容量与类型上限；每类均提供四个等级的键：
+
+| 键前缀 | 等级 | 容量键 | 类型键 | 流体默认容量（mB） | 流体默认类型 | 化学品默认容量（mB） | 化学品默认类型 | 放射物默认容量（mB） | 放射物默认类型 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `base` | 基础 | `CapacityMb` | `TypeLimit` | 16,000,000 | 128 | 16,000,000 | 128 | 1,000,000 | 8 |
+| `hyperDense` | 超密集 | `CapacityMb` | `TypeLimit` | 128,000,000 | 256 | 128,000,000 | 256 | 8,000,000 | 16 |
+| `timeDilating` | 时间膨胀 | `CapacityMb` | `TypeLimit` | 1,048,000,000 | 1,024 | 1,048,000,000 | 1,024 | 65,500,000 | 64 |
+| `supermassive` | 超质量 | `CapacityMb` | `TypeLimit` | 16,000,000,000,000 | 8,192 | 16,000,000,000,000 | 8,192 | 1,000,000,000,000 | 512 |
+
+例如基础流体驱动器的键为 `baseCapacityMb` 与 `baseTypeLimit`，超质量放射物驱动器的键为 `supermassiveCapacityMb` 与 `supermassiveTypeLimit`。
+
+- 容量单位为 `mB`，最小为 `1`，最大为 `Long.MAX_VALUE`
+- 类型上限为可存储的不同流体（含组件）/ 化学品数量，最小为 `1`
+- 三类驱动器的容量与类型上限彼此独立配置
+- 调低容量或类型上限不会删除驱动器中已有的超额内容；驱动器保持只读满状态，直到存量低于新的上限后才允许继续存入
+- 驱动器提示、容量聚合、写入校验与 QIO 阵列 LED 满载状态均使用配置中的当前数值
+
 ## 驱动器物品
 
 共添加 12 种驱动器，全部实现 Mekanism 的 `IQIODriveItem`，可直接放入 QIO 驱动器阵列的驱动槽。
@@ -203,6 +245,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12.1'
 src/main/java/dev/qiofluiddrive/
   QIOFluidDrive.java       模组入口
   ModLang.java             提示文本语言键
+  config/                  配置文件定义、运行期缓存值、配方启用条件
   storage/                 驱动器物品与等级（流体 / 化学品 / 放射物）、UUID 索引内容组件、
                            化学品分类校验、QIO 类型缓存载体
   qio/                     QIO 频率容量聚合、驱动阵列与 LED 状态、仪表板存取服务端逻辑、
@@ -211,7 +254,7 @@ src/main/java/dev/qiofluiddrive/
   redstone/                红石适配器流体 / 化学品过滤目标显示与服务端设置
   network/                 仪表板存取、端口过滤同步、快照请求、红石适配器过滤 payload
   upgrade/                 流体 / 化学品（含放射物）驱动器升级配方与序列化器
-  registry/                物品、数据组件、配方序列化器、创造标签页注册
+  registry/                物品、数据组件、配方序列化器、配方条件编解码器、创造标签页注册
   client/                  仪表板虚拟条目与数量图标、客户端流体 / 化学品渲染、
                            原生风格过滤编辑窗口、JEI / EMI 拖放桥、模型缓存
   mixin/                   Mekanism QIO 频率、驱动阵列、仪表板、端口、红石适配器及客户端界面适配

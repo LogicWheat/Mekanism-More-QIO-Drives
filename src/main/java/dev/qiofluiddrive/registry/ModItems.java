@@ -1,14 +1,18 @@
 package dev.qiofluiddrive.registry;
 
 import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.config.QIODrivesConfig;
 import dev.qiofluiddrive.storage.FluidDriveItem;
 import dev.qiofluiddrive.storage.FluidDriveTier;
 import dev.qiofluiddrive.storage.ChemicalDriveItem;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import dev.qiofluiddrive.storage.RadioactiveDriveItem;
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -98,5 +102,51 @@ public final class ModItems {
 
     public static Map<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> radioactiveByTier() {
         return RADIOACTIVE_BY_TIER;
+    }
+
+    /** Default drive stacks belonging to disabled families, used to hide them from recipe viewers. */
+    public static List<ItemStack> disabledDriveStacks() {
+        List<ItemStack> stacks = new ArrayList<>();
+        if (!QIODrivesConfig.isFluidDrivesEnabled()) {
+            for (FluidDriveTier tier : FluidDriveTier.values()) {
+                stacks.add(new ItemStack(get(tier).get()));
+            }
+        }
+        if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
+            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                stacks.add(new ItemStack(getChemical(tier).get()));
+            }
+        }
+        if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
+            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                stacks.add(new ItemStack(getRadioactive(tier).get()));
+            }
+        }
+        return stacks;
+    }
+
+    public static boolean isDriveDisabled(net.minecraft.world.item.Item item) {
+        if (!QIODrivesConfig.isFluidDrivesEnabled()) {
+            for (FluidDriveTier tier : FluidDriveTier.values()) {
+                if (item == get(tier).get()) {
+                    return true;
+                }
+            }
+        }
+        if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
+            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                if (item == getChemical(tier).get()) {
+                    return true;
+                }
+            }
+        }
+        if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
+            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                if (item == getRadioactive(tier).get()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

@@ -7,18 +7,18 @@ import org.junit.jupiter.api.Test;
 class ChemicalDriveTierTest {
     @Test
     void capacitiesMatchMekanismQioDriveTiersConvertedToBuckets() {
-        assertEquals(16_000L, ChemicalDriveTier.BASE.getCapacityBuckets());
-        assertEquals(16_000_000L, ChemicalDriveTier.BASE.getCapacityMb());
-        assertEquals(128, ChemicalDriveTier.BASE.getTypeCapacity());
-        assertEquals(128_000L, ChemicalDriveTier.HYPER_DENSE.getCapacityBuckets());
-        assertEquals(128_000_000L, ChemicalDriveTier.HYPER_DENSE.getCapacityMb());
-        assertEquals(256, ChemicalDriveTier.HYPER_DENSE.getTypeCapacity());
-        assertEquals(1_048_000L, ChemicalDriveTier.TIME_DILATING.getCapacityBuckets());
-        assertEquals(1_048_000_000L, ChemicalDriveTier.TIME_DILATING.getCapacityMb());
-        assertEquals(1_024, ChemicalDriveTier.TIME_DILATING.getTypeCapacity());
-        assertEquals(16_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getCapacityBuckets());
-        assertEquals(16_000_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getCapacityMb());
-        assertEquals(8_192, ChemicalDriveTier.SUPERMASSIVE.getTypeCapacity());
+        assertEquals(16_000L, ChemicalDriveTier.BASE.getDefaultCapacityBuckets());
+        assertEquals(16_000_000L, ChemicalDriveTier.BASE.getDefaultCapacityMb());
+        assertEquals(128, ChemicalDriveTier.BASE.getDefaultTypeCapacity());
+        assertEquals(128_000L, ChemicalDriveTier.HYPER_DENSE.getDefaultCapacityBuckets());
+        assertEquals(128_000_000L, ChemicalDriveTier.HYPER_DENSE.getDefaultCapacityMb());
+        assertEquals(256, ChemicalDriveTier.HYPER_DENSE.getDefaultTypeCapacity());
+        assertEquals(1_048_000L, ChemicalDriveTier.TIME_DILATING.getDefaultCapacityBuckets());
+        assertEquals(1_048_000_000L, ChemicalDriveTier.TIME_DILATING.getDefaultCapacityMb());
+        assertEquals(1_024, ChemicalDriveTier.TIME_DILATING.getDefaultTypeCapacity());
+        assertEquals(16_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getDefaultCapacityBuckets());
+        assertEquals(16_000_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getDefaultCapacityMb());
+        assertEquals(8_192, ChemicalDriveTier.SUPERMASSIVE.getDefaultTypeCapacity());
     }
 
     @Test

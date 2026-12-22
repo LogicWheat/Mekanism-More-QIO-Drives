@@ -1,6 +1,7 @@
 package dev.qiofluiddrive.storage;
 
 import dev.qiofluiddrive.ModLang;
+import dev.qiofluiddrive.config.QIODrivesConfig;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import java.util.List;
 import mekanism.api.text.EnumColor;
@@ -40,12 +41,12 @@ public class RadioactiveDriveItem extends Item implements IQIODriveItem, Chemica
 
     @Override
     public long getCapacityMb() {
-        return tier.getCapacityMb() / 16L;
+        return QIODrivesConfig.radioactiveCapacityMb(tier);
     }
 
     @Override
     public int getTypeCapacity() {
-        return tier.getTypeCapacity() / 16;
+        return QIODrivesConfig.radioactiveTypeLimit(tier);
     }
 
     @Override

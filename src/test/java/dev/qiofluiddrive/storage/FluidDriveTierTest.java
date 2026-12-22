@@ -12,21 +12,21 @@ class FluidDriveTierTest {
         // Mekanism 10.7.19.85 QIODriveTier: count, types
         // BASE 16_000 / 128; HYPER_DENSE 128_000 / 256;
         // TIME_DILATING 1_048_000 / 1_024; SUPERMASSIVE 16_000_000_000 / 8_192.
-        assertEquals(16_000L, FluidDriveTier.BASE.getCapacityBuckets());
-        assertEquals(16_000_000L, FluidDriveTier.BASE.getCapacityMb());
-        assertEquals(128, FluidDriveTier.BASE.getTypeCapacity());
+        assertEquals(16_000L, FluidDriveTier.BASE.getDefaultCapacityBuckets());
+        assertEquals(16_000_000L, FluidDriveTier.BASE.getDefaultCapacityMb());
+        assertEquals(128, FluidDriveTier.BASE.getDefaultTypeCapacity());
 
-        assertEquals(128_000L, FluidDriveTier.HYPER_DENSE.getCapacityBuckets());
-        assertEquals(128_000_000L, FluidDriveTier.HYPER_DENSE.getCapacityMb());
-        assertEquals(256, FluidDriveTier.HYPER_DENSE.getTypeCapacity());
+        assertEquals(128_000L, FluidDriveTier.HYPER_DENSE.getDefaultCapacityBuckets());
+        assertEquals(128_000_000L, FluidDriveTier.HYPER_DENSE.getDefaultCapacityMb());
+        assertEquals(256, FluidDriveTier.HYPER_DENSE.getDefaultTypeCapacity());
 
-        assertEquals(1_048_000L, FluidDriveTier.TIME_DILATING.getCapacityBuckets());
-        assertEquals(1_048_000_000L, FluidDriveTier.TIME_DILATING.getCapacityMb());
-        assertEquals(1_024, FluidDriveTier.TIME_DILATING.getTypeCapacity());
+        assertEquals(1_048_000L, FluidDriveTier.TIME_DILATING.getDefaultCapacityBuckets());
+        assertEquals(1_048_000_000L, FluidDriveTier.TIME_DILATING.getDefaultCapacityMb());
+        assertEquals(1_024, FluidDriveTier.TIME_DILATING.getDefaultTypeCapacity());
 
-        assertEquals(16_000_000_000L, FluidDriveTier.SUPERMASSIVE.getCapacityBuckets());
-        assertEquals(16_000_000_000_000L, FluidDriveTier.SUPERMASSIVE.getCapacityMb());
-        assertEquals(8_192, FluidDriveTier.SUPERMASSIVE.getTypeCapacity());
+        assertEquals(16_000_000_000L, FluidDriveTier.SUPERMASSIVE.getDefaultCapacityBuckets());
+        assertEquals(16_000_000_000_000L, FluidDriveTier.SUPERMASSIVE.getDefaultCapacityMb());
+        assertEquals(8_192, FluidDriveTier.SUPERMASSIVE.getDefaultTypeCapacity());
     }
 
     @Test

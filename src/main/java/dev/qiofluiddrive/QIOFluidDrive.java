@@ -1,6 +1,8 @@
 package dev.qiofluiddrive;
 
 import dev.qiofluiddrive.network.ModNetwork;
+import dev.qiofluiddrive.config.QIODrivesConfig;
+import dev.qiofluiddrive.registry.ModConditions;
 import dev.qiofluiddrive.registry.ModCreativeTabs;
 import dev.qiofluiddrive.registry.ModDataComponents;
 import dev.qiofluiddrive.registry.ModItems;
@@ -20,8 +22,12 @@ public final class QIOFluidDrive {
     public static final String NAMESPACE = MOD_ID;
 
     public QIOFluidDrive(IEventBus modEventBus, ModContainer modContainer) {
+        QIODrivesConfig.register(modContainer);
+        modEventBus.addListener(QIODrivesConfig::onLoading);
+        modEventBus.addListener(QIODrivesConfig::onReloading);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModConditions.CONDITION_CODECS.register(modEventBus);
         ModRecipes.SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);

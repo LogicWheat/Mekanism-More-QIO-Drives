@@ -1,6 +1,7 @@
 package dev.qiofluiddrive.gametest;
 
 import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.config.QIODrivesConfig;
 import dev.qiofluiddrive.port.FluidFilter;
 import dev.qiofluiddrive.port.FluidFilterHolder;
 import dev.qiofluiddrive.port.FluidPortSpeedAccess;
@@ -32,6 +33,7 @@ import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import dev.qiofluiddrive.registry.ModDataComponents;
+import dev.qiofluiddrive.registry.ModCreativeTabs;
 import dev.qiofluiddrive.registry.ModItems;
 import dev.qiofluiddrive.registry.ModRecipes;
 import dev.qiofluiddrive.storage.FluidDriveContents;
@@ -183,7 +185,7 @@ public final class QIOFluidDriveGameTests {
             QIOFrequency frequency = createFrequency(helper, "qio_drives_long");
             FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
             checkEquals(helper, FluidDriveTier.SUPERMASSIVE.getCapacityMb(), storage.getTotalCapacity(), "supermassive capacity");
-            checkEquals(helper, 8_192, storage.getTypeCapacity(), "supermassive type capacity");
+            checkEquals(helper, FluidDriveTier.SUPERMASSIVE.getTypeCapacity(), storage.getTypeCapacity(), "supermassive type capacity");
             FluidStack water = new FluidStack(Fluids.WATER, 1);
             FluidStack lava = new FluidStack(Fluids.LAVA, 1);
             checkEquals(helper, 5_000_000_000L, storage.insert(water, 5_000_000_000L, Action.EXECUTE), "multi-int water insert");
@@ -314,6 +316,9 @@ public final class QIOFluidDriveGameTests {
     @GameTest(template = "empty", templateNamespace = QIOFluidDrive.NAMESPACE)
     public static void recipesAreRegistered(GameTestHelper helper) {
         var manager = helper.getLevel().getServer().getRecipeManager();
+        boolean fluidEnabled = QIODrivesConfig.isFluidDrivesEnabled();
+        boolean chemicalEnabled = QIODrivesConfig.isChemicalDrivesEnabled();
+        boolean radioactiveEnabled = QIODrivesConfig.isRadioactiveDrivesEnabled();
         String[] ids = {
                 "qio_fluid_drive", "qio_fluid_drive_hyper_dense",
                 "qio_fluid_drive_time_dilating", "qio_fluid_drive_supermassive",
@@ -325,9 +330,19 @@ public final class QIOFluidDriveGameTests {
                 "qio_radioactive_drive_supermassive_upgrade"
         };
         for (String path : ids) {
+            boolean expectedPresent;
+            if (path.contains("_radioactive_drive")) {
+                // Radioactive conversion recipes also need a Chemical Drive as their center ingredient.
+                expectedPresent = radioactiveEnabled && (path.endsWith("_upgrade") || chemicalEnabled);
+            } else if (path.contains("_fluid_drive")) {
+                expectedPresent = fluidEnabled;
+            } else {
+                expectedPresent = chemicalEnabled;
+            }
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, path);
             var holder = manager.byKey(id);
-            check(helper, holder.isPresent(), "missing recipe " + id);
+            check(helper, expectedPresent == holder.isPresent(),
+                    "recipe presence for " + id + " with fluid=" + fluidEnabled + " chemical=" + chemicalEnabled + " radioactive=" + radioactiveEnabled);
             if (holder.isPresent()) {
                 var recipe = holder.get().value();
                 check(helper, recipe.getType() == RecipeType.CRAFTING, "recipe is not a crafting recipe: " + id);
@@ -337,11 +352,15 @@ public final class QIOFluidDriveGameTests {
                         "unexpected recipe serializer for " + id);
             }
         }
-        for (String baseId : List.of("qio_fluid_drive", "qio_chemical_drive")) {
-            var recipe = manager.byKey(ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, baseId));
-            boolean hasEnderPearl = recipe.isPresent() && recipe.get().value().getIngredients().stream()
-                    .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.ENDER_PEARL)));
-            check(helper, hasEnderPearl, "base recipe is missing ender pearl: " + baseId);
+        if (fluidEnabled || chemicalEnabled) {
+            for (String baseId : List.of("qio_fluid_drive", "qio_chemical_drive")) {
+                var recipe = manager.byKey(ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE, baseId));
+                if (recipe.isPresent()) {
+                    boolean hasEnderPearl = recipe.get().value().getIngredients().stream()
+                            .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.ENDER_PEARL)));
+                    check(helper, hasEnderPearl, "base recipe is missing ender pearl: " + baseId);
+                }
+            }
         }
         ItemStack leadStack = new ItemStack(BuiltInRegistries.ITEM.get(
                 ResourceLocation.fromNamespaceAndPath("mekanism", "block_lead")));
@@ -350,7 +369,7 @@ public final class QIOFluidDriveGameTests {
         for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
             var recipe = manager.byKey(ResourceLocation.fromNamespaceAndPath(QIOFluidDrive.NAMESPACE,
                     tier.getItemName().replace("chemical_drive", "radioactive_drive")));
-            check(helper, recipe.isPresent(), "missing radioactive conversion recipe for " + tier);
+            check(helper, (radioactiveEnabled && chemicalEnabled) == recipe.isPresent(), "radioactive conversion presence for " + tier);
             if (recipe.isPresent()) {
                 var ingredients = recipe.get().value().getIngredients();
                 checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(leadStack)).count(),
@@ -367,6 +386,28 @@ public final class QIOFluidDriveGameTests {
                 check(helper, net.minecraft.core.component.DataComponentPatch.EMPTY.equals(new ItemStack(item).getComponentsPatch()),
                         "default drive stack must not carry explicit custom components: " + id);
             }
+        }
+        // Creative tab visibility must follow the three family switches while all 12 items stay registered.
+        var params = new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                helper.getLevel().getServer().getWorldData().enabledFeatures(), true, helper.getLevel().registryAccess());
+        ModCreativeTabs.MAIN.get().buildContents(params);
+        var displayed = ModCreativeTabs.MAIN.get().getDisplayItems();
+        int expectedCount = (fluidEnabled ? 4 : 0) + (chemicalEnabled ? 4 : 0) + (radioactiveEnabled ? 4 : 0);
+        checkEquals(helper, expectedCount, displayed.size(), "creative tab drive count");
+        for (FluidDriveItem item : new FluidDriveItem[]{
+                ModItems.QIO_FLUID_DRIVE.get(), ModItems.HYPER_DENSE_QIO_FLUID_DRIVE.get(),
+                ModItems.TIME_DILATING_QIO_FLUID_DRIVE.get(), ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()}) {
+            check(helper, fluidEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "fluid creative visibility " + item);
+        }
+        for (ChemicalDriveItem item : new ChemicalDriveItem[]{
+                ModItems.QIO_CHEMICAL_DRIVE.get(), ModItems.HYPER_DENSE_QIO_CHEMICAL_DRIVE.get(),
+                ModItems.TIME_DILATING_QIO_CHEMICAL_DRIVE.get(), ModItems.SUPERMASSIVE_QIO_CHEMICAL_DRIVE.get()}) {
+            check(helper, chemicalEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "chemical creative visibility " + item);
+        }
+        for (RadioactiveDriveItem item : new RadioactiveDriveItem[]{
+                ModItems.QIO_RADIOACTIVE_DRIVE.get(), ModItems.HYPER_DENSE_QIO_RADIOACTIVE_DRIVE.get(),
+                ModItems.TIME_DILATING_QIO_RADIOACTIVE_DRIVE.get(), ModItems.SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE.get()}) {
+            check(helper, radioactiveEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "radioactive creative visibility " + item);
         }
         helper.succeed();
     }
@@ -414,7 +455,7 @@ public final class QIOFluidDriveGameTests {
             check(helper, storage != null, "chemical storage missing from QIO frequency");
             checkEquals(helper, 1, storage.getDriveCount(), "chemical drive count");
             checkEquals(helper, ChemicalDriveTier.BASE.getCapacityMb(), storage.getTotalCapacity(), "base chemical capacity");
-            checkEquals(helper, 128, storage.getTypeCapacity(), "base chemical type capacity");
+            checkEquals(helper, ChemicalDriveTier.BASE.getTypeCapacity(), storage.getTypeCapacity(), "base chemical type capacity");
             Holder<Chemical> oxygen = MekanismChemicals.OXYGEN.get().getAsHolder();
             Holder<Chemical> hydrogen = MekanismChemicals.HYDROGEN.get().getAsHolder();
             ChemicalStack oxygenStack = new ChemicalStack(oxygen, 1);
@@ -451,7 +492,7 @@ public final class QIOFluidDriveGameTests {
             checkEquals(helper, 5_001_000L, after.totalAmount(), "chemical upgrade preserved total");
             checkEquals(helper, 2, after.typeCount(), "chemical upgrade preserved types");
             array.getDriveSlots().get(0).setStack(upgraded);
-            checkEquals(helper, 128_000_000L, storage.getTotalCapacity(), "upgraded chemical capacity");
+            checkEquals(helper, ChemicalDriveTier.HYPER_DENSE.getCapacityMb(), storage.getTotalCapacity(), "upgraded chemical capacity");
             checkEquals(helper, 5_000_000L, storage.getStored(oxygenStack), "oxygen preserved");
             checkEquals(helper, 1_000, storage.getStored(hydrogenStack), "hydrogen preserved");
             helper.succeed();

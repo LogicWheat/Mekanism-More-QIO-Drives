@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "radioactive"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "chemical"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {

@@ -1,5 +1,7 @@
 package dev.qiofluiddrive.storage;
 
+import dev.qiofluiddrive.config.QIODrivesConfig;
+
 /**
  * Tiers mirror Mekanism's {@code QIODriveTier} one-for-one. Every item in the
  * upstream drive becomes one bucket (1,000 mB) of fluid in the fluid drive.
@@ -37,15 +39,27 @@ public enum FluidDriveTier {
 
     /** Number of QIO Drive items this tier corresponds to. */
     public long getCapacityBuckets() {
-        return capacityBuckets;
+        return getCapacityMb() / MB_PER_BUCKET;
     }
 
-    /** Fluid capacity, in millibuckets. */
+    /** Fluid capacity, in millibuckets, as configured in {@code config/Mekanism/qio-drives.toml}. */
     public long getCapacityMb() {
-        return capacityMb;
+        return QIODrivesConfig.fluidCapacityMb(this);
     }
 
     public int getTypeCapacity() {
+        return QIODrivesConfig.fluidTypeLimit(this);
+    }
+
+    public long getDefaultCapacityMb() {
+        return capacityMb;
+    }
+
+    public long getDefaultCapacityBuckets() {
+        return capacityBuckets;
+    }
+
+    public int getDefaultTypeCapacity() {
         return typeCapacity;
     }
 

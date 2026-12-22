@@ -7,6 +7,7 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.qiofluiddrive.network.SetRedstoneAdapterFilterPayload;
+import dev.qiofluiddrive.registry.ModItems;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
 import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.api.chemical.ChemicalStack;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -30,6 +32,7 @@ public final class QIOFluidDriveEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         // EMI dispatches class keys by exact screen class, so use a generic handler.
         registry.addGenericDragDropHandler(new EmiFluidDropHandler());
+        registry.removeEmiStacks(stack -> stack.getKey() instanceof Item item && ModItems.isDriveDisabled(item));
     }
 
     private static final class EmiFluidDropHandler implements EmiDragDropHandler<Screen> {

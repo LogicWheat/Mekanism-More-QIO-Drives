@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "radioactive"
+    }
+  ],
   "type": "qio_drives:chemical_drive_upgrade",
   "category": "misc",
   "key": {

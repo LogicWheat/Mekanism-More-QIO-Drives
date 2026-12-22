@@ -60,7 +60,7 @@ public abstract class TileEntityQIODriveArrayMixin {
         if (amount >= capacity) {
             return DriveStatus.FULL;
         }
-        if (types >= typeCapacity || amount >= capacity * 3L / 4L) {
+        if (types >= typeCapacity || amount >= capacity - capacity / 4L) {
             return DriveStatus.NEAR_FULL;
         }
         return DriveStatus.READY;

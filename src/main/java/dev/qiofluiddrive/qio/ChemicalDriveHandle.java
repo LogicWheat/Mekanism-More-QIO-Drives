@@ -35,9 +35,6 @@ final class ChemicalDriveHandle {
                 totalAmount = saturatedAdd(totalAmount, stored.amount());
             }
         }
-        if (totalAmount > getCapacity()) {
-            trimToCapacity();
-        }
     }
 
     @Nullable
@@ -115,23 +112,6 @@ final class ChemicalDriveHandle {
             persist();
         }
         return removed;
-    }
-
-    private void trimToCapacity() {
-        long over = totalAmount - getCapacity();
-        var iterator = amounts.entrySet().iterator();
-        while (over > 0 && iterator.hasNext()) {
-            var entry = iterator.next();
-            long take = Math.min(over, entry.getValue());
-            long left = entry.getValue() - take;
-            over -= take;
-            if (left == 0) {
-                iterator.remove();
-            } else {
-                entry.setValue(left);
-            }
-        }
-        totalAmount = Math.min(totalAmount, getCapacity());
     }
 
     private void persist() {

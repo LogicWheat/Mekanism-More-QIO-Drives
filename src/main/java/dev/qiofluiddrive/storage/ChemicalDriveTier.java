@@ -1,5 +1,7 @@
 package dev.qiofluiddrive.storage;
 
+import dev.qiofluiddrive.config.QIODrivesConfig;
+
 /** Tiers mirror Mekanism's QIODriveTier; one item becomes one bucket (1,000 mB) of chemical. */
 public enum ChemicalDriveTier {
     BASE("qio_chemical_drive", 0x5FFFB8, 16_000L, 128),
@@ -35,11 +37,24 @@ public enum ChemicalDriveTier {
         return capacityBuckets;
     }
 
+    /** Chemical capacity, in millibuckets, as configured in {@code config/Mekanism/qio-drives.toml}. */
     public long getCapacityMb() {
-        return capacityMb;
+        return QIODrivesConfig.chemicalCapacityMb(this);
     }
 
     public int getTypeCapacity() {
+        return QIODrivesConfig.chemicalTypeLimit(this);
+    }
+
+    public long getDefaultCapacityMb() {
+        return capacityMb;
+    }
+
+    public long getDefaultCapacityBuckets() {
+        return capacityBuckets;
+    }
+
+    public int getDefaultTypeCapacity() {
         return typeCapacity;
     }
 

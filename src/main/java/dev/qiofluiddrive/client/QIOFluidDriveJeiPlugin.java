@@ -2,7 +2,9 @@ package dev.qiofluiddrive.client;
 
 import dev.qiofluiddrive.QIOFluidDrive;
 import dev.qiofluiddrive.network.SetRedstoneAdapterFilterPayload;
+import dev.qiofluiddrive.registry.ModItems;
 import java.util.List;
+import mezz.jei.api.constants.VanillaTypes;
 import mekanism.client.gui.qio.GuiQIOFilterHandler;
 import mekanism.client.gui.qio.GuiQIORedstoneAdapter;
 import mekanism.api.chemical.ChemicalStack;
@@ -10,9 +12,11 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -34,6 +38,14 @@ public final class QIOFluidDriveJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(GuiQIOFilterHandler.class, new FluidFilterGhostHandler());
         registration.addGhostIngredientHandler(GuiQIORedstoneAdapter.class, new RedstoneAdapterGhostHandler());
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        List<ItemStack> hidden = ModItems.disabledDriveStacks();
+        if (!hidden.isEmpty()) {
+            runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
+        }
     }
 
     private static final class FluidFilterGhostHandler implements IGhostIngredientHandler<GuiQIOFilterHandler> {

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "fluid"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {

@@ -1,6 +1,7 @@
 package dev.qiofluiddrive.registry;
 
 import dev.qiofluiddrive.QIOFluidDrive;
+import dev.qiofluiddrive.config.QIODrivesConfig;
 import dev.qiofluiddrive.storage.FluidDriveTier;
 import dev.qiofluiddrive.storage.ChemicalDriveTier;
 import net.minecraft.core.registries.Registries;
@@ -22,14 +23,20 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.qio_drives.main"))
                     .icon(() -> new ItemStack(ModItems.SUPERMASSIVE_QIO_FLUID_DRIVE.get()))
                     .displayItems((params, output) -> {
-                        for (FluidDriveTier tier : FluidDriveTier.values()) {
-                            output.accept(ModItems.get(tier).get());
+                        if (QIODrivesConfig.isFluidDrivesEnabled()) {
+                            for (FluidDriveTier tier : FluidDriveTier.values()) {
+                                output.accept(ModItems.get(tier).get());
+                            }
                         }
-                        for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                            output.accept(ModItems.getChemical(tier).get());
+                        if (QIODrivesConfig.isChemicalDrivesEnabled()) {
+                            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                                output.accept(ModItems.getChemical(tier).get());
+                            }
                         }
-                        for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                            output.accept(ModItems.getRadioactive(tier).get());
+                        if (QIODrivesConfig.isRadioactiveDrivesEnabled()) {
+                            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                                output.accept(ModItems.getRadioactive(tier).get());
+                            }
                         }
                     })
                     .build());
