@@ -1,4 +1,4 @@
-# QIO Drives
+# Mekanism: More QIO Drives
 
 Mekanism 1.21.1 附属模组。Loader ID 与资源命名空间为 `qio_drives`，Java 根包为 `dev.qiodrive`。
 

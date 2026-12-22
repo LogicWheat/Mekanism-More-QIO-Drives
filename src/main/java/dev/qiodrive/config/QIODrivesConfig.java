@@ -58,7 +58,7 @@ public final class QIODrivesConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.comment("QIO Drives common configuration. Edit while the game is closed; changes apply on next launch.")
+        builder.comment("Mekanism: More QIO Drives common configuration. Edit while the game is closed; changes apply on next launch.")
                 .push("drives");
         ENABLE_FLUID_DRIVES = builder
                 .comment("Enable Fluid Drives. When false, Fluid Drives cannot be crafted and are hidden from the creative tab and recipe viewers. Existing drives remain registered and keep their contents.")

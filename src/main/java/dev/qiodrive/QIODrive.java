@@ -12,7 +12,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 
 /**
- * QIO Drives: fluid, chemical, and radioactive material storage for Mekanism's Quantum Item Orchestration system.
+ * Mekanism: More QIO Drives: fluid, chemical, and radioactive material storage for Mekanism's Quantum Item Orchestration system.
  */
 @Mod(QIODrive.MOD_ID)
 public final class QIODrive {

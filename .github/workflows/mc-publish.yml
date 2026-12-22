@@ -40,7 +40,7 @@ jobs:
           files: build/libs/qio-drives-*.jar
           version: ${{ github.event.release.tag_name }}
           version-type: release
-          name: QIO Drives ${{ github.event.release.tag_name }}
+          name: 'Mekanism: More QIO Drives ${{ github.event.release.tag_name }}'
           changelog: ${{ github.event.release.body }}
           environment: 'client | server'
           loaders: neoforge
