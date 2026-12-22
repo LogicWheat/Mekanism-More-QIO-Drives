@@ -3,6 +3,7 @@ build/
 *.log
 run/
 run-gametest/
+docs/
 libs/
 .idea/
 *.iml
