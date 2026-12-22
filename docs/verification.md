@@ -9,9 +9,9 @@
 | Loader modId | `qio_drives` |
 | 资源 / 数据包 / 语言键 / payload 命名空间 | `qio_drives` |
 | 显示名称 / 工具提示来源名称 | `QIO Drives` |
-| 版本 / 许可 | `1.1.0` / MIT |
+| 版本 / 许可 | `1.1.1` / MIT |
 | 作者 | LogicWheat |
-| 产物 | `build/libs/qio-drives-1.1.0.jar`，266,546 字节、212 个条目 |
+| 产物 | `build/libs/qio-drives-1.1.1.jar`，266,545 字节、212 个条目 |
 
 旧的 `qio_fluid_drive` Loader ID、资源目录、模型引用、配方 ID、语言键和 mixin 配置引用均已迁移为 `qio_drives`。物品注册 ID 统一为“驱动器类型 + 等级后缀”：基础级保持 `qio_fluid_drive`、`qio_chemical_drive`、`qio_radioactive_drive`；非基础级为 `qio_fluid_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_chemical_drive_hyper_dense` / `_time_dilating` / `_supermassive`、`qio_radioactive_drive_hyper_dense` / `_time_dilating` / `_supermassive`，贴图/模型/配方文件名同步重命名。不再存在任何 `<tier>_qio_<family>_drive` 形式的旧物品 ID 或资源文件；按要求不提供旧物品 ID 到新 ID 的迁移兼容，旧存档中的旧命名空间/旧顺序 ID 物品不会自动映射。
 
@@ -41,7 +41,7 @@
 
 ## 本轮实现与修复要点
 
-- **Loader / namespace 重命名**：Gradle 属性、制品名、根项目名、`neoforge.mods.toml`、资源/数据目录、mixin 配置文件名及引用、所有注册/网络/语言键改为 `qio_drives`；显示名改 `QIO Drives`，1.1.0 制品为 `qio-drives-1.1.0.jar`。旧 `qio_fluid_drive` 物品注册名经专门修复保留，避免流体物品被误重命名。
+- **Loader / namespace 重命名**：Gradle 属性、制品名、根项目名、`neoforge.mods.toml`、资源/数据目录、mixin 配置文件名及引用、所有注册/网络/语言键改为 `qio_drives`；显示名改 `QIO Drives`，1.1.1 制品为 `qio-drives-1.1.1.jar`。旧 `qio_fluid_drive` 物品注册名经专门修复保留，避免流体物品被误重命名。
 - **四种化学品驱动器**：`ChemicalDriveItem` + `ChemicalDriveContents`（`Holder<Chemical>` + 精确 `long mB`）+ 四档容量/类型；DataComponent 持久化与网络同步；升级配方；创造标签；方块提示灰/蓝原生配色与 `mB`。
 - **QIO 频率整合**：`QIOFrequencyMixin` 同时维护流体/化学品存储；`ChemicalFrequencyStorage` 按驱动器汇总条目，支持模拟/执行插入抽取、精确长整型、拆出回收与重插恢复。
 - **锇色材质**：`generate_assets.py` 从 `ingot_osmium.png` 的实采样色带重着色四级外壳，保留 LED、金色触点和阴影；生成 4 个物品模型、4 个阵列 LED/离线模型和 `osmium_side.png`；预览见 `docs/preview/osmium_drive_icons_comparison.png`、`osmium_array_side_comparison.png`。
@@ -70,7 +70,7 @@
 
 ## 手工复核建议
 
-客户端的像素位置、鼠标拖拽和真实网络容器动作无法由服务端 GameTest 完全替代，建议用 `qio-drives-1.1.0.jar` 实机检查：
+客户端的像素位置、鼠标拖拽和真实网络容器动作无法由服务端 GameTest 完全替代，建议用 `qio-drives-1.1.1.jar` 实机检查：
 
 1. `/give` 或创造标签取得四种铜色流体驱动器与四种锇色化学品驱动器；确认名称空格、颜色、提示容量 mB/类型、锇色高光与阵列内模型。
 2. QIO 仪表板：存水/氧气后确认条目、数量 B/mB、大额精确桶数提示；空手左键化学品图标应完全无动作；拿滴管/储罐左键盛出；右键倒入；流体原有左键取流体/空手取桶仍正常。

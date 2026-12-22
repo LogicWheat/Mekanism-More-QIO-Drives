@@ -234,7 +234,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12.1'
 .\gradlew.bat runClient           # 开发客户端，需要已准备 run 目录
 ```
 
-- `clean build` 执行编译、JUnit 单元测试与打包，产物为 `build/libs/qio-drives-1.1.0.jar`。
+- `clean build` 执行编译、JUnit 单元测试与打包，产物为 `build/libs/qio-drives-1.1.1.jar`。
 - JUnit 测试覆盖流体 / 化学品驱动等级与容量换算，以及仪表板数量格式化。
 - GameTest 使用真实方块实体服务器验证驱动器容量与存储生命周期、升级保留内容、仪表板存取、端口过滤与路由、红石适配器过滤等集成行为。
 - 开发客户端同时加载 Mekanism、JEI 与 EMI 进行验证。
