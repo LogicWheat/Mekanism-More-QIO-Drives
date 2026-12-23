@@ -257,7 +257,8 @@ def is_extras_original_material(x: int, y: int) -> bool:
     The staircase advances 4 columns over 7 rows (about 60 degrees from horizontal), meeting the
     leftmost gold tooth near the bottom and the upper-right area at the top.
     """
-    limits = (9, 8, 8, 7, 7, 6, 6, 5)
+    # Shift the 60-degree staircase two columns left relative to the previous position.
+    limits = (7, 6, 6, 5, 5, 4, 4, 3)
     return 4 <= y <= 11 and x <= limits[y - 4]
 
 
