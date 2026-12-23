@@ -252,8 +252,18 @@ def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
 
 
 def is_extras_original_material(x: int, y: int) -> bool:
-    """True on the upper-left higher-tier side of the 45-degree '/' boundary (shifted two pixels left)."""
-    return 4 <= y <= 11 and x + y <= 13
+    """True on the upper-left higher-tier side of a 60-degree '/' boundary across the drive body.
+
+    The staircase advances 4 columns over 7 rows (about 60 degrees from horizontal), meeting the
+    leftmost gold tooth near the bottom and the upper-right area at the top.
+    """
+    limits = (9, 8, 8, 7, 7, 6, 6, 5)
+    return 4 <= y <= 11 and x <= limits[y - 4]
+
+
+def is_extras_original_corner(x: int, y: int) -> bool:
+    """Bottom-left and bottom-right casing blocks stay identical to the original Extras drive."""
+    return 4 <= y <= 11 and y >= 9 and (x <= 4 or x >= 12)
 
 
 def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
@@ -264,7 +274,11 @@ def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Imag
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
-            keep_original = is_extras_top_bar(x, y) or is_extras_original_material(x, y)
+            keep_original = (
+                is_extras_top_bar(x, y)
+                or is_extras_original_material(x, y)
+                or is_extras_original_corner(x, y)
+            )
             pixel = (original if keep_original else family).getpixel((x, y))
             if pixel[3] == 0:
                 continue
