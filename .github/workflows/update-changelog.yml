@@ -1,0 +1,96 @@
+name: update-changelog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Modrinth and CurseForge changelogs for 1.2.1
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+          import uuid
+
+          CHANGELOG = """# QIO Drives 1.2.1
+
+          ## 新增
+
+          - 为 QIO 仪表板左键直接取出流体桶的操作添加对应流体的装桶音效。
+
+          ## 更改
+
+          - 左键点击已有的流体或化学品过滤器现在会打开编辑窗口，可修改或删除已有过滤项。
+
+          ---
+
+          # QIO Drives 1.2.1 — English Changelog
+
+          ## Added
+
+          - Added the matching fluid bucket-fill sound when withdrawing a filled bucket directly from the QIO Dashboard.
+
+          ## Changed
+
+          - Left-clicking an existing fluid or chemical filter now opens its edit window, allowing the filter to be changed or deleted.
+          """.strip("\n")
+
+          # Modrinth: find the 1.2.1 version and patch only its changelog.
+          modrinth_token = os.environ["MODRINTH_TOKEN"]
+          mr_headers = {"Authorization": modrinth_token, "Accept": "application/json", "User-Agent": "LogicWheat-QIODrives-Release"}
+          versions = json.load(urllib.request.urlopen(urllib.request.Request(
+              "https://api.modrinth.com/v2/project/PozrLGsW/version", headers=mr_headers), timeout=30))
+          target = next((v for v in versions if v.get("version_number") == "1.2.1"), None)
+          if target is None:
+              print("Modrinth 1.2.1 version not found; available:", [v.get("version_number") for v in versions], file=sys.stderr)
+              sys.exit(1)
+          mr_id = target["id"]
+          print("Modrinth version id:", mr_id, "name:", target.get("name"))
+          payload = json.dumps({"changelog": CHANGELOG}).encode("utf-8")
+          req = urllib.request.Request(
+              f"https://api.modrinth.com/v2/version/{mr_id}", data=payload, method="PATCH",
+              headers={**mr_headers, "Content-Type": "application/json"})
+          updated = json.load(urllib.request.urlopen(req, timeout=30))
+          print("Modrinth changelog updated:", updated.get("changelog") == CHANGELOG, "version:", updated.get("version_number"))
+
+          # CurseForge: amend the uploaded 1.2.1 file's changelog through the author upload API.
+          cf_token = os.environ["CURSEFORGE_TOKEN"]
+          metadata = {
+              "fileID": 10555557,
+              "changelog": CHANGELOG,
+              "changelogType": "markdown",
+              "displayName": "Mekanism: More QIO Drives 1.2.1",
+          }
+          boundary = "----qiodrives" + uuid.uuid4().hex
+          body = (
+              f"--{boundary}\r\n"
+              'Content-Disposition: form-data; name="metadata"\r\n'
+              "Content-Type: application/json; charset=utf-8\r\n\r\n"
+          ).encode("utf-8") + json.dumps(metadata, ensure_ascii=False).encode("utf-8") + f"\r\n--{boundary}--\r\n".encode("utf-8")
+          cf_req = urllib.request.Request(
+              "https://minecraft.curseforge.com/api/projects/1885857/update-file",
+              data=body, method="POST",
+              headers={
+                  "X-Api-Token": cf_token,
+                  "Content-Type": f"multipart/form-data; boundary={boundary}",
+                  "Content-Length": str(len(body)),
+                  "User-Agent": "LogicWheat-QIODrives-Release",
+              })
+          try:
+              cf_result = urllib.request.urlopen(cf_req, timeout=60).read().decode("utf-8", "replace")
+              print("CurseForge update response:", cf_result[:500])
+          except urllib.error.HTTPError as e:
+              print("CurseForge HTTP error:", e.code, e.read().decode("utf-8", "replace")[:1000], file=sys.stderr)
+              sys.exit(1)
+          PY
