@@ -20,7 +20,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12.1'
 
 .\gradlew.bat clean build        # 编译、JUnit 测试与打包
 .\gradlew.bat test               # 仅运行 JUnit 单元测试
-.\gradlew.bat runGameTestServer  # 运行 GameTest，需要 run-gametest/eula.txt
+.\gradlew.bat runGameTestServer  # 运行 GameTest，需要 run/eula.txt
 .\gradlew.bat runClient          # 启动开发客户端，需要已准备 run 目录
 ```
 
