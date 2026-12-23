@@ -19,10 +19,10 @@
   "category": "misc",
   "key": {
     "L": {
-      "tag": "c:alloys/infinite"
+      "item": "mekanism:block_lead"
     },
     "C": {
-      "item": "mekanism_extras:infinite_control_circuit"
+      "item": "mekanism:ultimate_control_circuit"
     },
     "D": {
       "item": "qio_drives:qio_chemical_drive_singularity"

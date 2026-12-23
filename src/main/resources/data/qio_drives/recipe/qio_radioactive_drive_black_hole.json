@@ -19,10 +19,10 @@
   "category": "misc",
   "key": {
     "L": {
-      "tag": "c:alloys/cosmic"
+      "item": "mekanism:block_lead"
     },
     "C": {
-      "item": "mekanism_extras:cosmic_control_circuit"
+      "item": "mekanism:ultimate_control_circuit"
     },
     "D": {
       "item": "qio_drives:qio_chemical_drive_black_hole"

@@ -385,24 +385,10 @@ public final class QIODriveGameTests {
             check(helper, (radioactiveEnabled && chemicalEnabled && available) == recipe.isPresent(), "radioactive conversion presence for " + tier);
             if (recipe.isPresent()) {
                 var ingredients = recipe.get().value().getIngredients();
-                if (tier.ordinal() < 4) {
-                    checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(leadStack)).count(),
-                            "radioactive conversion lead block count for " + tier);
-                    checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(circuitStack)).count(),
-                            "radioactive conversion circuit count for " + tier);
-                } else {
-                    String extrasMaterial = switch (tier) {
-                        case COLLAPSE -> "absolute";
-                        case GAMMA -> "supreme";
-                        case BLACK_HOLE -> "cosmic";
-                        case SINGULARITY -> "infinite";
-                        default -> tier.name().toLowerCase(Locale.ROOT);
-                    };
-                    ItemStack extrasCircuit = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
-                            "mekanism_extras", extrasMaterial + "_control_circuit")));
-                    checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(extrasCircuit)).count(),
-                            "radioactive conversion Extras control circuit count for " + tier);
-                }
+                checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(leadStack)).count(),
+                        "radioactive conversion lead block count for " + tier);
+                checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(circuitStack)).count(),
+                        "radioactive conversion ultimate circuit count for " + tier);
                 check(helper, ingredients.stream().anyMatch(ingredient -> ingredient.test(new ItemStack(ModItems.getChemical(tier).get()))),
                         "radioactive conversion missing same-tier chemical drive for " + tier);
             }
