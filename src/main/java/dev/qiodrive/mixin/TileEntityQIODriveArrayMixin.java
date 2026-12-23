@@ -3,8 +3,10 @@ package dev.qiodrive.mixin;
 import dev.qiodrive.qio.FluidDriveModelProperties;
 import dev.qiodrive.storage.ChemicalDriveAccess;
 import dev.qiodrive.storage.ChemicalDriveContents;
+import dev.qiodrive.storage.ChemicalDriveItem;
 import dev.qiodrive.storage.FluidDriveContents;
 import dev.qiodrive.storage.FluidDriveItem;
+import dev.qiodrive.storage.RadioactiveDriveItem;
 import java.util.Arrays;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.content.qio.QIODriveData;
@@ -84,7 +86,7 @@ public abstract class TileEntityQIODriveArrayMixin {
             ItemStack stack = slot.getStack();
             QIODriveData nativeData = frequency == null ? null : frequency.getDriveData(slot.getKey());
             if (stack.getItem() instanceof FluidDriveItem drive) {
-                newFluidMask[i] = 1;
+                newFluidMask[i] = (byte) (drive.getFluidTier().ordinal() + 1);
                 anyFluid = true;
                 if (nativeData != null) {
                     FluidDriveContents contents = drive.getContents(stack);
@@ -93,11 +95,17 @@ public abstract class TileEntityQIODriveArrayMixin {
                     driveStatus[i] = status.status();
                 }
             } else if (stack.getItem() instanceof ChemicalDriveAccess drive) {
+                int tierCode = 1;
+                if (drive instanceof ChemicalDriveItem chemical) {
+                    tierCode = chemical.getChemicalTier().ordinal() + 1;
+                } else if (drive instanceof RadioactiveDriveItem radioactive) {
+                    tierCode = radioactive.getChemicalTier().ordinal() + 1;
+                }
                 if (drive.isRadioactiveOnly()) {
-                    newRadioactiveMask[i] = 1;
+                    newRadioactiveMask[i] = (byte) tierCode;
                     anyRadioactive = true;
                 } else {
-                    newChemicalMask[i] = 1;
+                    newChemicalMask[i] = (byte) tierCode;
                     anyChemical = true;
                 }
                 if (nativeData != null) {

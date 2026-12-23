@@ -53,13 +53,13 @@ public abstract class ExtensionBakedModelMixin {
         List<BakedQuad> result = new ArrayList<>(original);
         boolean added = qioDrives$appendMask(result, state, side, rand, renderType, data,
                 FluidDriveModelProperties.FLUID_DRIVE_MASK, FluidDriveModelProperties.FLUID_DRIVE_STATUS,
-                QIOFluidModelCache.INSTANCE.COPPER_DRIVES);
+                QIOFluidModelCache.INSTANCE.COPPER_DRIVES, QIOFluidModelCache.INSTANCE.FLUID_EXTRAS_DRIVES);
         added |= qioDrives$appendMask(result, state, side, rand, renderType, data,
                 FluidDriveModelProperties.CHEMICAL_DRIVE_MASK, FluidDriveModelProperties.CHEMICAL_DRIVE_STATUS,
-                QIOFluidModelCache.INSTANCE.OSMIUM_DRIVES);
+                QIOFluidModelCache.INSTANCE.OSMIUM_DRIVES, QIOFluidModelCache.INSTANCE.CHEMICAL_EXTRAS_DRIVES);
         added |= qioDrives$appendMask(result, state, side, rand, renderType, data,
                 FluidDriveModelProperties.RADIOACTIVE_DRIVE_MASK, FluidDriveModelProperties.RADIOACTIVE_DRIVE_STATUS,
-                QIOFluidModelCache.INSTANCE.RADIOACTIVE_DRIVES);
+                QIOFluidModelCache.INSTANCE.RADIOACTIVE_DRIVES, QIOFluidModelCache.INSTANCE.RADIOACTIVE_EXTRAS_DRIVES);
         if (added) {
             cir.setReturnValue(result);
         }
@@ -70,7 +70,7 @@ public abstract class ExtensionBakedModelMixin {
             RandomSource rand, @Nullable RenderType renderType, ModelData data,
             net.neoforged.neoforge.client.model.data.ModelProperty<byte[]> maskProperty,
             net.neoforged.neoforge.client.model.data.ModelProperty<byte[]> statusProperty,
-            JSONModelData[] models) {
+            JSONModelData[] baseModels, JSONModelData[][] extrasModels) {
         byte[] mask = data.get(maskProperty);
         byte[] statuses = data.get(statusProperty);
         if (mask == null || statuses == null) {
@@ -89,7 +89,16 @@ public abstract class ExtensionBakedModelMixin {
         QuadTransformation rotation = QuadTransformation.rotate(Attribute.getFacing(state));
         boolean added = false;
         for (int i = 0; i < Math.min(mask.length, qioDrives$PLACEMENTS.length); i++) {
-            if (mask[i] == 0) {
+            int tierCode = mask[i] & 0xFF;
+            if (tierCode == 0) {
+                continue;
+            }
+            JSONModelData[] models;
+            if (tierCode >= 1 && tierCode <= 4) {
+                models = baseModels;
+            } else if (tierCode >= 5 && tierCode <= 8) {
+                models = extrasModels[tierCode - 5];
+            } else {
                 continue;
             }
             int statusIndex = statuses.length > i ? statuses[i] & 0xFF : 0;
