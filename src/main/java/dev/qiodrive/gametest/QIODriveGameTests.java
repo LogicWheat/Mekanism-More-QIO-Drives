@@ -332,15 +332,15 @@ public final class QIODriveGameTests {
                 "qio_radioactive_drive_hyper_dense_upgrade", "qio_radioactive_drive_time_dilating_upgrade",
                 "qio_radioactive_drive_supermassive_upgrade"
         ));
-        for (String extrasTier : List.of("absolute", "supreme", "cosmic", "infinite")) {
+        for (String extrasTier : List.of("collapse", "gamma", "black_hole", "singularity")) {
             ids.add("qio_fluid_drive_" + extrasTier);
             ids.add("qio_chemical_drive_" + extrasTier);
             ids.add("qio_radioactive_drive_" + extrasTier);
             ids.add("qio_radioactive_drive_" + extrasTier + "_upgrade");
         }
         for (String path : ids) {
-            boolean extrasRecipe = path.contains("_absolute") || path.contains("_supreme")
-                    || path.contains("_cosmic") || path.contains("_infinite");
+            boolean extrasRecipe = path.contains("_collapse") || path.contains("_gamma")
+                    || path.contains("_black_hole") || path.contains("_singularity");
             boolean expectedPresent;
             if (path.contains("_radioactive_drive")) {
                 // Radioactive conversion recipes also need a Chemical Drive as their center ingredient.
@@ -391,8 +391,15 @@ public final class QIODriveGameTests {
                     checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(circuitStack)).count(),
                             "radioactive conversion circuit count for " + tier);
                 } else {
+                    String extrasMaterial = switch (tier) {
+                        case COLLAPSE -> "absolute";
+                        case GAMMA -> "supreme";
+                        case BLACK_HOLE -> "cosmic";
+                        case SINGULARITY -> "infinite";
+                        default -> tier.name().toLowerCase(Locale.ROOT);
+                    };
                     ItemStack extrasCircuit = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
-                            "mekanism_extras", tier.name().toLowerCase(Locale.ROOT) + "_control_circuit")));
+                            "mekanism_extras", extrasMaterial + "_control_circuit")));
                     checkEquals(helper, 4, ingredients.stream().filter(ingredient -> ingredient.test(extrasCircuit)).count(),
                             "radioactive conversion Extras control circuit count for " + tier);
                 }
@@ -729,7 +736,7 @@ public final class QIODriveGameTests {
             checkEquals(helper, 4, ModItems.byTier().size(), "fluid tiers without Mekanism Extras");
             checkEquals(helper, 4, ModItems.chemicalByTier().size(), "chemical tiers without Mekanism Extras");
             checkEquals(helper, 4, ModItems.radioactiveByTier().size(), "radioactive tiers without Mekanism Extras");
-            check(helper, ModItems.ABSOLUTE_QIO_FLUID_DRIVE == null, "Extras items must not exist without Mekanism Extras");
+            check(helper, ModItems.COLLAPSE_QIO_FLUID_DRIVE == null, "Extras items must not exist without Mekanism Extras");
             helper.succeed();
             return;
         }
@@ -762,13 +769,13 @@ public final class QIODriveGameTests {
             }
             // Two saturated-capacity drives must not overflow the aggregate into a negative capacity.
             TileEntityQIODriveArray array = helper.getBlockEntity(ARRAY_POS);
-            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.INFINITE_QIO_FLUID_DRIVE.get()));
-            array.getDriveSlots().get(1).setStack(new ItemStack(ModItems.INFINITE_QIO_FLUID_DRIVE.get()));
+            array.getDriveSlots().get(0).setStack(new ItemStack(ModItems.SINGULARITY_QIO_FLUID_DRIVE.get()));
+            array.getDriveSlots().get(1).setStack(new ItemStack(ModItems.SINGULARITY_QIO_FLUID_DRIVE.get()));
             QIOFrequency frequency = createFrequency(helper, "qio_drives_extras_capacity");
             FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
             check(helper, storage != null, "missing fluid storage for Extras test");
             if (storage != null) {
-                long singleCapacity = FluidDriveTier.INFINITE.getCapacityMb();
+                long singleCapacity = FluidDriveTier.SINGULARITY.getCapacityMb();
                 checkEquals(helper, Long.MAX_VALUE, storage.getTotalCapacity(), "two infinite drives must saturate aggregate capacity");
                 checkEquals(helper, 2L * Integer.MAX_VALUE, storage.getTypeCapacity(), "two infinite drives type capacity");
                 array.getDriveSlots().get(1).setStack(ItemStack.EMPTY);
@@ -779,36 +786,36 @@ public final class QIODriveGameTests {
                 checkEquals(helper, 1_000_000L, storage.getStored(water), "stored amount with infinite capacity");
             }
             // Extras upgrade recipe path preserves contents into the next tier.
-            ItemStack absolute = new ItemStack(ModItems.ABSOLUTE_QIO_FLUID_DRIVE.get());
+            ItemStack absolute = new ItemStack(ModItems.COLLAPSE_QIO_FLUID_DRIVE.get());
             absolute.set(ModDataComponents.FLUID_CONTENTS.get(), new FluidDriveContents(List.of(
                     new StoredFluid(FluidKey.of(new FluidStack(Fluids.WATER, 1)), 123_456L))));
             Ingredient ingredient = Ingredient.of(absolute.getItem());
             ShapedRecipePattern pattern = ShapedRecipePattern.of(Map.of('P', ingredient), "P");
-            ItemStack output = new ItemStack(ModItems.SUPREME_QIO_FLUID_DRIVE.get());
+            ItemStack output = new ItemStack(ModItems.GAMMA_QIO_FLUID_DRIVE.get());
             FluidDriveUpgradeRecipe upgradeRecipe = new FluidDriveUpgradeRecipe("", CraftingBookCategory.MISC, pattern, output, true);
             ItemStack upgraded = upgradeRecipe.assemble(CraftingInput.of(1, 1, List.of(absolute)), helper.getLevel().registryAccess());
-            check(helper, upgraded.getItem() == ModItems.SUPREME_QIO_FLUID_DRIVE.get(), "Extras upgrade output item");
+            check(helper, upgraded.getItem() == ModItems.GAMMA_QIO_FLUID_DRIVE.get(), "Extras upgrade output item");
             checkEquals(helper, 123_456L, ((FluidDriveItem) upgraded.getItem()).getStoredAmount(upgraded), "Extras upgrade preserved contents");
             // Chemical and radioactive Extras upgrades follow the same content-preserving path.
-            ItemStack absoluteChemical = new ItemStack(ModItems.ABSOLUTE_QIO_CHEMICAL_DRIVE.get());
+            ItemStack absoluteChemical = new ItemStack(ModItems.COLLAPSE_QIO_CHEMICAL_DRIVE.get());
             absoluteChemical.set(ModDataComponents.CHEMICAL_CONTENTS.get(), new ChemicalDriveContents(List.of(
                     new StoredChemical(MekanismChemicals.OXYGEN.get().getAsHolder(), 54_321L))));
             Ingredient chemicalIngredient = Ingredient.of(absoluteChemical.getItem());
             ChemicalDriveUpgradeRecipe chemicalUpgrade = new ChemicalDriveUpgradeRecipe("", CraftingBookCategory.MISC,
                     ShapedRecipePattern.of(Map.of('P', chemicalIngredient), "P"),
-                    new ItemStack(ModItems.SUPREME_QIO_CHEMICAL_DRIVE.get()), true);
+                    new ItemStack(ModItems.GAMMA_QIO_CHEMICAL_DRIVE.get()), true);
             ItemStack upgradedChemical = chemicalUpgrade.assemble(CraftingInput.of(1, 1, List.of(absoluteChemical)), helper.getLevel().registryAccess());
-            check(helper, upgradedChemical.getItem() == ModItems.SUPREME_QIO_CHEMICAL_DRIVE.get(), "Extras chemical upgrade output");
+            check(helper, upgradedChemical.getItem() == ModItems.GAMMA_QIO_CHEMICAL_DRIVE.get(), "Extras chemical upgrade output");
             checkEquals(helper, 54_321L, ((ChemicalDriveItem) upgradedChemical.getItem()).getStoredAmount(upgradedChemical), "Extras chemical upgrade preserved contents");
-            ItemStack absoluteRadioactive = new ItemStack(ModItems.ABSOLUTE_QIO_RADIOACTIVE_DRIVE.get());
+            ItemStack absoluteRadioactive = new ItemStack(ModItems.COLLAPSE_QIO_RADIOACTIVE_DRIVE.get());
             absoluteRadioactive.set(ModDataComponents.CHEMICAL_CONTENTS.get(), new ChemicalDriveContents(List.of(
                     new StoredChemical(MekanismChemicals.NUCLEAR_WASTE.get().getAsHolder(), 4_321L))));
             Ingredient radioactiveIngredient = Ingredient.of(absoluteRadioactive.getItem());
             ChemicalDriveUpgradeRecipe radioactiveUpgrade = new ChemicalDriveUpgradeRecipe("", CraftingBookCategory.MISC,
                     ShapedRecipePattern.of(Map.of('P', radioactiveIngredient), "P"),
-                    new ItemStack(ModItems.SUPREME_QIO_RADIOACTIVE_DRIVE.get()), true);
+                    new ItemStack(ModItems.GAMMA_QIO_RADIOACTIVE_DRIVE.get()), true);
             ItemStack upgradedRadioactive = radioactiveUpgrade.assemble(CraftingInput.of(1, 1, List.of(absoluteRadioactive)), helper.getLevel().registryAccess());
-            check(helper, upgradedRadioactive.getItem() == ModItems.SUPREME_QIO_RADIOACTIVE_DRIVE.get(), "Extras radioactive upgrade output");
+            check(helper, upgradedRadioactive.getItem() == ModItems.GAMMA_QIO_RADIOACTIVE_DRIVE.get(), "Extras radioactive upgrade output");
             checkEquals(helper, 4_321L, ((RadioactiveDriveItem) upgradedRadioactive.getItem()).getStoredAmount(upgradedRadioactive), "Extras radioactive upgrade preserved contents");
             helper.succeed();
         });

@@ -34,7 +34,7 @@ public final class QIODrivesConfig {
 
     private static final String[] TIER_KEYS = {
             "base", "hyperDense", "timeDilating", "supermassive",
-            "absolute", "supreme", "cosmic", "infinite"
+            "collapse", "gamma", "blackHole", "singularity"
     };
 
     private static final ModConfigSpec.BooleanValue ENABLE_FLUID_DRIVES;

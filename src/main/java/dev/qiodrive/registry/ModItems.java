@@ -53,20 +53,20 @@ public final class ModItems {
             ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.SUPERMASSIVE), props -> new RadioactiveDriveItem(ChemicalDriveTier.SUPERMASSIVE, props));
 
     // Optional Mekanism Extras tiers. These items are only registered when Mekanism Extras is installed.
-    @Nullable public static final DeferredItem<FluidDriveItem> ABSOLUTE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.ABSOLUTE);
-    @Nullable public static final DeferredItem<FluidDriveItem> SUPREME_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.SUPREME);
-    @Nullable public static final DeferredItem<FluidDriveItem> COSMIC_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.COSMIC);
-    @Nullable public static final DeferredItem<FluidDriveItem> INFINITE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.INFINITE);
+    @Nullable public static final DeferredItem<FluidDriveItem> COLLAPSE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.COLLAPSE);
+    @Nullable public static final DeferredItem<FluidDriveItem> GAMMA_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.GAMMA);
+    @Nullable public static final DeferredItem<FluidDriveItem> BLACK_HOLE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.BLACK_HOLE);
+    @Nullable public static final DeferredItem<FluidDriveItem> SINGULARITY_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.SINGULARITY);
 
-    @Nullable public static final DeferredItem<ChemicalDriveItem> ABSOLUTE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.ABSOLUTE);
-    @Nullable public static final DeferredItem<ChemicalDriveItem> SUPREME_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.SUPREME);
-    @Nullable public static final DeferredItem<ChemicalDriveItem> COSMIC_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.COSMIC);
-    @Nullable public static final DeferredItem<ChemicalDriveItem> INFINITE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.INFINITE);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> COLLAPSE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.COLLAPSE);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> GAMMA_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.GAMMA);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> BLACK_HOLE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.BLACK_HOLE);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> SINGULARITY_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.SINGULARITY);
 
-    @Nullable public static final DeferredItem<RadioactiveDriveItem> ABSOLUTE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.ABSOLUTE);
-    @Nullable public static final DeferredItem<RadioactiveDriveItem> SUPREME_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.SUPREME);
-    @Nullable public static final DeferredItem<RadioactiveDriveItem> COSMIC_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.COSMIC);
-    @Nullable public static final DeferredItem<RadioactiveDriveItem> INFINITE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.INFINITE);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> COLLAPSE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.COLLAPSE);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> GAMMA_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.GAMMA);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> BLACK_HOLE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.BLACK_HOLE);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> SINGULARITY_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.SINGULARITY);
 
     private static final Map<FluidDriveTier, DeferredItem<FluidDriveItem>> BY_TIER;
     private static final Map<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> CHEMICAL_BY_TIER;
@@ -109,10 +109,10 @@ public final class ModItems {
         map.put(FluidDriveTier.TIME_DILATING, TIME_DILATING_QIO_FLUID_DRIVE);
         map.put(FluidDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_FLUID_DRIVE);
         if (EXTRAS_AVAILABLE) {
-            map.put(FluidDriveTier.ABSOLUTE, ABSOLUTE_QIO_FLUID_DRIVE);
-            map.put(FluidDriveTier.SUPREME, SUPREME_QIO_FLUID_DRIVE);
-            map.put(FluidDriveTier.COSMIC, COSMIC_QIO_FLUID_DRIVE);
-            map.put(FluidDriveTier.INFINITE, INFINITE_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.COLLAPSE, COLLAPSE_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.GAMMA, GAMMA_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.BLACK_HOLE, BLACK_HOLE_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.SINGULARITY, SINGULARITY_QIO_FLUID_DRIVE);
         }
         BY_TIER = Collections.unmodifiableMap(map);
 
@@ -122,10 +122,10 @@ public final class ModItems {
         chemicalMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_CHEMICAL_DRIVE);
         chemicalMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_CHEMICAL_DRIVE);
         if (EXTRAS_AVAILABLE) {
-            chemicalMap.put(ChemicalDriveTier.ABSOLUTE, ABSOLUTE_QIO_CHEMICAL_DRIVE);
-            chemicalMap.put(ChemicalDriveTier.SUPREME, SUPREME_QIO_CHEMICAL_DRIVE);
-            chemicalMap.put(ChemicalDriveTier.COSMIC, COSMIC_QIO_CHEMICAL_DRIVE);
-            chemicalMap.put(ChemicalDriveTier.INFINITE, INFINITE_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.COLLAPSE, COLLAPSE_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.GAMMA, GAMMA_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.BLACK_HOLE, BLACK_HOLE_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.SINGULARITY, SINGULARITY_QIO_CHEMICAL_DRIVE);
         }
         CHEMICAL_BY_TIER = Collections.unmodifiableMap(chemicalMap);
 
@@ -135,10 +135,10 @@ public final class ModItems {
         radioactiveMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_RADIOACTIVE_DRIVE);
         radioactiveMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE);
         if (EXTRAS_AVAILABLE) {
-            radioactiveMap.put(ChemicalDriveTier.ABSOLUTE, ABSOLUTE_QIO_RADIOACTIVE_DRIVE);
-            radioactiveMap.put(ChemicalDriveTier.SUPREME, SUPREME_QIO_RADIOACTIVE_DRIVE);
-            radioactiveMap.put(ChemicalDriveTier.COSMIC, COSMIC_QIO_RADIOACTIVE_DRIVE);
-            radioactiveMap.put(ChemicalDriveTier.INFINITE, INFINITE_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.COLLAPSE, COLLAPSE_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.GAMMA, GAMMA_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.BLACK_HOLE, BLACK_HOLE_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.SINGULARITY, SINGULARITY_QIO_RADIOACTIVE_DRIVE);
         }
         RADIOACTIVE_BY_TIER = Collections.unmodifiableMap(radioactiveMap);
     }

@@ -28,21 +28,21 @@ class FluidDriveTierTest {
         assertEquals(16_000_000_000_000L, FluidDriveTier.SUPERMASSIVE.getDefaultCapacityMb());
         assertEquals(8_192, FluidDriveTier.SUPERMASSIVE.getDefaultTypeCapacity());
 
-        // Optional Mekanism Extras tiers (1 item = 1 bucket). COSMIC/INFINITE saturate at Long.MAX_VALUE mB.
+        // Optional Mekanism Extras tiers (1 item = 1 bucket). BLACK_HOLE/SINGULARITY saturate at Long.MAX_VALUE mB.
         long maxBuckets = Long.MAX_VALUE / 1_000L;
         long maxMb = maxBuckets * 1_000L;
-        assertEquals(512_000_000_000L, FluidDriveTier.ABSOLUTE.getDefaultCapacityBuckets());
-        assertEquals(512_000_000_000_000L, FluidDriveTier.ABSOLUTE.getDefaultCapacityMb());
-        assertEquals(131_072, FluidDriveTier.ABSOLUTE.getDefaultTypeCapacity());
-        assertEquals(65_536_000_000_000L, FluidDriveTier.SUPREME.getDefaultCapacityBuckets());
-        assertEquals(65_536_000_000_000_000L, FluidDriveTier.SUPREME.getDefaultCapacityMb());
-        assertEquals(2_097_152, FluidDriveTier.SUPREME.getDefaultTypeCapacity());
-        assertEquals(maxBuckets, FluidDriveTier.COSMIC.getDefaultCapacityBuckets());
-        assertEquals(maxMb, FluidDriveTier.COSMIC.getDefaultCapacityMb());
-        assertEquals(33_554_432, FluidDriveTier.COSMIC.getDefaultTypeCapacity());
-        assertEquals(maxBuckets, FluidDriveTier.INFINITE.getDefaultCapacityBuckets());
-        assertEquals(maxMb, FluidDriveTier.INFINITE.getDefaultCapacityMb());
-        assertEquals(Integer.MAX_VALUE, FluidDriveTier.INFINITE.getDefaultTypeCapacity());
+        assertEquals(512_000_000_000L, FluidDriveTier.COLLAPSE.getDefaultCapacityBuckets());
+        assertEquals(512_000_000_000_000L, FluidDriveTier.COLLAPSE.getDefaultCapacityMb());
+        assertEquals(131_072, FluidDriveTier.COLLAPSE.getDefaultTypeCapacity());
+        assertEquals(65_536_000_000_000L, FluidDriveTier.GAMMA.getDefaultCapacityBuckets());
+        assertEquals(65_536_000_000_000_000L, FluidDriveTier.GAMMA.getDefaultCapacityMb());
+        assertEquals(2_097_152, FluidDriveTier.GAMMA.getDefaultTypeCapacity());
+        assertEquals(maxBuckets, FluidDriveTier.BLACK_HOLE.getDefaultCapacityBuckets());
+        assertEquals(maxMb, FluidDriveTier.BLACK_HOLE.getDefaultCapacityMb());
+        assertEquals(33_554_432, FluidDriveTier.BLACK_HOLE.getDefaultTypeCapacity());
+        assertEquals(maxBuckets, FluidDriveTier.SINGULARITY.getDefaultCapacityBuckets());
+        assertEquals(maxMb, FluidDriveTier.SINGULARITY.getDefaultCapacityMb());
+        assertEquals(Integer.MAX_VALUE, FluidDriveTier.SINGULARITY.getDefaultTypeCapacity());
     }
 
     @Test
@@ -50,11 +50,11 @@ class FluidDriveTierTest {
         assertEquals(FluidDriveTier.HYPER_DENSE, FluidDriveTier.BASE.getNext());
         assertEquals(FluidDriveTier.TIME_DILATING, FluidDriveTier.HYPER_DENSE.getNext());
         assertEquals(FluidDriveTier.SUPERMASSIVE, FluidDriveTier.TIME_DILATING.getNext());
-        assertEquals(FluidDriveTier.ABSOLUTE, FluidDriveTier.SUPERMASSIVE.getNext());
-        assertEquals(FluidDriveTier.SUPREME, FluidDriveTier.ABSOLUTE.getNext());
-        assertEquals(FluidDriveTier.COSMIC, FluidDriveTier.SUPREME.getNext());
-        assertEquals(FluidDriveTier.INFINITE, FluidDriveTier.COSMIC.getNext());
-        assertEquals(null, FluidDriveTier.INFINITE.getNext());
+        assertEquals(FluidDriveTier.COLLAPSE, FluidDriveTier.SUPERMASSIVE.getNext());
+        assertEquals(FluidDriveTier.GAMMA, FluidDriveTier.COLLAPSE.getNext());
+        assertEquals(FluidDriveTier.BLACK_HOLE, FluidDriveTier.GAMMA.getNext());
+        assertEquals(FluidDriveTier.SINGULARITY, FluidDriveTier.BLACK_HOLE.getNext());
+        assertEquals(null, FluidDriveTier.SINGULARITY.getNext());
     }
 
     @Test

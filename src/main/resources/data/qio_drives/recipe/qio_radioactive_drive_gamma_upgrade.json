@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism_extras"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "radioactive"
+    }
+  ],
+  "type": "qio_drives:chemical_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "mekanism_extras:supreme_control_circuit"
+    },
+    "I": {
+      "tag": "c:alloys/supreme"
+    },
+    "P": {
+      "item": "qio_drives:qio_radioactive_drive_collapse"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:qio_radioactive_drive_gamma"
+  }
+}

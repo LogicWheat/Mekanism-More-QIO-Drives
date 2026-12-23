@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism_extras"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "fluid"
+    }
+  ],
+  "type": "qio_drives:fluid_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "mekanism_extras:cosmic_control_circuit"
+    },
+    "I": {
+      "tag": "c:alloys/cosmic"
+    },
+    "P": {
+      "item": "qio_drives:qio_fluid_drive_gamma"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:qio_fluid_drive_black_hole"
+  }
+}

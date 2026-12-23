@@ -14,15 +14,15 @@ public enum FluidDriveTier {
     TIME_DILATING("qio_fluid_drive_time_dilating", 0x4BF8FF, 1_048_000L, 1_024),
     SUPERMASSIVE("qio_fluid_drive_supermassive", 0xF787FF, 16_000_000_000L, 8_192),
 
-    // Optional Mekanism Extras tiers (ABSOLUTE / SUPREME / COSMIC / INFINITE).
+    // Optional Mekanism Extras tiers (COLLAPSE / GAMMA / BLACK_HOLE / SINGULARITY).
     // Colours mirror Mekanism Extras AdvancedTier. Bucket counts / type limits mirror
     // its qio_drive_collapse / qio_drive_gamma / qio_drive_black_hole / qio_drive_singularity.
-    // COSMIC's 33,554,432,000,000,000 buckets would overflow long millibuckets, so COSMIC
-    // and INFINITE both saturate at the largest capacity representable in long mB.
-    ABSOLUTE("qio_fluid_drive_absolute", 0xEDEE46, 512_000_000_000L, 131_072),
-    SUPREME("qio_fluid_drive_supreme", 0xA60002, 65_536_000_000_000L, 2_097_152),
-    COSMIC("qio_fluid_drive_cosmic", 0xE7D4FF, 9_223_372_036_854_775L, 33_554_432),
-    INFINITE("qio_fluid_drive_infinite", 0x00D93A, 9_223_372_036_854_775L, Integer.MAX_VALUE);
+    // BLACK_HOLE's 33,554,432,000,000,000 buckets would overflow long millibuckets, so BLACK_HOLE
+    // and SINGULARITY both saturate at the largest capacity representable in long mB.
+    COLLAPSE("qio_fluid_drive_collapse", 0xEDEE46, 512_000_000_000L, 131_072),
+    GAMMA("qio_fluid_drive_gamma", 0xA60002, 65_536_000_000_000L, 2_097_152),
+    BLACK_HOLE("qio_fluid_drive_black_hole", 0xE7D4FF, 9_223_372_036_854_775L, 33_554_432),
+    SINGULARITY("qio_fluid_drive_singularity", 0x00D93A, 9_223_372_036_854_775L, Integer.MAX_VALUE);
 
     public static final long MB_PER_BUCKET = 1_000L;
 
@@ -79,11 +79,11 @@ public enum FluidDriveTier {
             case BASE -> HYPER_DENSE;
             case HYPER_DENSE -> TIME_DILATING;
             case TIME_DILATING -> SUPERMASSIVE;
-            case SUPERMASSIVE -> ABSOLUTE;
-            case ABSOLUTE -> SUPREME;
-            case SUPREME -> COSMIC;
-            case COSMIC -> INFINITE;
-            case INFINITE -> null;
+            case SUPERMASSIVE -> COLLAPSE;
+            case COLLAPSE -> GAMMA;
+            case GAMMA -> BLACK_HOLE;
+            case BLACK_HOLE -> SINGULARITY;
+            case SINGULARITY -> null;
         };
     }
 }

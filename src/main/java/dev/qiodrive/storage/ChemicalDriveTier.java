@@ -13,12 +13,12 @@ public enum ChemicalDriveTier {
     SUPERMASSIVE("qio_chemical_drive_supermassive", 0xF787FF, 16_000_000_000L, 8_192),
 
     // Optional Mekanism Extras tiers. See FluidDriveTier for the saturation note:
-    // COSMIC's Extras bucket count cannot fit in long mB, so COSMIC and INFINITE
+    // BLACK_HOLE's Extras bucket count cannot fit in long mB, so BLACK_HOLE and SINGULARITY
     // both use the maximum representable long-mB capacity.
-    ABSOLUTE("qio_chemical_drive_absolute", 0xEDEE46, 512_000_000_000L, 131_072),
-    SUPREME("qio_chemical_drive_supreme", 0xA60002, 65_536_000_000_000L, 2_097_152),
-    COSMIC("qio_chemical_drive_cosmic", 0xE7D4FF, 9_223_372_036_854_775L, 33_554_432),
-    INFINITE("qio_chemical_drive_infinite", 0x00D93A, 9_223_372_036_854_775L, Integer.MAX_VALUE);
+    COLLAPSE("qio_chemical_drive_collapse", 0xEDEE46, 512_000_000_000L, 131_072),
+    GAMMA("qio_chemical_drive_gamma", 0xA60002, 65_536_000_000_000L, 2_097_152),
+    BLACK_HOLE("qio_chemical_drive_black_hole", 0xE7D4FF, 9_223_372_036_854_775L, 33_554_432),
+    SINGULARITY("qio_chemical_drive_singularity", 0x00D93A, 9_223_372_036_854_775L, Integer.MAX_VALUE);
 
     public static final long MB_PER_BUCKET = 1_000L;
 
@@ -74,11 +74,11 @@ public enum ChemicalDriveTier {
             case BASE -> HYPER_DENSE;
             case HYPER_DENSE -> TIME_DILATING;
             case TIME_DILATING -> SUPERMASSIVE;
-            case SUPERMASSIVE -> ABSOLUTE;
-            case ABSOLUTE -> SUPREME;
-            case SUPREME -> COSMIC;
-            case COSMIC -> INFINITE;
-            case INFINITE -> null;
+            case SUPERMASSIVE -> COLLAPSE;
+            case COLLAPSE -> GAMMA;
+            case GAMMA -> BLACK_HOLE;
+            case BLACK_HOLE -> SINGULARITY;
+            case SINGULARITY -> null;
         };
     }
 }
