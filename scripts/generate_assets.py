@@ -261,9 +261,9 @@ def is_extras_original_material(x: int, y: int) -> bool:
     return 4 <= y <= 11 and x <= limits[y - 4]
 
 
-def is_extras_original_corner(x: int, y: int) -> bool:
-    """Bottom-left and bottom-right casing blocks stay identical to the original Extras drive."""
-    return 4 <= y <= 11 and y >= 9 and (x <= 4 or x >= 12)
+def is_extras_original_bottom_band(x: int, y: int) -> bool:
+    """The entire bottom tooth band (rows 9-11), including both corner blocks, stays identical to the original."""
+    return 9 <= y <= 11
 
 
 def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
@@ -277,7 +277,7 @@ def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Imag
             keep_original = (
                 is_extras_top_bar(x, y)
                 or is_extras_original_material(x, y)
-                or is_extras_original_corner(x, y)
+                or is_extras_original_bottom_band(x, y)
             )
             pixel = (original if keep_original else family).getpixel((x, y))
             if pixel[3] == 0:
