@@ -8,6 +8,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 
 /** Registers base-family and Mekanism Extras-tier QIO drive casing models with Mekanism's JSON model pipeline. */
 public final class QIOFluidModelCache extends BaseModelCache {
+    private static final String[] EXTRAS_TIER_NAMES = {"absolute", "supreme", "cosmic", "infinite"};
     public static final QIOFluidModelCache INSTANCE = new QIOFluidModelCache();
 
     public final JSONModelData[] COPPER_DRIVES = new JSONModelData[DriveStatus.values().length];
@@ -17,8 +18,6 @@ public final class QIOFluidModelCache extends BaseModelCache {
     public final JSONModelData[][] FLUID_EXTRAS_DRIVES = new JSONModelData[4][DriveStatus.values().length];
     public final JSONModelData[][] CHEMICAL_EXTRAS_DRIVES = new JSONModelData[4][DriveStatus.values().length];
     public final JSONModelData[][] RADIOACTIVE_EXTRAS_DRIVES = new JSONModelData[4][DriveStatus.values().length];
-    private static final String[] EXTRAS_TIER_NAMES = {"absolute", "supreme", "cosmic", "infinite"};
-
     private QIOFluidModelCache() {
         super(QIODrive.NAMESPACE);
         COPPER_DRIVES[DriveStatus.OFFLINE.ordinal()] = registerJSON("block/qio_drive/copper_offline");
