@@ -232,11 +232,8 @@ def is_extras_top_bar(x: int, y: int) -> bool:
     return (y == 5 and 3 <= x <= 12) or (y == 6 and 2 <= x <= 3)
 
 
-def recolor_extras_frame(src: Image.Image, ramp, max_brightness: float = 1.0) -> Image.Image:
-    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact.
-
-    max_brightness caps the brightest casing accents so the Extras highlight blocks do not turn white.
-    """
+def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
+    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact."""
     recolored = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
@@ -248,34 +245,15 @@ def recolor_extras_frame(src: Image.Image, ramp, max_brightness: float = 1.0) ->
                 continue
             if a >= 250 and (max(r, g, b) - min(r, g, b)) <= 10.0:
                 lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-                brightness = min(max_brightness, (lum - 90.0) / (232.0 - 90.0))
-                recolored.putpixel((x, y), ramp_color(brightness, ramp) + (a,))
+                recolored.putpixel((x, y), ramp_color((lum - 90.0) / (232.0 - 90.0), ramp) + (a,))
             else:
                 recolored.putpixel((x, y), (r, g, b, a))
     return recolored
 
 
 def is_extras_original_material(x: int, y: int) -> bool:
-    """True on the higher-tier side of the '/' boundary from the leftmost tooth to the upper right.
-
-    The diagonal is x + y <= 16 for the drive body: it meets the bottom of the leftmost gold tooth
-    at (x=5, y=11) and reaches the upper-right edge at (x=12, y=4).
-    """
-    return 4 <= y <= 11 and x + y <= 16
-
-
-def cap_extras_neutral_highlights(src: Image.Image, max_luminance: int) -> Image.Image:
-    """Slightly tone down the four bright neutral highlight blocks on chemical Extras icons."""
-    out = src.copy()
-    for y in range(src.height):
-        for x in range(src.width):
-            r, g, b, a = src.getpixel((x, y))
-            if a < 250 or max(r, g, b) - min(r, g, b) > 10:
-                continue
-            luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            if luminance > max_luminance:
-                out.putpixel((x, y), (max_luminance, max_luminance, max_luminance, a))
-    return out
+    """True on the upper-left higher-tier side of the '/' boundary across the main drive body."""
+    return 4 <= y <= 11 and x + y <= 15
 
 
 def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
@@ -334,13 +312,12 @@ def generate_extras_icons():
         radioactive_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
         for i, frame in enumerate(frames):
             fluid_full = recolor_extras_frame(frame, RAMP)
-            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP, max_brightness=0.80)
-            chemical_original = cap_extras_neutral_highlights(frame, 214)
+            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP)
             lead_full = recolor_extras_frame(frame, LEAD_RAMP)
             osmium_full = recolor_extras_frame(frame, OSMIUM_RAMP)
             radioactive_full = generate_extras_radioactive_frame(lead_full, osmium_full)
             fluid_out.paste(split_extras_frame(frame, fluid_full), (0, i * 16))
-            chemical_out.paste(split_extras_frame(chemical_original, chemical_full), (0, i * 16))
+            chemical_out.paste(split_extras_frame(frame, chemical_full), (0, i * 16))
             radioactive_frame = split_extras_frame(frame, radioactive_full)
             add_extras_hazard_line(radioactive_frame)
             radioactive_out.paste(radioactive_frame, (0, i * 16))
