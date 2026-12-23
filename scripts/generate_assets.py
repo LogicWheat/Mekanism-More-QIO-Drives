@@ -22,6 +22,10 @@ MEK = os.environ.get(
 OUT_ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "qio_drives")
 PREVIEW = os.path.join(ROOT, "docs", "preview")
 os.makedirs(PREVIEW, exist_ok=True)
+EXTRAS = os.environ.get(
+    "MEKANISM_EXTRAS_ASSETS",
+    os.path.join(os.path.dirname(ROOT), "sources", "Mekanism-Extras", "src", "main", "resources", "assets", "mekanism_extras"),
+)
 
 # Vanilla copper palette (copper block + copper ingot highlights), ordered shadow -> highlight.
 RAMP = [
@@ -69,6 +73,14 @@ RADIOACTIVE_TIERS = {
     "qio_drive_hyper_dense.png": ("qio_chemical_drive_hyper_dense.png", "qio_radioactive_drive_hyper_dense.png"),
     "qio_drive_time_dilating.png": ("qio_chemical_drive_time_dilating.png", "qio_radioactive_drive_time_dilating.png"),
     "qio_drive_supermassive.png": ("qio_chemical_drive_supermassive.png", "qio_radioactive_drive_supermassive.png"),
+}
+
+# Optional Mekanism Extras tiers: source sprite -> (fluid, chemical, radioactive) outputs.
+EXTRAS_TIERS = {
+    "qio_drive_collapse.png": ("qio_fluid_drive_absolute.png", "qio_chemical_drive_absolute.png", "qio_radioactive_drive_absolute.png"),
+    "qio_drive_gamma.png": ("qio_fluid_drive_supreme.png", "qio_chemical_drive_supreme.png", "qio_radioactive_drive_supreme.png"),
+    "qio_drive_black_hole.png": ("qio_fluid_drive_cosmic.png", "qio_chemical_drive_cosmic.png", "qio_radioactive_drive_cosmic.png"),
+    "qio_drive_singularity.png": ("qio_fluid_drive_infinite.png", "qio_chemical_drive_infinite.png", "qio_radioactive_drive_infinite.png"),
 }
 
 HAZARD_YELLOW = (244, 208, 36, 255)
@@ -200,6 +212,100 @@ def generate_radioactive_icons():
         for col, image in enumerate((lead, osmium, out)):
             sheet.alpha_composite(image.resize((128, 128), Image.Resampling.NEAREST), (col * 128, i * 128))
     sheet.save(os.path.join(PREVIEW, "radioactive_drive_icons_comparison.png"))
+
+
+def is_extras_top_bar(x: int, y: int) -> bool:
+    """Coloured tier bar in Mekanism Extras' QIO drive sprites; keep it untouched on every frame."""
+    return (y == 5 and 3 <= x <= 12) or (y == 6 and 2 <= x <= 3)
+
+
+def recolor_extras_frame(src: Image.Image, ramp, split: bool) -> Image.Image:
+    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact.
+
+    For the split icons the upper-left side of the diagonal (x + y <= 15) keeps the original
+    Mekanism Extras material, while the lower-right side uses the copper/osmium ramp derived
+    from the source luminance map.
+    """
+    recolored = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = src.getpixel((x, y))
+            if a == 0:
+                continue
+            if is_extras_top_bar(x, y):
+                recolored.putpixel((x, y), (r, g, b, a))
+                continue
+            if a >= 250 and (max(r, g, b) - min(r, g, b)) <= 10.0:
+                lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                recolored.putpixel((x, y), ramp_color((lum - 90.0) / (232.0 - 90.0), ramp) + (a,))
+            else:
+                recolored.putpixel((x, y), (r, g, b, a))
+    if not split:
+        return recolored
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            pixel = src.getpixel((x, y))
+            if pixel[3] == 0:
+                continue
+            out.putpixel((x, y), pixel if (is_extras_top_bar(x, y) or x + y <= 15) else recolored.getpixel((x, y)))
+    return out
+
+
+def generate_extras_radioactive_frame(source: Image.Image, osmium_full: Image.Image) -> Image.Image:
+    """Radioactive treatment on a Mekanism Extras tier: osmium sides, original-material slanted centre, yellow line."""
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(4, 12):
+        start, end = radioactive_middle_bounds(y)
+        for x in range(2, 14):
+            source_frame = source if start <= x <= end else osmium_full
+            pixel = source_frame.getpixel((x, y))
+            if pixel[3] > 0:
+                out.putpixel((x, y), pixel)
+    for y in range(4, 10):
+        for x in (11, 12):
+            pixel = source.getpixel((x, y))
+            if pixel[3] > 0:
+                out.putpixel((x, y), pixel)
+    for x in range(4, 13):
+        if out.getpixel((x, 6))[3] > 0:
+            out.putpixel((x, 6), HAZARD_YELLOW)
+    return out
+
+
+def generate_extras_icons():
+    """Generate the optional Absolute / Supreme / Cosmic / Infinite drive icons."""
+    if not os.path.isdir(EXTRAS):
+        print("Mekanism Extras assets not found at", EXTRAS, "- skipping optional Extras icons")
+        return
+    out_dir = os.path.join(OUT_ASSETS, "textures", "item")
+    os.makedirs(out_dir, exist_ok=True)
+    for src_name, (fluid_name, chemical_name, radioactive_name) in EXTRAS_TIERS.items():
+        src = Image.open(os.path.join(EXTRAS, "textures", "item", src_name)).convert("RGBA")
+        assert src.width == 16 and src.height >= 16 and src.height % 16 == 0, src_name
+        frame_count = src.height // 16
+        frames = [src.crop((0, i * 16, 16, (i + 1) * 16)) for i in range(frame_count)]
+        fluid_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
+        chemical_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
+        radioactive_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
+        for i, frame in enumerate(frames):
+            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP, split=False)
+            fluid_out.paste(recolor_extras_frame(frame, RAMP, split=True), (0, i * 16))
+            chemical_out.paste(recolor_extras_frame(frame, OSMIUM_RAMP, split=True), (0, i * 16))
+            radioactive_out.paste(generate_extras_radioactive_frame(frame, chemical_full), (0, i * 16))
+        for dst_name, image in ((fluid_name, fluid_out), (chemical_name, chemical_out), (radioactive_name, radioactive_out)):
+            image.save(os.path.join(out_dir, dst_name))
+            mcmeta_src = os.path.join(EXTRAS, "textures", "item", src_name + ".mcmeta")
+            mcmeta_dst = os.path.join(out_dir, dst_name + ".mcmeta")
+            if frame_count > 1 and os.path.isfile(mcmeta_src):
+                shutil.copyfile(mcmeta_src, mcmeta_dst)
+            elif os.path.isfile(mcmeta_dst):
+                os.remove(mcmeta_dst)
+        # Simple enlarged preview of source + the three generated families.
+        preview = Image.new("RGBA", (16 * 4 * 8, 16 * 8), (32, 32, 32, 255))
+        for col, image in enumerate((frames[0], fluid_out.crop((0, 0, 16, 16)), chemical_out.crop((0, 0, 16, 16)), radioactive_out.crop((0, 0, 16, 16)))):
+            preview.alpha_composite(image.resize((128, 128), Image.Resampling.NEAREST), (col * 128, 0))
+        preview.save(os.path.join(PREVIEW, "extras_" + os.path.splitext(src_name)[0] + "_preview.png"))
 
 
 def generate_array_side():
@@ -366,7 +472,8 @@ def generate_models():
         with open(os.path.join(block_dir, name), "w", encoding="utf-8", newline="\n") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
-    for dst in list(TIERS.values()) + list(CHEMICAL_TIERS.values()) + [pair[1] for pair in RADIOACTIVE_TIERS.values()]:
+    for dst in (list(TIERS.values()) + list(CHEMICAL_TIERS.values()) + [pair[1] for pair in RADIOACTIVE_TIERS.values()]
+                + [name for trio in EXTRAS_TIERS.values() for name in trio]):
         name = os.path.splitext(dst)[0]
         model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"qio_drives:item/{name}"}}
         with open(os.path.join(item_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
@@ -379,6 +486,7 @@ if __name__ == "__main__":
     generate_chemical_icons()
     generate_mod_icon()
     generate_radioactive_icons()
+    generate_extras_icons()
     generate_array_side()
     generate_models()
     print("Generated copper/osmium icons, array side textures and models under", OUT_ASSETS)

@@ -13,14 +13,17 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 
 public final class ModItems {
     private ModItems() {
     }
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(QIODrive.NAMESPACE);
+    private static final boolean EXTRAS_AVAILABLE = ModList.get().isLoaded("mekanism_extras");
 
     public static final DeferredItem<FluidDriveItem> QIO_FLUID_DRIVE =
             ITEMS.registerItem(FluidDriveTier.BASE.getItemName(), props -> new FluidDriveItem(FluidDriveTier.BASE, props));
@@ -49,6 +52,22 @@ public final class ModItems {
     public static final DeferredItem<RadioactiveDriveItem> SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE =
             ITEMS.registerItem(radioactiveItemName(ChemicalDriveTier.SUPERMASSIVE), props -> new RadioactiveDriveItem(ChemicalDriveTier.SUPERMASSIVE, props));
 
+    // Optional Mekanism Extras tiers. These items are only registered when Mekanism Extras is installed.
+    @Nullable public static final DeferredItem<FluidDriveItem> ABSOLUTE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.ABSOLUTE);
+    @Nullable public static final DeferredItem<FluidDriveItem> SUPREME_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.SUPREME);
+    @Nullable public static final DeferredItem<FluidDriveItem> COSMIC_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.COSMIC);
+    @Nullable public static final DeferredItem<FluidDriveItem> INFINITE_QIO_FLUID_DRIVE = registerExtraFluid(FluidDriveTier.INFINITE);
+
+    @Nullable public static final DeferredItem<ChemicalDriveItem> ABSOLUTE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.ABSOLUTE);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> SUPREME_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.SUPREME);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> COSMIC_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.COSMIC);
+    @Nullable public static final DeferredItem<ChemicalDriveItem> INFINITE_QIO_CHEMICAL_DRIVE = registerExtraChemical(ChemicalDriveTier.INFINITE);
+
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> ABSOLUTE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.ABSOLUTE);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> SUPREME_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.SUPREME);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> COSMIC_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.COSMIC);
+    @Nullable public static final DeferredItem<RadioactiveDriveItem> INFINITE_QIO_RADIOACTIVE_DRIVE = registerExtraRadioactive(ChemicalDriveTier.INFINITE);
+
     private static final Map<FluidDriveTier, DeferredItem<FluidDriveItem>> BY_TIER;
     private static final Map<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> CHEMICAL_BY_TIER;
     private static final Map<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> RADIOACTIVE_BY_TIER;
@@ -57,12 +76,44 @@ public final class ModItems {
         return tier.getItemName().replace("chemical_drive", "radioactive_drive");
     }
 
+    @Nullable
+    private static DeferredItem<FluidDriveItem> registerExtraFluid(FluidDriveTier tier) {
+        return EXTRAS_AVAILABLE
+                ? ITEMS.registerItem(tier.getItemName(), props -> new FluidDriveItem(tier, props))
+                : null;
+    }
+
+    @Nullable
+    private static DeferredItem<ChemicalDriveItem> registerExtraChemical(ChemicalDriveTier tier) {
+        return EXTRAS_AVAILABLE
+                ? ITEMS.registerItem(tier.getItemName(), props -> new ChemicalDriveItem(tier, props))
+                : null;
+    }
+
+    @Nullable
+    private static DeferredItem<RadioactiveDriveItem> registerExtraRadioactive(ChemicalDriveTier tier) {
+        return EXTRAS_AVAILABLE
+                ? ITEMS.registerItem(radioactiveItemName(tier), props -> new RadioactiveDriveItem(tier, props))
+                : null;
+    }
+
+    /** Whether the four optional Mekanism Extras tiers were registered at startup. */
+    public static boolean extrasAvailable() {
+        return EXTRAS_AVAILABLE;
+    }
+
     static {
         EnumMap<FluidDriveTier, DeferredItem<FluidDriveItem>> map = new EnumMap<>(FluidDriveTier.class);
         map.put(FluidDriveTier.BASE, QIO_FLUID_DRIVE);
         map.put(FluidDriveTier.HYPER_DENSE, HYPER_DENSE_QIO_FLUID_DRIVE);
         map.put(FluidDriveTier.TIME_DILATING, TIME_DILATING_QIO_FLUID_DRIVE);
         map.put(FluidDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_FLUID_DRIVE);
+        if (EXTRAS_AVAILABLE) {
+            map.put(FluidDriveTier.ABSOLUTE, ABSOLUTE_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.SUPREME, SUPREME_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.COSMIC, COSMIC_QIO_FLUID_DRIVE);
+            map.put(FluidDriveTier.INFINITE, INFINITE_QIO_FLUID_DRIVE);
+        }
         BY_TIER = Collections.unmodifiableMap(map);
 
         EnumMap<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> chemicalMap = new EnumMap<>(ChemicalDriveTier.class);
@@ -70,6 +121,12 @@ public final class ModItems {
         chemicalMap.put(ChemicalDriveTier.HYPER_DENSE, HYPER_DENSE_QIO_CHEMICAL_DRIVE);
         chemicalMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_CHEMICAL_DRIVE);
         chemicalMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_CHEMICAL_DRIVE);
+        if (EXTRAS_AVAILABLE) {
+            chemicalMap.put(ChemicalDriveTier.ABSOLUTE, ABSOLUTE_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.SUPREME, SUPREME_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.COSMIC, COSMIC_QIO_CHEMICAL_DRIVE);
+            chemicalMap.put(ChemicalDriveTier.INFINITE, INFINITE_QIO_CHEMICAL_DRIVE);
+        }
         CHEMICAL_BY_TIER = Collections.unmodifiableMap(chemicalMap);
 
         EnumMap<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> radioactiveMap = new EnumMap<>(ChemicalDriveTier.class);
@@ -77,6 +134,12 @@ public final class ModItems {
         radioactiveMap.put(ChemicalDriveTier.HYPER_DENSE, HYPER_DENSE_QIO_RADIOACTIVE_DRIVE);
         radioactiveMap.put(ChemicalDriveTier.TIME_DILATING, TIME_DILATING_QIO_RADIOACTIVE_DRIVE);
         radioactiveMap.put(ChemicalDriveTier.SUPERMASSIVE, SUPERMASSIVE_QIO_RADIOACTIVE_DRIVE);
+        if (EXTRAS_AVAILABLE) {
+            radioactiveMap.put(ChemicalDriveTier.ABSOLUTE, ABSOLUTE_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.SUPREME, SUPREME_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.COSMIC, COSMIC_QIO_RADIOACTIVE_DRIVE);
+            radioactiveMap.put(ChemicalDriveTier.INFINITE, INFINITE_QIO_RADIOACTIVE_DRIVE);
+        }
         RADIOACTIVE_BY_TIER = Collections.unmodifiableMap(radioactiveMap);
     }
 
@@ -108,18 +171,18 @@ public final class ModItems {
     public static List<ItemStack> disabledDriveStacks() {
         List<ItemStack> stacks = new ArrayList<>();
         if (!QIODrivesConfig.isFluidDrivesEnabled()) {
-            for (FluidDriveTier tier : FluidDriveTier.values()) {
-                stacks.add(new ItemStack(get(tier).get()));
+            for (DeferredItem<FluidDriveItem> item : BY_TIER.values()) {
+                stacks.add(new ItemStack(item.get()));
             }
         }
         if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
-            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                stacks.add(new ItemStack(getChemical(tier).get()));
+            for (DeferredItem<ChemicalDriveItem> item : CHEMICAL_BY_TIER.values()) {
+                stacks.add(new ItemStack(item.get()));
             }
         }
         if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
-            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                stacks.add(new ItemStack(getRadioactive(tier).get()));
+            for (DeferredItem<RadioactiveDriveItem> item : RADIOACTIVE_BY_TIER.values()) {
+                stacks.add(new ItemStack(item.get()));
             }
         }
         return stacks;
@@ -127,22 +190,22 @@ public final class ModItems {
 
     public static boolean isDriveDisabled(net.minecraft.world.item.Item item) {
         if (!QIODrivesConfig.isFluidDrivesEnabled()) {
-            for (FluidDriveTier tier : FluidDriveTier.values()) {
-                if (item == get(tier).get()) {
+            for (DeferredItem<FluidDriveItem> drive : BY_TIER.values()) {
+                if (item == drive.get()) {
                     return true;
                 }
             }
         }
         if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
-            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                if (item == getChemical(tier).get()) {
+            for (DeferredItem<ChemicalDriveItem> drive : CHEMICAL_BY_TIER.values()) {
+                if (item == drive.get()) {
                     return true;
                 }
             }
         }
         if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
-            for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                if (item == getRadioactive(tier).get()) {
+            for (DeferredItem<RadioactiveDriveItem> drive : RADIOACTIVE_BY_TIER.values()) {
+                if (item == drive.get()) {
                     return true;
                 }
             }

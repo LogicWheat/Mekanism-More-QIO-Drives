@@ -2,13 +2,17 @@ package dev.qiodrive.registry;
 
 import dev.qiodrive.QIODrive;
 import dev.qiodrive.config.QIODrivesConfig;
+import dev.qiodrive.storage.ChemicalDriveItem;
 import dev.qiodrive.storage.FluidDriveTier;
 import dev.qiodrive.storage.ChemicalDriveTier;
+import dev.qiodrive.storage.FluidDriveItem;
+import dev.qiodrive.storage.RadioactiveDriveItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModCreativeTabs {
@@ -25,17 +29,26 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         if (QIODrivesConfig.isFluidDrivesEnabled()) {
                             for (FluidDriveTier tier : FluidDriveTier.values()) {
-                                output.accept(ModItems.get(tier).get());
+                                DeferredItem<FluidDriveItem> item = ModItems.get(tier);
+                                if (item != null) {
+                                    output.accept(item.get());
+                                }
                             }
                         }
                         if (QIODrivesConfig.isChemicalDrivesEnabled()) {
                             for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                                output.accept(ModItems.getChemical(tier).get());
+                                DeferredItem<ChemicalDriveItem> item = ModItems.getChemical(tier);
+                                if (item != null) {
+                                    output.accept(item.get());
+                                }
                             }
                         }
                         if (QIODrivesConfig.isRadioactiveDrivesEnabled()) {
                             for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
-                                output.accept(ModItems.getRadioactive(tier).get());
+                                DeferredItem<RadioactiveDriveItem> item = ModItems.getRadioactive(tier);
+                                if (item != null) {
+                                    output.accept(item.get());
+                                }
                             }
                         }
                     })

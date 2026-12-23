@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism_extras"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "radioactive"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "chemical"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "c:alloys/absolute"
+    },
+    "C": {
+      "item": "mekanism_extras:absolute_control_circuit"
+    },
+    "D": {
+      "item": "qio_drives:qio_chemical_drive_absolute"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "CDC",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:qio_radioactive_drive_absolute"
+  }
+}

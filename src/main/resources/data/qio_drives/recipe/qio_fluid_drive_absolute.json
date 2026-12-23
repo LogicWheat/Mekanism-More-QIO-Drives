@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism_extras"
+    },
+    {
+      "type": "qio_drives:family_enabled",
+      "family": "fluid"
+    }
+  ],
+  "type": "qio_drives:fluid_drive_upgrade",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "mekanism_extras:absolute_control_circuit"
+    },
+    "I": {
+      "tag": "c:alloys/absolute"
+    },
+    "P": {
+      "item": "qio_drives:qio_fluid_drive_supermassive"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "P#P",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "qio_drives:qio_fluid_drive_absolute"
+  }
+}

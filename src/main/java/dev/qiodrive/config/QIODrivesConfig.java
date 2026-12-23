@@ -32,7 +32,10 @@ public final class QIODrivesConfig {
         }
     }
 
-    private static final String[] TIER_KEYS = {"base", "hyperDense", "timeDilating", "supermassive"};
+    private static final String[] TIER_KEYS = {
+            "base", "hyperDense", "timeDilating", "supermassive",
+            "absolute", "supreme", "cosmic", "infinite"
+    };
 
     private static final ModConfigSpec.BooleanValue ENABLE_FLUID_DRIVES;
     private static final ModConfigSpec.BooleanValue ENABLE_CHEMICAL_DRIVES;

@@ -63,6 +63,13 @@ dependencies {
         runtimeOnly "maven.modrinth:emi:${emi_version}"
     }
 
+    // Optional Mekanism Extras is only needed in the development runtime to exercise
+    // the extra tiers in GameTest; production users install it themselves.
+    def localMekanismExtras = file("libs/mekanism_extras-1.21.1-1.4.2.jar")
+    if (localMekanismExtras.exists()) {
+        runtimeOnly files(localMekanismExtras)
+    }
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

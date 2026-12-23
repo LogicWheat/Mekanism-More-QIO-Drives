@@ -19,6 +19,20 @@ class ChemicalDriveTierTest {
         assertEquals(16_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getDefaultCapacityBuckets());
         assertEquals(16_000_000_000_000L, ChemicalDriveTier.SUPERMASSIVE.getDefaultCapacityMb());
         assertEquals(8_192, ChemicalDriveTier.SUPERMASSIVE.getDefaultTypeCapacity());
+        long maxBuckets = Long.MAX_VALUE / 1_000L;
+        long maxMb = maxBuckets * 1_000L;
+        assertEquals(512_000_000_000L, ChemicalDriveTier.ABSOLUTE.getDefaultCapacityBuckets());
+        assertEquals(512_000_000_000_000L, ChemicalDriveTier.ABSOLUTE.getDefaultCapacityMb());
+        assertEquals(131_072, ChemicalDriveTier.ABSOLUTE.getDefaultTypeCapacity());
+        assertEquals(65_536_000_000_000L, ChemicalDriveTier.SUPREME.getDefaultCapacityBuckets());
+        assertEquals(65_536_000_000_000_000L, ChemicalDriveTier.SUPREME.getDefaultCapacityMb());
+        assertEquals(2_097_152, ChemicalDriveTier.SUPREME.getDefaultTypeCapacity());
+        assertEquals(maxBuckets, ChemicalDriveTier.COSMIC.getDefaultCapacityBuckets());
+        assertEquals(maxMb, ChemicalDriveTier.COSMIC.getDefaultCapacityMb());
+        assertEquals(33_554_432, ChemicalDriveTier.COSMIC.getDefaultTypeCapacity());
+        assertEquals(maxBuckets, ChemicalDriveTier.INFINITE.getDefaultCapacityBuckets());
+        assertEquals(maxMb, ChemicalDriveTier.INFINITE.getDefaultCapacityMb());
+        assertEquals(Integer.MAX_VALUE, ChemicalDriveTier.INFINITE.getDefaultTypeCapacity());
     }
 
     @Test
@@ -26,7 +40,11 @@ class ChemicalDriveTierTest {
         assertEquals(ChemicalDriveTier.HYPER_DENSE, ChemicalDriveTier.BASE.getNext());
         assertEquals(ChemicalDriveTier.TIME_DILATING, ChemicalDriveTier.HYPER_DENSE.getNext());
         assertEquals(ChemicalDriveTier.SUPERMASSIVE, ChemicalDriveTier.TIME_DILATING.getNext());
-        assertEquals(null, ChemicalDriveTier.SUPERMASSIVE.getNext());
+        assertEquals(ChemicalDriveTier.ABSOLUTE, ChemicalDriveTier.SUPERMASSIVE.getNext());
+        assertEquals(ChemicalDriveTier.SUPREME, ChemicalDriveTier.ABSOLUTE.getNext());
+        assertEquals(ChemicalDriveTier.COSMIC, ChemicalDriveTier.SUPREME.getNext());
+        assertEquals(ChemicalDriveTier.INFINITE, ChemicalDriveTier.COSMIC.getNext());
+        assertEquals(null, ChemicalDriveTier.INFINITE.getNext());
     }
 
     @Test

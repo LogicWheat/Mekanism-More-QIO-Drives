@@ -10,7 +10,7 @@ displayName="${mod_name}"
 authors="LogicWheat"
 logoFile="icon.png"
 description='''
-QIO Drives adds fluid and chemical drives to Mekanism's QIO system. Both families keep Mekanism's QIO drive capacities and type limits, upgrade in place without losing contents, render inside QIO Drive Arrays, and integrate with QIO Dashboards and QIO Importers/Exporters.
+QIO Drives adds fluid, chemical and radioactive drives to Mekanism's QIO system. Both families keep Mekanism's QIO drive capacities and type limits, upgrade in place without losing contents, render inside QIO Drive Arrays, and integrate with QIO Dashboards and QIO Importers/Exporters. When Mekanism Extras is installed, Absolute, Supreme, Cosmic and Infinite tiers are added for every drive family.
 '''
 
 [[dependencies.qio_drives]]
@@ -31,6 +31,13 @@ side="BOTH"
 modId="mekanism"
 type="required"
 versionRange="[${mekanism_mod_version},)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.qio_drives]]
+modId="mekanism_extras"
+type="optional"
+versionRange="[1.4.2,)"
 ordering="AFTER"
 side="BOTH"
 

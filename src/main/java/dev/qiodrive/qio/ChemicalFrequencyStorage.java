@@ -36,8 +36,7 @@ public final class ChemicalFrequencyStorage {
             return;
         }
         drives.put(key, handle);
-        totalCapacity += handle.getCapacity();
-        totalTypeCapacity += handle.getTypeCapacity();
+        recomputeCapacities();
         for (Map.Entry<Holder<Chemical>, Long> entry : handle.view().entrySet()) {
             totals.merge(entry.getKey(), entry.getValue(), Long::sum);
             totalAmount += entry.getValue();
@@ -56,8 +55,7 @@ public final class ChemicalFrequencyStorage {
         if (handle == null) {
             return false;
         }
-        totalCapacity -= handle.getCapacity();
-        totalTypeCapacity -= handle.getTypeCapacity();
+        recomputeCapacities();
         for (Map.Entry<Holder<Chemical>, Long> entry : handle.view().entrySet()) {
             Long remaining = totals.get(entry.getKey());
             if (remaining == null) {
@@ -73,6 +71,22 @@ public final class ChemicalFrequencyStorage {
         }
         totalAmount = Math.max(0L, totalAmount);
         return true;
+    }
+
+    private void recomputeCapacities() {
+        long capacity = 0;
+        long typeCapacity = 0;
+        for (ChemicalDriveHandle handle : drives.values()) {
+            capacity = saturatedAdd(capacity, handle.getCapacity());
+            typeCapacity = saturatedAdd(typeCapacity, handle.getTypeCapacity());
+        }
+        totalCapacity = capacity;
+        totalTypeCapacity = typeCapacity;
+    }
+
+    private static long saturatedAdd(long a, long b) {
+        long result = a + b;
+        return result < 0 ? Long.MAX_VALUE : result;
     }
 
     public QIOFrequency getFrequency() {
