@@ -252,8 +252,8 @@ def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
 
 
 def is_extras_original_material(x: int, y: int) -> bool:
-    """True on the upper-left higher-tier side of the '/' boundary across the main drive body."""
-    return 4 <= y <= 11 and x + y <= 15
+    """True on the upper-left higher-tier side of the 45-degree '/' boundary (shifted two pixels left)."""
+    return 4 <= y <= 11 and x + y <= 13
 
 
 def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
