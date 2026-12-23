@@ -104,23 +104,20 @@ public final class ChemicalFilterRowElement extends GuiElement {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (getFilter() == null) {
+        ChemicalFilter filter = getFilter();
+        if (filter == null) {
             return false;
-        }
-        if (super.mouseClicked(mouseX, mouseY, button)) {
-            return true;
         }
         boolean inside = mouseX >= getX() && mouseX < getX() + width && mouseY >= getY() && mouseY < getY() + height;
         if (!inside) {
             return false;
         }
-        if (button == 0) {
-            int index = getChemicalIndex();
-            ChemicalFilter filter = getFilter();
-            if (index >= 0 && filter != null) {
-                gui().addWindow(new GuiChemicalFilterWindow(gui(), tile, index, filter.chemical()));
-            }
+        int index = getChemicalIndex();
+        // Handle the row click before the widget fallback consumes it; keep the toggle button clickable.
+        if (button == 0 && index >= 0 && !toggleButton.isMouseOver(mouseX, mouseY)) {
+            gui().addWindow(new GuiChemicalFilterWindow(gui(), tile, index, filter.chemical()));
+            return true;
         }
-        return true;
+        return super.mouseClicked(mouseX, mouseY, button) || inside;
     }
 }
