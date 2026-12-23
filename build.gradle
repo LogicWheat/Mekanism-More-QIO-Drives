@@ -102,7 +102,6 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
-    archiveVersion = ''
     exclude 'dev/qiodrive/gametest/**'
     exclude 'data/qio_drives/structure/**'
     manifest {
