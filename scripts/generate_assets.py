@@ -219,13 +219,8 @@ def is_extras_top_bar(x: int, y: int) -> bool:
     return (y == 5 and 3 <= x <= 12) or (y == 6 and 2 <= x <= 3)
 
 
-def recolor_extras_frame(src: Image.Image, ramp, split: bool) -> Image.Image:
-    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact.
-
-    For the split icons the upper-left side of the diagonal (x + y <= 15) keeps the original
-    Mekanism Extras material, while the lower-right side uses the copper/osmium ramp derived
-    from the source luminance map.
-    """
+def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
+    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact."""
     recolored = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
@@ -240,15 +235,32 @@ def recolor_extras_frame(src: Image.Image, ramp, split: bool) -> Image.Image:
                 recolored.putpixel((x, y), ramp_color((lum - 90.0) / (232.0 - 90.0), ramp) + (a,))
             else:
                 recolored.putpixel((x, y), (r, g, b, a))
-    if not split:
-        return recolored
+    return recolored
+
+
+# Left-of-line material boundary for the Extras icons (rows y=4..11). The line runs diagonally
+# from the upper-left edge down to the right edge of the leftmost gold tooth (x=5..6, y=9..11).
+EXTRAS_SPLIT_LIMITS = (2, 2, 3, 3, 4, 4, 5, 6)
+
+
+def is_extras_original_material(x: int, y: int) -> bool:
+    """True on the higher-tier side of the diagonal boundary, including the leftmost tooth."""
+    return 4 <= y <= 11 and x <= EXTRAS_SPLIT_LIMITS[y - 4]
+
+
+def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
+    """Keep the higher-tier Extras material left of the diagonal, and the QIO family material right of it.
+
+    The coloured tier bar is always taken from the original Extras sprite.
+    """
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
-            pixel = src.getpixel((x, y))
+            keep_original = is_extras_top_bar(x, y) or is_extras_original_material(x, y)
+            pixel = (original if keep_original else family).getpixel((x, y))
             if pixel[3] == 0:
                 continue
-            out.putpixel((x, y), pixel if (is_extras_top_bar(x, y) or x + y <= 15) else recolored.getpixel((x, y)))
+            out.putpixel((x, y), pixel)
     return out
 
 
@@ -289,10 +301,12 @@ def generate_extras_icons():
         chemical_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
         radioactive_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
         for i, frame in enumerate(frames):
-            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP, split=False)
-            fluid_out.paste(recolor_extras_frame(frame, RAMP, split=True), (0, i * 16))
-            chemical_out.paste(recolor_extras_frame(frame, OSMIUM_RAMP, split=True), (0, i * 16))
-            radioactive_out.paste(generate_extras_radioactive_frame(frame, chemical_full), (0, i * 16))
+            fluid_full = recolor_extras_frame(frame, RAMP)
+            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP)
+            radioactive_full = generate_extras_radioactive_frame(frame, chemical_full)
+            fluid_out.paste(split_extras_frame(frame, fluid_full), (0, i * 16))
+            chemical_out.paste(split_extras_frame(frame, chemical_full), (0, i * 16))
+            radioactive_out.paste(split_extras_frame(frame, radioactive_full), (0, i * 16))
         for dst_name, image in ((fluid_name, fluid_out), (chemical_name, chemical_out), (radioactive_name, radioactive_out)):
             image.save(os.path.join(out_dir, dst_name))
             mcmeta_src = os.path.join(EXTRAS, "textures", "item", src_name + ".mcmeta")
