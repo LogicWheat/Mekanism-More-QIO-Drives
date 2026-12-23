@@ -5,6 +5,7 @@ import dev.qiodrive.network.FluidStatePayload;
 import dev.qiodrive.network.RequestFluidStatePayload;
 import dev.qiodrive.network.TakeFluidPayload;
 import dev.qiodrive.storage.FluidKey;
+import mekanism.common.util.WorldUtils;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
 import mekanism.api.Action;
@@ -185,6 +186,7 @@ public final class DashboardFluidServer {
         ItemStack result = filledBucket.copyWithCount(1);
         menu.setCarried(result);
         menu.broadcastChanges();
+        WorldUtils.playFillSound(player, player.level(), player.blockPosition(), oneBucket, null);
         sendState(player, frequency);
     }
 }
