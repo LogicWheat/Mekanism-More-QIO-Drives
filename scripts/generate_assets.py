@@ -60,6 +60,19 @@ OSMIUM_RAMP = [
     (1.00, (255, 255, 255)), # #ffffff osmium ingot specular
 ]
 
+# Mekanism's native QIO drive casing palette (lead grey), sampled from qio_drive_base.png.
+LEAD_RAMP = [
+    (0.00, (51, 51, 51)),    # deepest lead shadow
+    (0.12, (70, 70, 70)),
+    (0.28, (89, 89, 89)),
+    (0.42, (102, 102, 102)),
+    (0.56, (118, 118, 118)),
+    (0.70, (144, 144, 144)),
+    (0.82, (163, 163, 163)),
+    (0.92, (180, 180, 180)),
+    (1.00, (192, 192, 192)), # native QIO highlight, never pure white
+]
+
 CHEMICAL_TIERS = {
     "qio_drive_base.png": "qio_chemical_drive.png",
     "qio_drive_hyper_dense.png": "qio_chemical_drive_hyper_dense.png",
@@ -219,8 +232,11 @@ def is_extras_top_bar(x: int, y: int) -> bool:
     return (y == 5 and 3 <= x <= 12) or (y == 6 and 2 <= x <= 3)
 
 
-def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
-    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact."""
+def recolor_extras_frame(src: Image.Image, ramp, max_brightness: float = 1.0) -> Image.Image:
+    """Recolour grey Extras casing by its luminance, leaving the tier bar and gold contacts intact.
+
+    max_brightness caps the brightest casing accents so the Extras highlight blocks do not turn white.
+    """
     recolored = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
@@ -232,24 +248,38 @@ def recolor_extras_frame(src: Image.Image, ramp) -> Image.Image:
                 continue
             if a >= 250 and (max(r, g, b) - min(r, g, b)) <= 10.0:
                 lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-                recolored.putpixel((x, y), ramp_color((lum - 90.0) / (232.0 - 90.0), ramp) + (a,))
+                brightness = min(max_brightness, (lum - 90.0) / (232.0 - 90.0))
+                recolored.putpixel((x, y), ramp_color(brightness, ramp) + (a,))
             else:
                 recolored.putpixel((x, y), (r, g, b, a))
     return recolored
 
 
-# Left-of-line material boundary for the Extras icons (rows y=4..11). The line runs diagonally
-# from the upper-left edge down to the right edge of the leftmost gold tooth (x=5..6, y=9..11).
-EXTRAS_SPLIT_LIMITS = (2, 2, 3, 3, 4, 4, 5, 6)
-
-
 def is_extras_original_material(x: int, y: int) -> bool:
-    """True on the higher-tier side of the diagonal boundary, including the leftmost tooth."""
-    return 4 <= y <= 11 and x <= EXTRAS_SPLIT_LIMITS[y - 4]
+    """True on the higher-tier side of the '/' boundary from the leftmost tooth to the upper right.
+
+    The diagonal is x + y <= 16 for the drive body: it meets the bottom of the leftmost gold tooth
+    at (x=5, y=11) and reaches the upper-right edge at (x=12, y=4).
+    """
+    return 4 <= y <= 11 and x + y <= 16
+
+
+def cap_extras_neutral_highlights(src: Image.Image, max_luminance: int) -> Image.Image:
+    """Slightly tone down the four bright neutral highlight blocks on chemical Extras icons."""
+    out = src.copy()
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = src.getpixel((x, y))
+            if a < 250 or max(r, g, b) - min(r, g, b) > 10:
+                continue
+            luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            if luminance > max_luminance:
+                out.putpixel((x, y), (max_luminance, max_luminance, max_luminance, a))
+    return out
 
 
 def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Image:
-    """Keep the higher-tier Extras material left of the diagonal, and the QIO family material right of it.
+    """Keep the higher-tier Extras material on the upper-left side of the '/', and family material on the lower-right.
 
     The coloured tier bar is always taken from the original Extras sprite.
     """
@@ -264,25 +294,27 @@ def split_extras_frame(original: Image.Image, family: Image.Image) -> Image.Imag
     return out
 
 
-def generate_extras_radioactive_frame(source: Image.Image, osmium_full: Image.Image) -> Image.Image:
-    """Radioactive treatment on a Mekanism Extras tier: osmium sides, original-material slanted centre, yellow line."""
+def generate_extras_radioactive_frame(lead_full: Image.Image, osmium_full: Image.Image) -> Image.Image:
+    """Radioactive QIO family material: native lead-colored casing with a thin osmium right edge and yellow line."""
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y in range(4, 12):
-        start, end = radioactive_middle_bounds(y)
-        for x in range(2, 14):
-            source_frame = source if start <= x <= end else osmium_full
+    for y in range(16):
+        for x in range(16):
+            # Only the rightmost curved rim keeps a touch of osmium; everything else is lead grey.
+            source_frame = osmium_full if x == 13 else lead_full
             pixel = source_frame.getpixel((x, y))
-            if pixel[3] > 0:
-                out.putpixel((x, y), pixel)
-    for y in range(4, 10):
-        for x in (11, 12):
-            pixel = source.getpixel((x, y))
             if pixel[3] > 0:
                 out.putpixel((x, y), pixel)
     for x in range(4, 13):
         if out.getpixel((x, 6))[3] > 0:
             out.putpixel((x, 6), HAZARD_YELLOW)
     return out
+
+
+def add_extras_hazard_line(frame: Image.Image) -> None:
+    """Draw the yellow hazard line across the radioactive drive after the diagonal split."""
+    for x in range(4, 13):
+        if frame.getpixel((x, 6))[3] > 0:
+            frame.putpixel((x, 6), HAZARD_YELLOW)
 
 
 def generate_extras_icons():
@@ -302,11 +334,16 @@ def generate_extras_icons():
         radioactive_out = Image.new("RGBA", (16, src.height), (0, 0, 0, 0))
         for i, frame in enumerate(frames):
             fluid_full = recolor_extras_frame(frame, RAMP)
-            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP)
-            radioactive_full = generate_extras_radioactive_frame(frame, chemical_full)
+            chemical_full = recolor_extras_frame(frame, OSMIUM_RAMP, max_brightness=0.80)
+            chemical_original = cap_extras_neutral_highlights(frame, 214)
+            lead_full = recolor_extras_frame(frame, LEAD_RAMP)
+            osmium_full = recolor_extras_frame(frame, OSMIUM_RAMP)
+            radioactive_full = generate_extras_radioactive_frame(lead_full, osmium_full)
             fluid_out.paste(split_extras_frame(frame, fluid_full), (0, i * 16))
-            chemical_out.paste(split_extras_frame(frame, chemical_full), (0, i * 16))
-            radioactive_out.paste(split_extras_frame(frame, radioactive_full), (0, i * 16))
+            chemical_out.paste(split_extras_frame(chemical_original, chemical_full), (0, i * 16))
+            radioactive_frame = split_extras_frame(frame, radioactive_full)
+            add_extras_hazard_line(radioactive_frame)
+            radioactive_out.paste(radioactive_frame, (0, i * 16))
         for dst_name, image in ((fluid_name, fluid_out), (chemical_name, chemical_out), (radioactive_name, radioactive_out)):
             image.save(os.path.join(out_dir, dst_name))
             mcmeta_src = os.path.join(EXTRAS, "textures", "item", src_name + ".mcmeta")
