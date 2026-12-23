@@ -57,5 +57,4 @@ src/main/resources/
 src/test/java/dev/qiodrive/
   client/                 仪表板数量格式化单元测试
   storage/                流体 / 化学品驱动器等级与默认容量单元测试
-scripts/generate_assets.py  驱动器物品贴图、阵列贴图、模型与预览图生成脚本（Pillow；可选读取 Mekanism Extras 素材）
 ```
