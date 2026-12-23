@@ -6,11 +6,13 @@
     },
     {
       "type": "qio_drives:family_enabled",
-      "family": "radioactive"
+      "family": "radioactive",
+      "extras": true
     },
     {
       "type": "qio_drives:family_enabled",
-      "family": "chemical"
+      "family": "chemical",
+      "extras": true
     }
   ],
   "type": "minecraft:crafting_shaped",

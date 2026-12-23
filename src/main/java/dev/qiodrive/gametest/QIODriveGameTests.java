@@ -321,7 +321,7 @@ public final class QIODriveGameTests {
         boolean fluidEnabled = QIODrivesConfig.isFluidDrivesEnabled();
         boolean chemicalEnabled = QIODrivesConfig.isChemicalDrivesEnabled();
         boolean radioactiveEnabled = QIODrivesConfig.isRadioactiveDrivesEnabled();
-        boolean extras = ModItems.extrasAvailable();
+        boolean extras = ModItems.extrasAvailable() && QIODrivesConfig.isExtrasDrivesEnabled();
         List<String> ids = new ArrayList<>(List.of(
                 "qio_fluid_drive", "qio_fluid_drive_hyper_dense",
                 "qio_fluid_drive_time_dilating", "qio_fluid_drive_supermassive",
@@ -414,26 +414,43 @@ public final class QIODriveGameTests {
                         "default drive stack must not carry explicit custom components: " + id);
             }
         }
-        // Creative tab visibility must follow the three family switches; Extras items only exist when Extras is loaded.
+        // Creative tab visibility must follow the family switches and the Extras-tier switch.
         var params = new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
                 helper.getLevel().getServer().getWorldData().enabledFeatures(), true, helper.getLevel().registryAccess());
         ModCreativeTabs.MAIN.get().buildContents(params);
         var displayed = ModCreativeTabs.MAIN.get().getDisplayItems();
-        int expectedCount = (fluidEnabled ? ModItems.byTier().size() : 0)
-                + (chemicalEnabled ? ModItems.chemicalByTier().size() : 0)
-                + (radioactiveEnabled ? ModItems.radioactiveByTier().size() : 0);
+        boolean extrasEnabled = QIODrivesConfig.isExtrasDrivesEnabled();
+        int expectedCount = 0;
+        for (FluidDriveTier tier : ModItems.byTier().keySet()) {
+            if (fluidEnabled && (extrasEnabled || !ModItems.isExtrasTier(tier))) {
+                expectedCount++;
+            }
+        }
+        for (ChemicalDriveTier tier : ModItems.chemicalByTier().keySet()) {
+            if (chemicalEnabled && (extrasEnabled || !ModItems.isExtrasTier(tier))) {
+                expectedCount++;
+            }
+        }
+        for (ChemicalDriveTier tier : ModItems.radioactiveByTier().keySet()) {
+            if (radioactiveEnabled && (extrasEnabled || !ModItems.isExtrasTier(tier))) {
+                expectedCount++;
+            }
+        }
         checkEquals(helper, expectedCount, displayed.size(), "creative tab drive count");
-        for (var holder : ModItems.byTier().values()) {
-            FluidDriveItem item = holder.get();
-            check(helper, fluidEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "fluid creative visibility " + item);
+        for (var entry : ModItems.byTier().entrySet()) {
+            FluidDriveItem item = entry.getValue().get();
+            boolean expectedVisible = fluidEnabled && (extrasEnabled || !ModItems.isExtrasTier(entry.getKey()));
+            check(helper, expectedVisible == displayed.stream().anyMatch(stack -> stack.is(item)), "fluid creative visibility " + item);
         }
-        for (var holder : ModItems.chemicalByTier().values()) {
-            ChemicalDriveItem item = holder.get();
-            check(helper, chemicalEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "chemical creative visibility " + item);
+        for (var entry : ModItems.chemicalByTier().entrySet()) {
+            ChemicalDriveItem item = entry.getValue().get();
+            boolean expectedVisible = chemicalEnabled && (extrasEnabled || !ModItems.isExtrasTier(entry.getKey()));
+            check(helper, expectedVisible == displayed.stream().anyMatch(stack -> stack.is(item)), "chemical creative visibility " + item);
         }
-        for (var holder : ModItems.radioactiveByTier().values()) {
-            RadioactiveDriveItem item = holder.get();
-            check(helper, radioactiveEnabled == displayed.stream().anyMatch(stack -> stack.is(item)), "radioactive creative visibility " + item);
+        for (var entry : ModItems.radioactiveByTier().entrySet()) {
+            RadioactiveDriveItem item = entry.getValue().get();
+            boolean expectedVisible = radioactiveEnabled && (extrasEnabled || !ModItems.isExtrasTier(entry.getKey()));
+            check(helper, expectedVisible == displayed.stream().anyMatch(stack -> stack.is(item)), "radioactive creative visibility " + item);
         }
         helper.succeed();
     }

@@ -102,6 +102,16 @@ public final class ModItems {
         return EXTRAS_AVAILABLE;
     }
 
+    /** Whether the tier belongs to the four optional Mekanism Extras tiers. */
+    public static boolean isExtrasTier(FluidDriveTier tier) {
+        return tier.ordinal() >= FluidDriveTier.COLLAPSE.ordinal();
+    }
+
+    /** Whether the tier belongs to the four optional Mekanism Extras tiers. */
+    public static boolean isExtrasTier(ChemicalDriveTier tier) {
+        return tier.ordinal() >= ChemicalDriveTier.COLLAPSE.ordinal();
+    }
+
     static {
         EnumMap<FluidDriveTier, DeferredItem<FluidDriveItem>> map = new EnumMap<>(FluidDriveTier.class);
         map.put(FluidDriveTier.BASE, QIO_FLUID_DRIVE);
@@ -170,42 +180,65 @@ public final class ModItems {
     /** Default drive stacks belonging to disabled families, used to hide them from recipe viewers. */
     public static List<ItemStack> disabledDriveStacks() {
         List<ItemStack> stacks = new ArrayList<>();
+        boolean extrasEnabled = QIODrivesConfig.isExtrasDrivesEnabled();
         if (!QIODrivesConfig.isFluidDrivesEnabled()) {
             for (DeferredItem<FluidDriveItem> item : BY_TIER.values()) {
                 stacks.add(new ItemStack(item.get()));
+            }
+        } else if (!extrasEnabled) {
+            for (Map.Entry<FluidDriveTier, DeferredItem<FluidDriveItem>> entry : BY_TIER.entrySet()) {
+                if (isExtrasTier(entry.getKey())) {
+                    stacks.add(new ItemStack(entry.getValue().get()));
+                }
             }
         }
         if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
             for (DeferredItem<ChemicalDriveItem> item : CHEMICAL_BY_TIER.values()) {
                 stacks.add(new ItemStack(item.get()));
             }
+        } else if (!extrasEnabled) {
+            for (Map.Entry<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> entry : CHEMICAL_BY_TIER.entrySet()) {
+                if (isExtrasTier(entry.getKey())) {
+                    stacks.add(new ItemStack(entry.getValue().get()));
+                }
+            }
         }
         if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
             for (DeferredItem<RadioactiveDriveItem> item : RADIOACTIVE_BY_TIER.values()) {
                 stacks.add(new ItemStack(item.get()));
+            }
+        } else if (!extrasEnabled) {
+            for (Map.Entry<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> entry : RADIOACTIVE_BY_TIER.entrySet()) {
+                if (isExtrasTier(entry.getKey())) {
+                    stacks.add(new ItemStack(entry.getValue().get()));
+                }
             }
         }
         return stacks;
     }
 
     public static boolean isDriveDisabled(net.minecraft.world.item.Item item) {
-        if (!QIODrivesConfig.isFluidDrivesEnabled()) {
-            for (DeferredItem<FluidDriveItem> drive : BY_TIER.values()) {
-                if (item == drive.get()) {
+        boolean extrasEnabled = QIODrivesConfig.isExtrasDrivesEnabled();
+        if (!QIODrivesConfig.isFluidDrivesEnabled() || !extrasEnabled) {
+            for (Map.Entry<FluidDriveTier, DeferredItem<FluidDriveItem>> entry : BY_TIER.entrySet()) {
+                if (item == entry.getValue().get()
+                        && (!QIODrivesConfig.isFluidDrivesEnabled() || isExtrasTier(entry.getKey()))) {
                     return true;
                 }
             }
         }
-        if (!QIODrivesConfig.isChemicalDrivesEnabled()) {
-            for (DeferredItem<ChemicalDriveItem> drive : CHEMICAL_BY_TIER.values()) {
-                if (item == drive.get()) {
+        if (!QIODrivesConfig.isChemicalDrivesEnabled() || !extrasEnabled) {
+            for (Map.Entry<ChemicalDriveTier, DeferredItem<ChemicalDriveItem>> entry : CHEMICAL_BY_TIER.entrySet()) {
+                if (item == entry.getValue().get()
+                        && (!QIODrivesConfig.isChemicalDrivesEnabled() || isExtrasTier(entry.getKey()))) {
                     return true;
                 }
             }
         }
-        if (!QIODrivesConfig.isRadioactiveDrivesEnabled()) {
-            for (DeferredItem<RadioactiveDriveItem> drive : RADIOACTIVE_BY_TIER.values()) {
-                if (item == drive.get()) {
+        if (!QIODrivesConfig.isRadioactiveDrivesEnabled() || !extrasEnabled) {
+            for (Map.Entry<ChemicalDriveTier, DeferredItem<RadioactiveDriveItem>> entry : RADIOACTIVE_BY_TIER.entrySet()) {
+                if (item == entry.getValue().get()
+                        && (!QIODrivesConfig.isRadioactiveDrivesEnabled() || isExtrasTier(entry.getKey()))) {
                     return true;
                 }
             }

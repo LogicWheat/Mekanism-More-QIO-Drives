@@ -40,6 +40,7 @@ public final class QIODrivesConfig {
     private static final ModConfigSpec.BooleanValue ENABLE_FLUID_DRIVES;
     private static final ModConfigSpec.BooleanValue ENABLE_CHEMICAL_DRIVES;
     private static final ModConfigSpec.BooleanValue ENABLE_RADIOACTIVE_DRIVES;
+    private static final ModConfigSpec.BooleanValue ENABLE_EXTRAS_DRIVES;
     private static final ModConfigSpec.LongValue[] FLUID_CAPACITY_MB = new ModConfigSpec.LongValue[TIER_KEYS.length];
     private static final ModConfigSpec.IntValue[] FLUID_TYPE_LIMIT = new ModConfigSpec.IntValue[TIER_KEYS.length];
     private static final ModConfigSpec.LongValue[] CHEMICAL_CAPACITY_MB = new ModConfigSpec.LongValue[TIER_KEYS.length];
@@ -52,6 +53,7 @@ public final class QIODrivesConfig {
     private static volatile boolean fluidDrivesEnabled = true;
     private static volatile boolean chemicalDrivesEnabled = true;
     private static volatile boolean radioactiveDrivesEnabled = true;
+    private static volatile boolean extrasDrivesEnabled = true;
     private static volatile long[] fluidCapacityMb = defaultFluidCapacitiesMb();
     private static volatile int[] fluidTypeLimit = defaultFluidTypeLimits();
     private static volatile long[] chemicalCapacityMb = defaultChemicalCapacitiesMb();
@@ -72,6 +74,9 @@ public final class QIODrivesConfig {
         ENABLE_RADIOACTIVE_DRIVES = builder
                 .comment("Enable QIO Radioactive Drives. When false, Radioactive Drives cannot be crafted and are hidden from the creative tab and recipe viewers. Existing drives remain registered and keep their contents.")
                 .define("enableRadioactiveDrives", true);
+        ENABLE_EXTRAS_DRIVES = builder
+                .comment("Enable Mekanism Extras tier drives (Collapse, Gamma, Black Hole and Singularity) for all three drive families. When false, these Extras-tier drives cannot be crafted and are hidden from the creative tab and recipe viewers. Existing drives remain registered and keep their contents.")
+                .define("enableExtrasDrives", true);
         builder.pop();
 
         builder.comment("Fluid Drive storage limits. Capacities are in millibuckets (mB); type limits are counts of distinct fluids/components.")
@@ -189,6 +194,7 @@ public final class QIODrivesConfig {
         fluidDrivesEnabled = ENABLE_FLUID_DRIVES.get();
         chemicalDrivesEnabled = ENABLE_CHEMICAL_DRIVES.get();
         radioactiveDrivesEnabled = ENABLE_RADIOACTIVE_DRIVES.get();
+        extrasDrivesEnabled = ENABLE_EXTRAS_DRIVES.get();
         long[] fluidCapacity = new long[TIER_KEYS.length];
         int[] fluidTypes = new int[TIER_KEYS.length];
         long[] chemicalCapacity = new long[TIER_KEYS.length];
@@ -234,6 +240,10 @@ public final class QIODrivesConfig {
 
     public static boolean isRadioactiveDrivesEnabled() {
         return radioactiveDrivesEnabled;
+    }
+
+    public static boolean isExtrasDrivesEnabled() {
+        return extrasDrivesEnabled;
     }
 
     public static long fluidCapacityMb(FluidDriveTier tier) {

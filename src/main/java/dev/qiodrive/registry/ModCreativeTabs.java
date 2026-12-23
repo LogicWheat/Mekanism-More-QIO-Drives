@@ -29,6 +29,9 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         if (QIODrivesConfig.isFluidDrivesEnabled()) {
                             for (FluidDriveTier tier : FluidDriveTier.values()) {
+                                if (ModItems.isExtrasTier(tier) && !QIODrivesConfig.isExtrasDrivesEnabled()) {
+                                    continue;
+                                }
                                 DeferredItem<FluidDriveItem> item = ModItems.get(tier);
                                 if (item != null) {
                                     output.accept(item.get());
@@ -37,6 +40,9 @@ public final class ModCreativeTabs {
                         }
                         if (QIODrivesConfig.isChemicalDrivesEnabled()) {
                             for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                                if (ModItems.isExtrasTier(tier) && !QIODrivesConfig.isExtrasDrivesEnabled()) {
+                                    continue;
+                                }
                                 DeferredItem<ChemicalDriveItem> item = ModItems.getChemical(tier);
                                 if (item != null) {
                                     output.accept(item.get());
@@ -45,6 +51,9 @@ public final class ModCreativeTabs {
                         }
                         if (QIODrivesConfig.isRadioactiveDrivesEnabled()) {
                             for (ChemicalDriveTier tier : ChemicalDriveTier.values()) {
+                                if (ModItems.isExtrasTier(tier) && !QIODrivesConfig.isExtrasDrivesEnabled()) {
+                                    continue;
+                                }
                                 DeferredItem<RadioactiveDriveItem> item = ModItems.getRadioactive(tier);
                                 if (item != null) {
                                     output.accept(item.get());

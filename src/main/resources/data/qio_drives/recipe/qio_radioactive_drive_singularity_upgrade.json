@@ -6,7 +6,8 @@
     },
     {
       "type": "qio_drives:family_enabled",
-      "family": "radioactive"
+      "family": "radioactive",
+      "extras": true
     }
   ],
   "type": "qio_drives:chemical_drive_upgrade",
